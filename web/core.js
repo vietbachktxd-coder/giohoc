@@ -6,15 +6,17 @@
  * env = { db:{all,insert,update,remove}, now:()=>({date,time,iso,ms}), hash:(s)=>hex, uid:()=>string }
  * ========================================================================== */
 var HT = (function () {
-  var VERSION = '2.0.0';
+  var VERSION = '2.1.0';
 
   var SCHEMA = {
     users: ['id', 'tid', 'username', 'name', 'role', 'pass', 'studentId', 'courseIds', 'phone', 'active', 'mustChange', 'createdAt', 'prefs', 'fails', 'lockUntil'],
-    students: ['id', 'tid', 'name', 'grade', 'note', 'color', 'active', 'school', 'schoolLat', 'schoolLng'],
+    students: ['id', 'tid', 'name', 'grade', 'note', 'color', 'active', 'school', 'schoolLat', 'schoolLng', 'learnMax', 'learnBreak'],
     timetable: ['id', 'tid', 'studentId', 'd', 'start', 'end', 'subject', 'teacher', 'room', 'note'],
     menus: ['id', 'tid', 'studentId', 'd', 'meal', 'dishes', 'note'],
     teachers: ['id', 'tid', 'name', 'phone', 'subject', 'note'],
     dishes: ['id', 'tid', 'name', 'meal'],
+    learn: ['id', 'tid', 'studentId', 'unit', 'score', 'total', 'stars', 'secs', 'wrong', 'assignId', 'at'],
+    assign: ['id', 'tid', 'title', 'units', 'studentIds', 'due', 'note', 'by', 'createdAt'],
     subjects: ['id', 'tid', 'name', 'teacher', 'room', 'color', 'note'],
     schoolfees: ['id', 'tid', 'studentId', 'name', 'amount', 'cycle', 'from', 'to', 'note', 'active'],
     courses: ['id', 'tid', 'name', 'subject', 'teacher', 'teacherPhone', 'place', 'mode', 'rate', 'monthlyFee', 'roundMin', 'minMin',
@@ -223,6 +225,8 @@ var HT = (function () {
         users: me.role === 'ph' ? all('users').map(pubUser) : [],
         timetable: me.role === 'gv' ? [] : all('timetable').filter(function (t) { return canStudent(me, t.studentId); }),
         subjects: all('subjects'), teachers: all('teachers'), dishes: all('dishes'),
+        learn: all('learn').filter(function (l) { return canStudent(me, l.studentId) && l.at >= str(p.learnFrom || '0'); }),
+        assign: all('assign').filter(function (a) { return me.role !== 'hs' || list(a.studentIds).indexOf(me.studentId) >= 0; }),
         schoolfees: me.role === 'gv' ? [] : all('schoolfees').filter(function (f) { return canStudent(me, f.studentId); }),
         menus: me.role === 'gv' ? [] : all('menus').filter(function (m) { return !m.studentId || canStudent(me, m.studentId); })
       };
@@ -413,7 +417,7 @@ var HT = (function () {
     A.saveStudent = secured(function (p) {
       var x = p.student || {}; if (!str(x.name)) return err('Nhập tên học sinh');
       var o = { name: str(x.name), grade: str(x.grade), note: str(x.note), color: str(x.color), active: x.active === undefined || isT(x.active) ? '1' : '0',
-        school: str(x.school), schoolLat: str(x.schoolLat), schoolLng: str(x.schoolLng) };
+        school: str(x.school), schoolLat: str(x.schoolLat), schoolLng: str(x.schoolLng), learnMax: str(x.learnMax), learnBreak: str(x.learnBreak) };
       var s = x.id ? find('students', x.id) : null;
       if (s) upd('students', s, o); else { o.id = x.id; s = ins('students', o); }
       return { ok: true, student: s };
@@ -541,6 +545,29 @@ var HT = (function () {
       return { ok: true, item: m };
     }, ['ph']);
     A.deleteCat = secured(function (p) { if (!CAT[p.table]) return err('Danh mục không hợp lệ'); var m = find(p.table, p.id); if (m) del(p.table, m); return { ok: true }; }, ['ph']);
+
+    /* ---- Học tập lớp 1: kết quả từng lượt làm bài, bài được giao ---- */
+    A.saveLearn = secured(function (p, me) {
+      var x = p.item || {}, sid = me.role === 'hs' ? me.studentId : str(x.studentId);
+      if (!find('students', sid)) return err('Chọn học sinh');
+      if (!str(x.unit)) return err('Thiếu bài học');
+      var o = { id: x.id, studentId: sid, unit: str(x.unit).slice(0, 40), score: num(x.score), total: num(x.total), stars: num(x.stars), secs: Math.min(num(x.secs), 7200),
+        wrong: str(x.wrong).slice(0, 500), assignId: str(x.assignId), at: str(x.at) || env.now().iso };
+      if (find('learn', o.id)) return { ok: true };
+      ins('learn', o);
+      if (me.role === 'hs' && o.stars >= 3) notifyRole('ph', '⭐ ' + sName(sid) + ' đạt 3 sao', 'Bài ' + o.unit + ': ' + o.score + '/' + o.total + ' câu đúng', me.id);
+      return { ok: true };
+    });
+    A.saveAssign = secured(function (p, me) {
+      var x = p.item || {}; if (!str(x.title)) return err('Nhập tên bài giao');
+      var o = { title: str(x.title), units: Array.isArray(x.units) ? x.units.join(',') : str(x.units), studentIds: Array.isArray(x.studentIds) ? x.studentIds.join(',') : str(x.studentIds),
+        due: str(x.due), note: str(x.note), by: me.name, createdAt: env.now().iso };
+      if (!o.units) return err('Chọn ít nhất 1 bài');
+      var a = x.id ? find('assign', x.id) : null;
+      if (a) upd('assign', a, o); else { o.id = x.id; a = ins('assign', o); list(o.studentIds).forEach(function (sid) { all('users').forEach(function (u) { if (u.role === 'hs' && u.studentId === sid && isT(u.active)) notify(u.id, '📌 Bài mới được giao', o.title + (o.due ? ' · hạn ' + o.due : '')); }); }); }
+      return { ok: true, item: a };
+    }, ['ph', 'gv']);
+    A.deleteAssign = secured(function (p) { var a = find('assign', p.id); if (a) del('assign', a); return { ok: true }; }, ['ph', 'gv']);
 
     A.saveConfig = secured(function (p) { if (p.appName) setCfg('appName', str(p.appName).slice(0, 40)); return { ok: true }; }, ['ph']);
 

@@ -194,6 +194,31 @@ public class Bridge {
         }
     }
 
+    /* ---------- Đọc to (bài học lớp 1) ---------- */
+    private android.speech.tts.TextToSpeech tts; private boolean ttsOk = false;
+    @JavascriptInterface
+    public boolean speak(String text, String lang) {
+        act.runOnUiThread(() -> {
+            if (tts == null) {
+                tts = new android.speech.tts.TextToSpeech(act, st -> { ttsOk = st == android.speech.tts.TextToSpeech.SUCCESS; say(text, lang); });
+            } else say(text, lang);
+        });
+        return true;
+    }
+    private void say(String text, String lang) {
+        if (!ttsOk || tts == null) return;
+        java.util.Locale loc = "en".equals(lang) ? java.util.Locale.US : new java.util.Locale("vi", "VN");
+        if (tts.isLanguageAvailable(loc) >= 0) tts.setLanguage(loc);
+        tts.setSpeechRate("en".equals(lang) ? 0.85f : 0.9f);
+        tts.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "gh");
+    }
+    @JavascriptInterface
+    public boolean hasVoice(String lang) {
+        if (tts == null || !ttsOk) return true;
+        java.util.Locale loc = "en".equals(lang) ? java.util.Locale.US : new java.util.Locale("vi", "VN");
+        return tts.isLanguageAvailable(loc) >= 0;
+    }
+
     /* ---------- Chia sẻ ảnh (phiếu học phí) qua Zalo… ---------- */
     @JavascriptInterface
     public String shareImage(String name, String base64, String text) {

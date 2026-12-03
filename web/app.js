@@ -25,7 +25,7 @@ const addMonth = (m, k) => { const d = new Date(+m.slice(0, 4), +m.slice(5) - 1 
 const dur = m => { m = Math.round(+m || 0); return m >= 60 ? Math.floor(m / 60) + 'g' + (m % 60 ? p2(m % 60) : '') : m + "'"; };
 const hours = m => (Math.round((+m || 0) / 6) / 10).toString().replace('.', ',') + ' giờ';
 const isT = HT.isT;
-if (!['setup', 'home', 'log', 'fee', 'stat', 'school', 'more'].includes(S.tab)) S.tab = 'home';
+if (!['setup', 'home', 'learn', 'log', 'fee', 'stat', 'school', 'more'].includes(S.tab)) S.tab = 'home';
 S.month = LS.get('month', thisMonth());
 if (S.month > thisMonth()) S.month = thisMonth();
 
@@ -151,9 +151,11 @@ function changePass(first) {
 /* ---------------- Dữ liệu ---------------- */
 async function reload(quiet) {
   const a = S.month < thisMonth() ? S.month : thisMonth(), b = S.month > thisMonth() ? S.month : thisMonth();
-  const r = await api('load', { from: a + '-01', to: b + '-31', since: LS.get('seen', '') });
+  const lf = new Date(); lf.setDate(lf.getDate() - 120);
+  const r = await api('load', { from: a + '-01', to: b + '-31', since: LS.get('seen', ''), learnFrom: ymd(lf) });
   if (!r.ok) { if (!quiet) toast(r.error, 'er'); return false; }
   S.data = r; S.me = r.me; LS.set('me', r.me);
+  r.__srvLearn = Array.isArray(r.learn);
   S.data.allStudents = r.students; S.data.students = r.students.filter(x => isT(x.active));
   if (!S.demo) try { LS.set('cache_' + r.me.id, r); } catch (e) { }
   S.data.courses.forEach((c, i) => { if (!c.color) c.color = COLORS[i % COLORS.length]; });
@@ -177,7 +179,7 @@ function syncNative() {
 }
 
 /* ---------------- Khung ứng dụng ---------------- */
-const TABS = [['setup', '⚙', 'Thiết lập'], ['home', '✅', 'Điểm danh'], ['log', '📒', 'Nhật ký'], ['fee', '💰', 'Học phí'], ['more', '🛠', 'Quản lý']];
+const TABS = [['setup', '⚙', 'Thiết lập'], ['home', '✅', 'Điểm danh'], ['learn', '🎓', 'Học'], ['log', '📒', 'Nhật ký'], ['fee', '💰', 'Học phí'], ['more', '🛠', 'Quản lý']];
 const myTabs = () => TABS.filter(t => t[0] !== 'setup' || (S.me && S.me.role === 'ph'));
 async function start() {
   $('#app').innerHTML = `<header><h1 id="ttl">Giờ học</h1><button class="ib" id="bell">🔔</button><button class="ib" id="rf">⟳</button></header><main id="v"><div class="empty">Đang tải dữ liệu…</div></main>
@@ -197,7 +199,7 @@ function render() {
   $('#ttl').textContent = (S.data.appName || 'Giờ học') + (S.demo ? ' · Dùng thử' : '');
   const u = S.data.unread || 0; $('#bell').innerHTML = '🔔' + (u ? `<b>${u > 9 ? '9+' : u}</b>` : '');
   if (S.tab === 'setup' && S.me.role !== 'ph') S.tab = 'home';
-  ({ setup: vSetup, home: vTkb, log: vLog, stat: vStat, fee: vFee, school: vSchool, more: vMore }[S.tab] || vTkb)();
+  ({ learn: vLearn, setup: vSetup, home: vTkb, log: vLog, stat: vStat, fee: vFee, school: vSchool, more: vMore }[S.tab] || vTkb)();
   remindTick();
 }
 function feeToggle() { return `<div class="tabs">${[['fee', '📚 Học thêm'], ['school', '🏫 Chính khóa'], ['stat', '📊 Thống kê']].map(x => `<button data-ft="${x[0]}" class="${S.tab === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>`; }

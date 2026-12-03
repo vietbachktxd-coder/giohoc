@@ -180,9 +180,9 @@ function syncNative() {
 
 /* ---------------- Khung ứng dụng ---------------- */
 /* 4 tab gộp theo chức năng: Lịch học (điểm danh + nhật ký) · Học · Học phí (học thêm, chính khóa, thống kê) · Cài đặt (thiết lập + quản lý) */
-const TABS = [['home', '📅', 'Lịch học'], ['learn', '🎓', 'Học'], ['more', '⚙', 'Cài đặt']];
-const GRP = { game: 'learn', story: 'learn', log: 'home', fee: 'home', stat: 'home', school: 'home', setup: 'more' }, grpOf = t => GRP[t] || t;
-const myTabs = () => { const r = S.me && S.me.role; return r === 'hs' ? ['learn', 'home', 'more'].map(k => TABS.find(t => t[0] === k)) : TABS; };
+const TABS = [['home', '📅', 'Lịch học'], ['learn', '📚', 'Bài học'], ['game', '🎮', 'Trò chơi'], ['story', '📖', 'Truyện'], ['more', '⚙', 'Cài đặt']];
+const GRP = { log: 'home', fee: 'home', stat: 'home', school: 'home', setup: 'more' }, grpOf = t => GRP[t] || t;
+const myTabs = () => { const r = S.me && S.me.role; return r === 'hs' ? ['learn', 'game', 'story', 'home', 'more'].map(k => TABS.find(t => t[0] === k)) : TABS; };
 async function start() {
   $('#app').innerHTML = `<header><h1 id="ttl">Giờ học</h1><button class="ib" id="bell">🔔</button><button class="ib" id="rf">⟳</button></header><main id="v"><div class="empty">Đang tải dữ liệu…</div></main>
     <nav>${myTabs().map(t => `<button data-t="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('')}</nav>`;

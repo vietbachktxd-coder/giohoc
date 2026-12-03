@@ -13,7 +13,7 @@ applyTheme(); matchMedia('(prefers-color-scheme: dark)').addEventListener('chang
 let segObs = null;
 function segBar() {
   const g = grpOf(S.tab), v = $('#v'); if (!v) return;
-  if (!segObs) { segObs = new MutationObserver(() => { if (!$('#v .tabs.seg') && ['learn', 'log', 'fee', 'stat', 'school', 'setup', 'more', 'game', 'story', 'home'].includes(S.tab)) { segObs.disconnect(); segBar(); segObs.observe(v, { childList: true }); } }); segObs.observe(v, { childList: true }); }
+  if (!segObs) { segObs = new MutationObserver(() => { if (!$('#v .tabs.seg') && ['log', 'fee', 'stat', 'school', 'setup', 'more', 'home'].includes(S.tab)) { segObs.disconnect(); segBar(); segObs.observe(v, { childList: true }); } }); segObs.observe(v, { childList: true }); }
   if (v.querySelector('.tabs.seg')) return;
   if (g === 'home') {   // 1 hàng ngang: Điểm danh · Nhật ký · Học phí · Thời khóa biểu · Thực đơn · Tra cứu
     const gv = S.me.role === 'gv', isFee = ['fee', 'stat', 'school'].includes(S.tab), extra = (S.tab === 'log' ? ' on' : '');
@@ -26,8 +26,7 @@ function segBar() {
       v.querySelectorAll('[data-tv]').forEach(b => b.onclick = () => { S.tk = Object.assign(S.tk || { d: HT.dow(today()), s: '', q: '' }, { view: b.dataset.tv }); go('home'); });
     }
     const on = v.querySelector('.tabs.seg .on'); if (on) on.parentNode.scrollLeft = on.offsetLeft - 60;
-  } else if (g === 'learn')
-    v.insertAdjacentHTML('afterbegin', `<div class="tabs seg">${[['learn', '📚 Bài học'], ['game', '🎮 Trò chơi'], ['story', '📖 Truyện']].map(x => `<button data-sg="${x[0]}" class="${S.tab === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>`);
+  }
   else if (g === 'more' && S.me.role === 'ph')
     v.insertAdjacentHTML('afterbegin', `<div class="tabs seg">${[['setup', '🧩 Thiết lập'], ['more', '🛠 Quản lý']].map(x => `<button data-sg="${x[0]}" class="${S.tab === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>`);
   v.querySelectorAll('[data-sg]').forEach(b => b.onclick = () => go(b.dataset.sg));

@@ -88,7 +88,7 @@ const enQ = topic => () => { const L = EN[topic], x = pick(L), o = opts4(x, L, z
 const enABC = () => { const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), x = pick(A), o = opts4(x, A); return { t: 'Listen! Nghe và chọn chữ cái', say: x, lang: 'en', o: o.map(z => `<span class="lt">${z}</span>`), a: o.indexOf(x) }; };
 const xhQ = topic => { let bag = []; return () => { if (!bag.length) bag = shuf(XH[topic]); const x = bag.pop(), o = shuf(x[1].map((t, i) => [t, i])); return { t: x[0], say: x[0], o: o.map(z => z[0]), a: o.findIndex(z => z[1] === x[2]), long: true }; }; };
 
-const SUBJ = [
+let SUBJ = [
   { id: 'tv', name: 'Tiếng Việt', ic: '🔤', col: '#e11d48', units: [['tv1', 'Chữ cái a → g', tvLet([0, 10])], ['tv2', 'Chữ cái h → p', tvLet([10, 20])], ['tv3', 'Chữ cái q → y', tvLet([20, 29])], ['tv4', 'Dấu thanh', tvTone],
     ['tv5', 'Vần 1 (an, am, ong…)', tvVan([0, 12])], ['tv6', 'Vần 2 (oa, ua, ao…)', tvVan([12, 24])], ['tv7', 'Vần 3 (ai, ay, iêu…)', tvVan([24, 36])], ['tv8', 'Đọc từ có hình', tvWord], ['tv9', 'Đọc câu ngắn', tvCau]] },
   { id: 'toan', name: 'Toán', ic: '🔢', col: '#2563eb', units: [['to1', 'Đếm đến 10', toan.dem], ['to2', 'Số liền trước, liền sau', toan.lienke], ['to3', 'So sánh số', toan.sosanh], ['to4', 'Cộng trong phạm vi 10', toan.cong10],
@@ -96,7 +96,10 @@ const SUBJ = [
   { id: 'ta', name: 'Tiếng Anh', ic: '🅰️', col: '#7c3aed', units: [['ta0', 'ABC', enABC]].concat(Object.keys(EN).map((k, i) => ['ta' + (i + 1), ENT[k], enQ(k)])) },
   { id: 'xh', name: 'Tự nhiên & Xã hội', ic: '🌳', col: '#16a34a', units: Object.keys(XH).map((k, i) => ['xh' + (i + 1), k, xhQ(k)]) }
 ];
-const UNIT = {}; SUBJ.forEach(s => s.units.forEach(u => UNIT[u[0]] = { id: u[0], name: u[1], gen: u[2], s }));
+const realU = sj => sj.units.filter(u => !u[0].startsWith('#'));
+let UNIT = {};
+function buildUnits() { UNIT = {}; SUBJ.forEach(s => s.units.forEach(u => { if (u[0].startsWith('#')) return; UNIT[u[0]] = { id: u[0], name: u[1], gen: u[2], s, ic: u[3] }; })); }
+buildUnits();
 
 /* ============ ÂM THANH ============ */
 let AC = null;
@@ -132,7 +135,7 @@ function statOf(sid) {
   return { R, best, streak, todaySecs, stars, lessons: R.length, weak: Object.keys(best).filter(k => best[k].pct < .7), wrongUnits: [...new Set(wrong)] };
 }
 const BADGES = [['🌱', 'Bài học đầu tiên', s => s.lessons >= 1], ['📚', '10 bài học', s => s.lessons >= 10], ['🏆', '50 bài học', s => s.lessons >= 50], ['⭐', '20 sao', s => s.stars >= 20], ['🌟', '60 sao', s => s.stars >= 60],
-  ['🔥', 'Học 3 ngày liền', s => s.streak >= 3], ['🚀', 'Học 7 ngày liền', s => s.streak >= 7], ...SUBJ.map(sj => [sj.ic, 'Giỏi ' + sj.name, s => sj.units.every(u => (s.best[u[0]] || {}).stars >= 2)])];
+  ['🔥', 'Học 3 ngày liền', s => s.streak >= 3], ['🚀', 'Học 7 ngày liền', s => s.streak >= 7], ...SUBJ.map(sj => [sj.ic, 'Giỏi ' + sj.name, s => realU(sj).every(u => (s.best[u[0]] || {}).stars >= 2)])];
 const lim = sid => { const s = Stu(sid); return { max: +s.learnMax || 0, brk: +s.learnBreak || 20 }; };
 
 /* ============ TAB HỌC ============ */
@@ -144,8 +147,8 @@ function vLearn() {
     <div class="r"><div class="b" style="font-size:20px">⭐ ${st.stars}</div><div class="sm">🔥 ${st.streak} ngày</div></div></div>
     ${lm.max ? `<div class="pbar"><i style="width:${Math.min(100, mins / lm.max * 100)}%"></i></div>` : ''}</div>`;
   if (asg.length) html += `<div class="card"><h3>📌 Bài được giao</h3>${asg.map(x => `<div class="item" data-as="${x.a.id}" style="cursor:pointer"><div class="f"><b>${h(x.a.title)}</b><div class="mu">${x.done}/${x.n} bài${x.a.due ? ' · hạn ' + dmy(x.a.due) : ''} · ${h(x.a.by || '')}</div></div><button class="btn ok s">Làm bài</button></div>`).join('')}</div>`;
-  html += `<div class="sgrid">${SUBJ.map(sj => { const done = sj.units.filter(u => (st.best[u[0]] || {}).stars >= 2).length;
-    return `<button class="sj" data-sj="${sj.id}" style="--c:${sj.col}"><span class="ic">${sj.ic}</span><b>${sj.name}</b><span class="sm">${done}/${sj.units.length} bài · ${sj.units.reduce((a, u) => a + ((st.best[u[0]] || {}).stars || 0), 0)}⭐</span><i style="width:${done / sj.units.length * 100}%"></i></button>`; }).join('')}</div>`;
+  html += `<div class="sgrid">${SUBJ.map(sj => { const done = realU(sj).filter(u => (st.best[u[0]] || {}).stars >= 2).length;
+    return `<button class="sj" data-sj="${sj.id}" style="--c:${sj.col}"><span class="ic">${sj.ic}</span><b>${sj.name}</b><span class="sm">${done}/${realU(sj).length} bài · ${realU(sj).reduce((a, u) => a + ((st.best[u[0]] || {}).stars || 0), 0)}⭐</span><i style="width:${done / realU(sj).length * 100}%"></i></button>`; }).join('')}</div>`;
   if (st.weak.length) html += `<button class="btn o w" id="review" style="margin-bottom:12px">🔁 Ôn lại bài chưa tốt (${st.weak.length})</button>`;
   html += `<div class="card"><h3>🏅 Huy hiệu</h3><div class="badges">${BADGES.map(b => `<span class="${b[2](st) ? 'got' : ''}" title="${b[1]}">${b[0]}<small>${b[1]}</small></span>`).join('')}</div></div>`;
   if (ph) html += `<div class="row wrap gap" style="margin-bottom:12px"><button class="btn p f" id="lTrack">📊 Theo dõi</button><button class="btn o f" id="lAsg">📌 Giao bài</button>${S.me.role === 'ph' ? '<button class="btn o f" id="lLim">⏱ Giới hạn</button>' : ''}</div>`;
@@ -173,7 +176,8 @@ function play(unit, assignId) {
   const sid = curSid(), u = UNIT[unit]; if (!u) return;
   const lm = lim(sid), st = statOf(sid);
   if (lm.max && st.todaySecs / 60 >= lm.max && S.me.role === 'hs') return modal(`${head('⏰ Hết giờ học hôm nay')}<p style="font-size:18px">Hôm nay ${h(SN(sid))} đã học đủ <b>${lm.max} phút</b> rồi. Nghỉ ngơi, mai học tiếp nhé! 🌙</p><button class="btn p w" data-x>Đồng ý</button>`);
-  const qs = []; let guard = 0; while (qs.length < 10 && guard++ < 60) { const q = u.gen(); if (!qs.some(z => z.t === q.t && z.big === q.big && String(z.o) === String(q.o))) qs.push(q); }
+  const NQ = u.gen().trace ? 6 : 10;
+  const qs = []; let guard = 0; while (qs.length < NQ && guard++ < 80) { const q = u.gen(); if (!qs.some(z => z.t === q.t && z.big === q.big && String(z.o) === String(q.o))) qs.push(q); }
   P = { sid, u, qs, i: 0, ok: 0, wrong: [], t0: Date.now(), assignId: assignId || '', tries: 0, brkAt: Date.now() + lm.brk * 60000 };
   let box = $('#play'); if (!box) { box = document.createElement('div'); box.id = 'play'; document.body.appendChild(box); }
   box.style.display = 'flex'; showQ();
@@ -216,7 +220,7 @@ function finish() {
     ${newB.map(b => `<div class="newb">${b[0]} Huy hiệu mới: <b>${b[1]}</b></div>`).join('')}
     <div class="row gap" style="margin-top:18px;justify-content:center"><button class="btn o big" id="pAgain">↻ Làm lại</button><button class="btn p big" id="pNext">Bài tiếp ›</button></div><button class="btn s o" id="pEnd" style="margin-top:12px">Về trang Học</button></div>`;
   say(msg + ` Con đúng ${P.ok} trên ${P.qs.length} câu.`); if (stars >= 2) confetti();
-  const u = P.u, idx = u.s.units.findIndex(z => z[0] === u.id), nxt = u.s.units[idx + 1];
+  const u = P.u, RU = realU(u.s), idx = RU.findIndex(z => z[0] === u.id), nxt = RU[idx + 1];
   $('#pAgain').onclick = () => play(u.id, P.assignId);
   $('#pNext').onclick = () => { if (P.assignId) { const a = S.data.assign.find(z => z.id === P.assignId), left = a && HT.list(a.units).filter(z => !rowsOf(P.sid).some(r => r.unit === z && r.assignId === a.id)); if (left && left.length) return play(left[0], a.id); } nxt ? play(nxt[0]) : endPlay(); };
   $('#pEnd').onclick = endPlay;
@@ -231,7 +235,7 @@ function track() {
   modal(`${head('📊 Theo dõi học tập')}${L.map(s => { const st = statOf(s.id), wk = [...Array(7)].map((_, k) => { const d = new Date(); d.setDate(d.getDate() - 6 + k); const ds = ymd(d); return [WDS[HT.dow(ds)], Math.round(st.R.filter(x => dayOf(x.at) === ds).reduce((a, x) => a + (+x.secs || 0), 0) / 60)]; }), mx = Math.max(10, ...wk.map(z => z[1]));
     return `<div class="card"><h3>🧒 ${h(s.name)}</h3><div class="kpi"><div><b>${Math.round(st.todaySecs / 60)}'</b><span>Hôm nay</span></div><div><b>${st.lessons}</b><span>Lượt bài</span></div><div><b>${st.stars}⭐</b><span>Sao</span></div><div><b>${st.streak}🔥</b><span>Ngày liên tiếp</span></div></div>
       <div class="sm b">Thời gian học 7 ngày (phút)</div><div class="wk">${wk.map(z => `<div><i style="height:${z[1] / mx * 70 + 2}px"></i><small>${z[1]}</small><span>${z[0]}</span></div>`).join('')}</div>
-      ${SUBJ.map(sj => { const n = sj.units.filter(u => (st.best[u[0]] || {}).stars >= 2).length; return `<div style="margin:8px 0"><div class="row sm"><span class="f">${sj.ic} ${sj.name}</span><b>${n}/${sj.units.length}</b></div><div class="pbar"><i style="width:${n / sj.units.length * 100}%;background:${sj.col}"></i></div></div>`; }).join('')}
+      ${SUBJ.map(sj => { const n = realU(sj).filter(u => (st.best[u[0]] || {}).stars >= 2).length; return `<div style="margin:8px 0"><div class="row sm"><span class="f">${sj.ic} ${sj.name}</span><b>${n}/${realU(sj).length}</b></div><div class="pbar"><i style="width:${n / realU(sj).length * 100}%;background:${sj.col}"></i></div></div>`; }).join('')}
       ${st.weak.length ? `<div class="warn">Cần ôn: ${st.weak.map(u => h((UNIT[u] || {}).name || u)).join(', ')}</div>` : ''}
       <div class="sm b" style="margin-top:8px">Bài làm gần đây</div>${st.R.slice(-8).reverse().map(x => `<div class="row sm" style="padding:4px 0"><span class="f">${h((UNIT[x.unit] || {}).name || x.unit)}</span><span>${x.score}/${x.total}</span><span style="width:52px;text-align:right">${'⭐'.repeat(+x.stars)}</span><span class="mu" style="width:70px;text-align:right">${dmy(dayOf(x.at)).slice(0, 5)}</span></div>`).join('') || '<div class="mu sm">Chưa có</div>'}</div>`; }).join('')}
     ${!S.data.__srvLearn ? '<p class="mu sm">⚠ Máy chủ chưa cập nhật: tiến độ đang lưu trên máy này, sẽ tự đồng bộ khi máy chủ được cập nhật.</p>' : ''}`);
@@ -261,7 +265,7 @@ function asgForm(a) {
   const sel = new Set(HT.list(a.units)), ss = new Set(a.studentIds ? HT.list(a.studentIds) : stuL().map(s => s.id));
   modal(`${head(a.id ? 'Sửa bài giao' : 'Giao bài mới')}<label>Tên bài giao</label><input id="tt" value="${h(a.title || '')}" placeholder="VD: Ôn tập tuần 12">
     <label>Học sinh</label>${chips(stuL().map(s => ({ v: s.id, t: s.name })), 'data-st', [...ss])}
-    ${SUBJ.map(sj => `<label>${sj.ic} ${sj.name}</label>${chips(sj.units.map(u => ({ v: u[0], t: u[1] })), 'data-un', [...sel])}`).join('')}
+    ${SUBJ.map(sj => `<label>${sj.ic} ${sj.name}</label>${chips(realU(sj).map(u => ({ v: u[0], t: u[1] })), 'data-un', [...sel])}`).join('')}
     <div class="g2"><div><label>Hạn nộp</label><input id="due" type="date" value="${a.due || ''}"></div><div><label>Lời dặn</label><input id="nt" value="${h(a.note || '')}"></div></div>
     <div style="height:12px"></div><button class="btn p w" id="sv">Giao bài</button>`, el => {
     el.querySelectorAll('[data-un]').forEach(b => b.onclick = () => { b.classList.toggle('on'); sel.has(b.dataset.un) ? sel.delete(b.dataset.un) : sel.add(b.dataset.un); });

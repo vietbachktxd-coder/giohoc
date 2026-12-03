@@ -25,7 +25,7 @@ const addMonth = (m, k) => { const d = new Date(+m.slice(0, 4), +m.slice(5) - 1 
 const dur = m => { m = Math.round(+m || 0); return m >= 60 ? Math.floor(m / 60) + 'g' + (m % 60 ? p2(m % 60) : '') : m + "'"; };
 const hours = m => (Math.round((+m || 0) / 6) / 10).toString().replace('.', ',') + ' giờ';
 const isT = HT.isT;
-if (!['setup', 'home', 'learn', 'log', 'fee', 'stat', 'school', 'more'].includes(S.tab)) S.tab = 'home';
+if (!['setup', 'home', 'learn', 'game', 'story', 'log', 'fee', 'stat', 'school', 'more'].includes(S.tab)) S.tab = 'home';
 S.month = LS.get('month', thisMonth());
 if (S.month > thisMonth()) S.month = thisMonth();
 
@@ -181,7 +181,7 @@ function syncNative() {
 /* ---------------- Khung ứng dụng ---------------- */
 /* 4 tab gộp theo chức năng: Lịch học (điểm danh + nhật ký) · Học · Học phí (học thêm, chính khóa, thống kê) · Cài đặt (thiết lập + quản lý) */
 const TABS = [['home', '📅', 'Lịch học'], ['learn', '🎓', 'Học'], ['fee', '💰', 'Học phí'], ['more', '⚙', 'Cài đặt']];
-const GRP = { log: 'home', stat: 'fee', school: 'fee', setup: 'more' }, grpOf = t => GRP[t] || t;
+const GRP = { game: 'learn', story: 'learn', log: 'home', stat: 'fee', school: 'fee', setup: 'more' }, grpOf = t => GRP[t] || t;
 const myTabs = () => { const r = S.me && S.me.role; return r === 'hs' ? ['learn', 'home', 'more'].map(k => TABS.find(t => t[0] === k)) : TABS; };
 async function start() {
   $('#app').innerHTML = `<header><h1 id="ttl">Giờ học</h1><button class="ib" id="bell">🔔</button><button class="ib" id="rf">⟳</button></header><main id="v"><div class="empty">Đang tải dữ liệu…</div></main>
@@ -202,7 +202,7 @@ function render() {
   const u = S.data.unread || 0; $('#bell').innerHTML = '🔔' + (u ? `<b>${u > 9 ? '9+' : u}</b>` : '');
   if (S.tab === 'setup' && S.me.role !== 'ph') S.tab = 'more';
   if (S.me.role === 'hs' && grpOf(S.tab) === 'fee') S.tab = 'learn';
-  ({ learn: vLearn, setup: vSetup, home: vTkb, log: vLog, stat: vStat, fee: vFee, school: vSchool, more: vMore }[S.tab] || vTkb)();
+  ({ learn: vLearn, game: () => vGame(), story: () => vStory(), setup: vSetup, home: vTkb, log: vLog, stat: vStat, fee: vFee, school: vSchool, more: vMore }[S.tab] || vTkb)();
   remindTick();
 }
 function feeToggle() { return `<div class="tabs">${[['fee', '📚 Học thêm'], ['school', '🏫 Chính khóa'], ['stat', '📊 Thống kê']].map(x => `<button data-ft="${x[0]}" class="${S.tab === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>`; }

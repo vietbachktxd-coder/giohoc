@@ -20,7 +20,9 @@ function segBar() {
       v.insertAdjacentHTML('afterbegin', `<div class="tabs seg">${vs.map((x, i) => `<button data-tv="${x[0]}">${x[1]}</button>` + (i ? '' : nk)).join('')}</div>`);
       v.querySelectorAll('[data-tv]').forEach(b => b.onclick = () => { S.tk = Object.assign(S.tk || { d: HT.dow(today()), s: '', q: '' }, { view: b.dataset.tv }); go('home'); });
     }
-  } else if (g === 'more' && S.me.role === 'ph')
+  } else if (g === 'learn')
+    v.insertAdjacentHTML('afterbegin', `<div class="tabs seg">${[['learn', '📚 Bài học'], ['game', '🎮 Trò chơi'], ['story', '📖 Truyện']].map(x => `<button data-sg="${x[0]}" class="${S.tab === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>`);
+  else if (g === 'more' && S.me.role === 'ph')
     v.insertAdjacentHTML('afterbegin', `<div class="tabs seg">${[['setup', '🧩 Thiết lập'], ['more', '🛠 Quản lý']].map(x => `<button data-sg="${x[0]}" class="${S.tab === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>`);
   v.querySelectorAll('[data-sg]').forEach(b => b.onclick = () => go(b.dataset.sg));
 }

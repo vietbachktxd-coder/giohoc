@@ -55,7 +55,7 @@ const tvTone = () => { const [c, v] = pick(TB), k = rnd(6), w = c + TV[v][k];
 const tvVan = g => () => { const L = VAN.slice(g[0], g[1]), x = pick(L);
   return pick([() => { const o = opts4(x, VAN, z => z[0]); return { t: `“${x[1]}” có vần gì?`, say: x[1], big: x[2], o: o.map(z => `<span class="lt">${z[0]}</span>`), a: o.indexOf(x) }; },
     () => { const o = opts4(x, L.concat(VAN), z => z[0]); return { t: `Hình nào có vần “${x[0]}”?`, say: 'vần ' + x[0], big: `<span class="lt">${x[0]}</span>`, o: o.map(z => z[2]), a: o.indexOf(x) }; }])(); };
-const tvWord = () => { const W = LET.map(z => [z[2], z[3]]).concat(VAN.map(z => [z[1], z[2]])), x = pick(W), o = opts4(x, W, z => z[1] + z[0]);
+const tvWord = () => { const W = LET.map(z => [z[2], z[3]]).concat(VAN.map(z => [z[1], z[2]])), x = pick(W), o = opts4(x, W, z => z[1]);
   return pick([{ t: 'Đây là gì? Chọn từ đúng', big: x[1], o: o.map(z => z[0]), a: o.indexOf(x), sayAns: true }, { t: `Đọc từ: “${x[0]}”. Chọn hình đúng`, say: x[0], big: `<span class="wd">${x[0]}</span>`, o: o.map(z => z[1]), a: o.indexOf(x) }]); };
 const tvCau = () => { const x = pick(CAU), o = opts4(x, CAU, z => z[0]);
   return pick([{ t: 'Câu nào đúng với hình?', big: x[1], o: o.map(z => z[0]), a: o.indexOf(x), sayAns: true }, { t: `Đọc câu: “${x[0]}” — chọn hình đúng`, say: x[0], o: o.map(z => z[1]), a: o.indexOf(x) }]); };

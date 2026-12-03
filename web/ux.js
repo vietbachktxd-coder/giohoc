@@ -23,7 +23,8 @@ vMore = function () {
   _vMore();
   const c = document.querySelector('#v .card:nth-of-type(2) .list-a') || document.querySelector('#v .list-a');
   const t = LS.get('theme', 'auto');
-  if (c) c.insertAdjacentHTML('afterbegin', `<div id="mTheme">🌓 <span class="f">Giao diện</span><span class="mu">${{ auto: 'Tự động', light: 'Sáng', dark: 'Tối' }[t]} ›</span></div>`);
+  if (c) c.insertAdjacentHTML('afterbegin', `<div id="mVoice">🔊 <span class="f">Giọng đọc cô giáo</span><span class="mu">›</span></div><div id="mTheme">🌓 <span class="f">Giao diện</span><span class="mu">${{ auto: 'Tự động', light: 'Sáng', dark: 'Tối' }[t]} ›</span></div>`);
+  const vb = $('#mVoice'); if (vb) vb.onclick = voiceForm;
   const b = $('#mTheme'); if (b) b.onclick = () => { LS.set('theme', { auto: 'light', light: 'dark', dark: 'auto' }[LS.get('theme', 'auto')]); applyTheme(); vMore(); };
 };
 

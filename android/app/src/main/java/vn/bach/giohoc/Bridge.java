@@ -207,11 +207,32 @@ public class Bridge {
     }
     private void say(String text, String lang) {
         if (!ttsOk || tts == null) return;
-        java.util.Locale loc = "en".equals(lang) ? java.util.Locale.US : new java.util.Locale("vi", "VN");
-        if (tts.isLanguageAvailable(loc) >= 0) tts.setLanguage(loc);
-        tts.setSpeechRate("en".equals(lang) ? 0.85f : 0.9f);
+        boolean en = "en".equals(lang);
+        java.util.Locale loc = en ? java.util.Locale.US : new java.util.Locale("vi", "VN");
+        String vname = Prefs.get(act).getString(en ? "voiceEn" : "voiceVi", "");
+        boolean set = false;
+        if (!vname.isEmpty()) try { for (android.speech.tts.Voice v : tts.getVoices()) if (v.getName().equals(vname)) { tts.setVoice(v); set = true; break; } } catch (Exception ignored) { }
+        if (!set && tts.isLanguageAvailable(loc) >= 0) tts.setLanguage(loc);
+        tts.setSpeechRate(Prefs.get(act).getFloat("ttsRate", en ? 0.85f : 0.9f));
+        tts.setPitch(Prefs.get(act).getFloat("ttsPitch", 1.05f));
         tts.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "gh");
     }
+    /** Danh sách giọng đọc có trên máy (để chọn giọng cô giáo miền Bắc) */
+    @JavascriptInterface
+    public String voices() {
+        org.json.JSONArray a = new org.json.JSONArray();
+        try { if (tts != null && ttsOk) for (android.speech.tts.Voice v : tts.getVoices()) {
+            String l = v.getLocale().getLanguage(); if (!l.equals("vi") && !l.equals("en")) continue;
+            if (l.equals("en") && !"US".equals(v.getLocale().getCountry())) continue;
+            org.json.JSONObject o = new org.json.JSONObject(); o.put("name", v.getName()); o.put("lang", l); o.put("net", v.isNetworkConnectionRequired()); o.put("q", v.getQuality()); a.put(o); } } catch (Exception ignored) { }
+        return a.toString();
+    }
+    @JavascriptInterface
+    public void setVoice(String lang, String name, float rate, float pitch) {
+        Prefs.get(act).edit().putString("en".equals(lang) ? "voiceEn" : "voiceVi", name).putFloat("ttsRate", rate).putFloat("ttsPitch", pitch).apply();
+    }
+    @JavascriptInterface
+    public void ttsSettings() { act.runOnUiThread(() -> { try { act.startActivity(new android.content.Intent("com.android.settings.TTS_SETTINGS").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { } }); }
     @JavascriptInterface
     public boolean hasVoice(String lang) {
         if (tts == null || !ttsOk) return true;

@@ -229,3 +229,68 @@ function traceInit(q) {
     else { P.tries++; if (P.tries === 1) P.wrong.push(P.i); beep(false); owlSay(c < .5 ? 'Tô kín theo nét chữ hồng nhé ✏️' : 'Cẩn thận, tô trong nét chữ nhé 🙂', 'sad'); if (P.tries >= 3) { P.i++; setTimeout(() => P.i < P.qs.length ? showQ() : finish(), 700); } }
   };
 }
+
+/* ============ GIỌNG ĐỌC CÔ GIÁO (ưu tiên giọng nữ miền Bắc) ============ */
+const NORTH = /linh|hoaimy|hoài my|hoai my|google tiếng việt|google vietnamese|vi-vn-x-vif|vi-vn-x-gft|vi-vn-language/i, MALE = /namminh|nam minh|\ban\b|male|vi-vn-x-vic|vi-vn-x-vid/i;
+function webVoice(lang) {
+  const all = (window.speechSynthesis && speechSynthesis.getVoices()) || [], key = lang === 'en' ? 'voiceEn' : 'voiceVi';
+  const L = all.filter(v => v.lang.replace('_', '-').toLowerCase().startsWith(lang === 'en' ? 'en-us' : 'vi'));
+  return L.find(v => v.name === LS.get(key, '')) || (lang === 'en' ? L[0] : L.find(v => NORTH.test(v.name) && !MALE.test(v.name)) || L.find(v => !MALE.test(v.name)) || L[0]);
+}
+say = function (text, lang) {
+  if (!text || LS.get('mute', false)) return;
+  const plain = String(text).replace(/<[^>]+>/g, '').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/−/g, ' trừ ').replace(/\+/g, ' cộng ').trim();
+  if (NATIVE && Native.speak) { try { Native.speak(plain, lang || 'vi'); return; } catch (e) { } }
+  try { const u = new SpeechSynthesisUtterance(plain), v = webVoice(lang); u.lang = lang === 'en' ? 'en-US' : 'vi-VN'; if (v) u.voice = v;
+    u.rate = LS.get('ttsRate', lang === 'en' ? .85 : .9); u.pitch = LS.get('ttsPitch', 1.05); speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { }
+};
+async function voiceForm() {
+  let V = [];
+  if (NATIVE && Native.voices) { Native.speak(' ', 'vi'); await new Promise(r => setTimeout(r, 900)); try { V = JSON.parse(Native.voices()).map(v => ({ name: v.name, lang: v.lang, tag: v.net ? 'cần mạng' : 'ngoại tuyến' })); } catch (e) { } }
+  else { if (!speechSynthesis.getVoices().length) await new Promise(r => setTimeout(r, 700)); V = speechSynthesis.getVoices().filter(v => /^(vi|en-us)/i.test(v.lang.replace('_', '-'))).map(v => ({ name: v.name, lang: v.lang.slice(0, 2).toLowerCase(), tag: v.localService ? 'ngoại tuyến' : 'cần mạng' })); }
+  const cur = { vi: LS.get('voiceVi', ''), en: LS.get('voiceEn', '') }, rate = LS.get('ttsRate', .9), pitch = LS.get('ttsPitch', 1.05);
+  const vi = V.filter(v => v.lang === 'vi').sort((a, b) => (NORTH.test(b.name) && !MALE.test(b.name)) - (NORTH.test(a.name) && !MALE.test(a.name)));
+  const row = v => `<div data-vn="${h(v.name)}" data-vl="${v.lang}" class="${cur[v.lang] === v.name ? 'sel' : ''}"><span class="f"><b>${h(v.name)}</b><div class="mu">${v.lang === 'vi' ? (NORTH.test(v.name) && !MALE.test(v.name) ? '⭐ Gợi ý: giọng nữ miền Bắc · ' : '') : 'Tiếng Anh · '}${v.tag}</div></span><button class="btn s o" data-try="${h(v.name)}">▶</button></div>`;
+  modal(`${head('🔊 Giọng đọc cô giáo')}<p class="mu sm">Chọn giọng <b>nữ miền Bắc</b> để đọc bài giống cô giáo. Bấm ▶ để nghe thử, bấm vào tên để chọn.</p>
+    <label>Tiếng Việt</label><div class="list-a vlist">${vi.map(row).join('') || '<div class="warn">Máy chưa có giọng tiếng Việt.</div>'}</div>
+    <label>Tiếng Anh</label><div class="list-a vlist">${V.filter(v => v.lang === 'en').slice(0, 8).map(row).join('') || '<div class="mu sm">Dùng giọng mặc định</div>'}</div>
+    <div class="g2"><div><label>Tốc độ đọc</label><input type="range" id="rt" min="0.6" max="1.2" step="0.05" value="${rate}"></div><div><label>Cao độ giọng</label><input type="range" id="pt" min="0.8" max="1.4" step="0.05" value="${pitch}"></div></div>
+    ${NATIVE ? '<button class="btn o w" id="tsset" style="margin-top:10px">⚙ Tải thêm giọng đọc (Cài đặt điện thoại)</button><p class="mu sm">Trong Cài đặt: chọn <b>Dịch vụ lời nói của Google</b> → Cài đặt dữ liệu giọng nói → <b>Tiếng Việt</b> → chọn giọng nữ.</p>' : IOS ? '<p class="mu sm">iPhone: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt → tải giọng <b>Linh (nâng cao)</b>.</p>' : ''}
+    <button class="btn p w" id="sv" style="margin-top:10px">Lưu</button>`, el => {
+    const test = (name, lang) => { const r = +val(el, 'rt'), p = +val(el, 'pt'); if (NATIVE && Native.setVoice) Native.setVoice(lang, name, r, p); LS.set(lang === 'en' ? 'voiceEn' : 'voiceVi', name); LS.set('ttsRate', r); LS.set('ttsPitch', p); say(lang === 'en' ? 'Hello! Let us learn English together.' : 'Chào con! Hôm nay cô trò mình cùng học bài mới nhé.', lang); };
+    el.querySelectorAll('[data-try]').forEach(b => b.onclick = e => { e.stopPropagation(); const d = b.closest('[data-vn]'); test(d.dataset.vn, d.dataset.vl); });
+    el.querySelectorAll('[data-vn]').forEach(d => d.onclick = () => { el.querySelectorAll(`[data-vl="${d.dataset.vl}"]`).forEach(z => z.classList.toggle('sel', z === d)); test(d.dataset.vn, d.dataset.vl); });
+    const ts = el.querySelector('#tsset'); if (ts) ts.onclick = () => Native.ttsSettings();
+    el.querySelector('#sv').onclick = () => { const r = +val(el, 'rt'), p = +val(el, 'pt'); LS.set('ttsRate', r); LS.set('ttsPitch', p);
+      ['vi', 'en'].forEach(l => { const s = el.querySelector(`.sel[data-vl="${l}"]`); if (s && NATIVE && Native.setVoice) Native.setVoice(l, s.dataset.vn, r, p); }); closeModal(); toast('Đã lưu giọng đọc', 'ok'); };
+  });
+}
+
+/* ============ TAB HỌC: bố trí gọn, "Học tiếp" 1 chạm ============ */
+function nextUnit(sid) {
+  const st = statOf(sid); let best = null;
+  SUBJ.forEach(sj => { const RU = realU(sj), done = RU.filter(u => (st.best[u[0]] || {}).stars >= 2).length, nx = RU.find(u => !((st.best[u[0]] || {}).stars >= 2));
+    if (nx && (!best || done / RU.length < best.p)) best = { u: nx, sj, p: done / RU.length }; });
+  return best;
+}
+vLearn = function () {
+  const sid = curSid(), st = statOf(sid), L = stuL(), ph = S.me.role !== 'hs', lm = lim(sid), mins = Math.round(st.todaySecs / 60), nx = nextUnit(sid), nb = BADGES.filter(b => b[2](st)).length;
+  const asg = (S.data.assign || []).filter(a => HT.list(a.studentIds).includes(sid)).map(a => ({ a, done: HT.list(a.units).filter(u => rowsOf(sid).some(x => x.unit === u && x.assignId === a.id)).length, n: HT.list(a.units).length })).filter(x => x.done < x.n);
+  let html = L.length > 1 ? `<div class="tabs">${L.map(s => `<button data-ls="${s.id}" class="${s.id === sid ? 'on' : ''}">🧒 ${h(s.name)}</button>`).join('')}</div>` : '';
+  html += `<div class="card lhero"><div class="row">${OWL.replace('class="owl"', 'class="owl" style="width:58px;height:58px"')}<div class="f"><b style="font-size:19px">Chào ${h(SN(sid))}!</b><div class="sm">⭐ ${st.stars} · 🔥 ${st.streak} ngày · ⏱ ${mins}${lm.max ? '/' + lm.max : ''} phút</div></div><button class="btn s o" id="vce" title="Giọng đọc">🔊</button></div>
+    ${lm.max ? `<div class="pbar"><i style="width:${Math.min(100, mins / lm.max * 100)}%"></i></div>` : ''}
+    ${nx ? `<button class="btn big w go" id="goNext" style="margin-top:10px">▶ Học tiếp: ${nx.sj.ic} ${h(nx.u[1])}</button>` : '<div class="b c" style="margin-top:8px">🎉 Con đã hoàn thành tất cả bài học!</div>'}</div>`;
+  if (asg.length) html += `<div class="card"><h3>📌 Bài được giao</h3>${asg.map(x => `<div class="item" data-as="${x.a.id}" style="cursor:pointer"><div class="f"><b>${h(x.a.title)}</b><div class="mu">${x.done}/${x.n} bài${x.a.due ? ' · hạn ' + dmy(x.a.due) : ''}</div></div><button class="btn ok s">Làm</button></div>`).join('')}</div>`;
+  html += `<div class="sgrid">${SUBJ.map(sj => { const RU = realU(sj), done = RU.filter(u => (st.best[u[0]] || {}).stars >= 2).length;
+    return `<button class="sj" data-sj="${sj.id}" style="--c:${sj.col}"><span class="ic">${sj.ic}</span><b>${sj.name}</b><span class="sm">${done}/${RU.length} bài</span><i style="width:${done / RU.length * 100}%"></i></button>`; }).join('')}</div>`;
+  if (st.weak.length) html += `<button class="btn o w" id="review" style="margin-bottom:12px">🔁 Ôn lại ${st.weak.length} bài chưa tốt</button>`;
+  html += `<details class="card"><summary class="b">🏅 Huy hiệu ${nb}/${BADGES.length}</summary><div class="badges" style="margin-top:10px">${BADGES.map(b => `<span class="${b[2](st) ? 'got' : ''}">${b[0]}<small>${b[1]}</small></span>`).join('')}</div></details>`;
+  if (ph) html += `<div class="row wrap gap" style="margin-bottom:12px"><button class="btn o f s" id="lTrack">📊 Theo dõi</button><button class="btn o f s" id="lAsg">📌 Giao bài</button>${S.me.role === 'ph' ? '<button class="btn o f s" id="lLim">⏱ Giới hạn</button>' : ''}</div>`;
+  $('#v').innerHTML = html;
+  document.querySelectorAll('[data-ls]').forEach(b => b.onclick = () => { LSID = b.dataset.ls; LS.set('learnSid', LSID); vLearn(); });
+  document.querySelectorAll('[data-sj]').forEach(b => b.onclick = () => subjView(b.dataset.sj));
+  document.querySelectorAll('[data-as]').forEach(b => b.onclick = () => { const x = asg.find(z => z.a.id === b.dataset.as); const left = HT.list(x.a.units).filter(u => !rowsOf(sid).some(r => r.unit === u && r.assignId === x.a.id)); play(left[0], x.a.id); });
+  const on = (id, f) => { const e = $('#' + id); if (e) e.onclick = f; };
+  on('goNext', () => play(nx.u[0])); on('review', () => play(pick(st.weak))); on('lTrack', track); on('lAsg', asgList); on('lLim', limForm); on('vce', voiceForm);
+  learnSync();
+};

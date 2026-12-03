@@ -143,3 +143,7 @@ nav{backdrop-filter:blur(10px);background:#ffffffee}
 .trw{background:#fff;border-radius:18px;padding:6px;box-shadow:0 4px 14px #0002}#trc{width:min(300px,78vw);height:min(300px,78vw);touch-action:none;display:block}
 .popts{padding-bottom:70px}
 @media(prefers-reduced-motion:reduce){.node.cur button,.owlw .owl{animation:none!important}}
+
+.lhero .go{background:#0f766e;color:#fff;font-size:17px;justify-content:flex-start;white-space:normal;text-align:left;box-shadow:0 4px 0 #0b4f4a}
+.vlist>div.sel{background:#ccfbf1;border-radius:10px}.vlist{max-height:240px;overflow:auto}
+input[type=range]{padding:0;accent-color:#0f766e}

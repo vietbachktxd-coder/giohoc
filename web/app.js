@@ -126,7 +126,7 @@ function viewLogin() {
 function setLogin(r) {
   S.token = r.token; S.me = r.me; LS.set('me', r.me); LS.set('demo', S.demo);
   if (LS.get('remember', true)) LS.set('token', r.token); else { LS.del('token'); sessionStorage.setItem('gh_token', r.token); }
-  if (S.tab !== 'setup') S.tab = 'home'; start();
+  if (S.tab !== 'setup') S.tab = r.me.role === 'hs' ? 'learn' : 'home'; start();
   if (r.me.mustChange) setTimeout(() => changePass(true), 400);
 }
 async function logout(silent) {
@@ -180,7 +180,7 @@ function syncNative() {
 
 /* ---------------- Khung ứng dụng ---------------- */
 const TABS = [['setup', '⚙', 'Thiết lập'], ['home', '✅', 'Điểm danh'], ['learn', '🎓', 'Học'], ['log', '📒', 'Nhật ký'], ['fee', '💰', 'Học phí'], ['more', '🛠', 'Quản lý']];
-const myTabs = () => TABS.filter(t => t[0] !== 'setup' || (S.me && S.me.role === 'ph'));
+const myTabs = () => { const r = S.me && S.me.role; if (r === 'hs') return ['learn', 'home', 'log', 'more'].map(k => TABS.find(t => t[0] === k)); return TABS.filter(t => t[0] !== 'setup' || r === 'ph'); };
 async function start() {
   $('#app').innerHTML = `<header><h1 id="ttl">Giờ học</h1><button class="ib" id="bell">🔔</button><button class="ib" id="rf">⟳</button></header><main id="v"><div class="empty">Đang tải dữ liệu…</div></main>
     <nav>${myTabs().map(t => `<button data-t="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('')}</nav>`;

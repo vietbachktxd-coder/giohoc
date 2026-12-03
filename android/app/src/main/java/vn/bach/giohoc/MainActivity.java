@@ -104,6 +104,7 @@ public class MainActivity extends Activity {
 
         askPermissions();
         web.loadUrl(BuildConfig.WEB_URL);
+        lastUpdChk = System.currentTimeMillis();
         Updater.check(this, false);
         handleIntent(getIntent());
     }
@@ -157,6 +158,8 @@ public class MainActivity extends Activity {
             Updater.start(this, j);
         }
         bridge.js("window.__nativeResume&&window.__nativeResume()");
+        /* Mỗi lần mở lại app (cách nhau ≥ 20 phút) tự kiểm tra bản cài mới */
+        if (System.currentTimeMillis() - lastUpdChk > 20 * 60 * 1000L) { lastUpdChk = System.currentTimeMillis(); Updater.check(this, false); }
     }
 
     @Override
@@ -178,4 +181,10 @@ public class MainActivity extends Activity {
     void reload() {
         runOnUiThread(() -> web.loadUrl(BuildConfig.WEB_URL));
     }
+
+    /** Xóa bộ nhớ đệm và nạp lại giao diện mới nhất (khi có phiên bản mới). */
+    void reloadFresh() {
+        runOnUiThread(() -> { web.clearCache(false); web.loadUrl(BuildConfig.WEB_URL + (BuildConfig.WEB_URL.contains("?") ? "&" : "?") + "v=" + System.currentTimeMillis()); });
+    }
+    static long lastUpdChk = 0;
 }

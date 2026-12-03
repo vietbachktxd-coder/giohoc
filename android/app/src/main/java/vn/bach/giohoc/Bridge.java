@@ -251,6 +251,9 @@ public class Bridge {
     public void reload() { act.reload(); }
 
     @JavascriptInterface
+    public void reloadFresh() { act.reloadFresh(); }
+
+    @JavascriptInterface
     public void share(String text) {
         act.runOnUiThread(() -> {
             try {

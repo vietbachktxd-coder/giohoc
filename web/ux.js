@@ -171,5 +171,28 @@ function headerExtras() {
   }, { passive: true });
 })();
 
+/* ---------- Tự cập nhật giao diện khi có phiên bản mới ---------- */
+async function autoUpdate() {
+  try {
+    const t = await fetch('version.js?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()), m = t.match(/'([\d.]+)'/);
+    if (!m || m[1] === APPV) return;
+    const k = 'updTry_' + m[1], n = LS.get(k, 0); if (Date.now() - n < 10 * 60000) return; LS.set(k, Date.now());
+    if (Q.length || qBusy || $('#play')?.style.display === 'flex') return;
+    toast('⬆ Đang cập nhật phiên bản ' + m[1] + '…');
+    if (NATIVE && Native.reloadFresh) return setTimeout(() => Native.reloadFresh(), 900);
+    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+    if (reg) { await reg.update(); if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING'); else setTimeout(() => location.reload(), 1500); }
+    else setTimeout(() => location.reload(), 900);
+  } catch (e) { }
+}
+if ('serviceWorker' in navigator && !NATIVE) {
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
+  navigator.serviceWorker.getRegistration().then(reg => { if (!reg) return; reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) w.postMessage('SKIP_WAITING'); }); }); });
+}
+setTimeout(autoUpdate, 4000); setInterval(autoUpdate, 30 * 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) autoUpdate(); });
+const _nr = window.__nativeResume; window.__nativeResume = () => { if (_nr) _nr(); autoUpdate(); };
+
 /* ---------- Khởi động ---------- */
 if (S.token && S.me) start(); else viewLogin();

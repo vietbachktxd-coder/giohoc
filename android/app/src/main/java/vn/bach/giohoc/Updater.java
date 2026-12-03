@@ -130,7 +130,7 @@ final class Updater {
     static void background(Context c) {
         try {
             long last = Prefs.get(c).getLong("updChk", 0);
-            if (System.currentTimeMillis() - last < 3 * 3600 * 1000L) return;
+            if (System.currentTimeMillis() - last < 3600 * 1000L) return;
             Prefs.get(c).edit().putLong("updChk", System.currentTimeMillis()).apply();
             JSONObject j = fetch();
             if (!newer(j)) return;

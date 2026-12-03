@@ -20,12 +20,16 @@ jobs:
       signed: ${{ steps.key.outputs.ok }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - id: ver
         name: Version
         run: |
-          echo "vcode=$((100 + ${{ github.run_number }}))" >> $GITHUB_OUTPUT
-          echo "vname=1.0.${{ github.run_number }}" >> $GITHUB_OUTPUT
+          # Số phiên bản APK chỉ tăng khi phần lõi Android thay đổi -> sửa giao diện/bài học không bắt cài lại APK
+          N=$(git rev-list --count HEAD -- android)
+          echo "vcode=$((1000 + N))" >> $GITHUB_OUTPUT
+          echo "vname=1.1.$N" >> $GITHUB_OUTPUT
           echo "weburl=https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/" | tr 'A-Z' 'a-z' >> $GITHUB_OUTPUT
 
       - uses: actions/setup-java@v4

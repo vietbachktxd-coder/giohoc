@@ -179,26 +179,29 @@ function syncNative() {
 }
 
 /* ---------------- Khung ứng dụng ---------------- */
-const TABS = [['setup', '⚙', 'Thiết lập'], ['home', '✅', 'Điểm danh'], ['learn', '🎓', 'Học'], ['log', '📒', 'Nhật ký'], ['fee', '💰', 'Học phí'], ['more', '🛠', 'Quản lý']];
-const myTabs = () => { const r = S.me && S.me.role; if (r === 'hs') return ['learn', 'home', 'log', 'more'].map(k => TABS.find(t => t[0] === k)); return TABS.filter(t => t[0] !== 'setup' || r === 'ph'); };
+/* 4 tab gộp theo chức năng: Lịch học (điểm danh + nhật ký) · Học · Học phí (học thêm, chính khóa, thống kê) · Cài đặt (thiết lập + quản lý) */
+const TABS = [['home', '📅', 'Lịch học'], ['learn', '🎓', 'Học'], ['fee', '💰', 'Học phí'], ['more', '⚙', 'Cài đặt']];
+const GRP = { log: 'home', stat: 'fee', school: 'fee', setup: 'more' }, grpOf = t => GRP[t] || t;
+const myTabs = () => { const r = S.me && S.me.role; return r === 'hs' ? ['learn', 'home', 'more'].map(k => TABS.find(t => t[0] === k)) : TABS; };
 async function start() {
   $('#app').innerHTML = `<header><h1 id="ttl">Giờ học</h1><button class="ib" id="bell">🔔</button><button class="ib" id="rf">⟳</button></header><main id="v"><div class="empty">Đang tải dữ liệu…</div></main>
     <nav>${myTabs().map(t => `<button data-t="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('')}</nav>`;
-  document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.t));
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.t === grpOf(S.tab) ? b.dataset.t : LS.get('sub_' + b.dataset.t, b.dataset.t)));
   $('#rf').onclick = async () => { $('#rf').textContent = '⏳'; await reload(); S.bill = S.sum = null; render(); $('#rf').textContent = '⟳'; };
   $('#bell').onclick = showNotifs;
   const cached = LS.get('cache_' + (S.me && S.me.id), null);
   if (cached && !S.demo) { S.data = cached; render(); reload(true).then(ok => { if (ok && !$('#modal').innerHTML) render(); }); setTimeout(iosGuide, 800); return; }
   if (await reload()) { render(); setTimeout(iosGuide, 800); } else $('#v').innerHTML = `<div class="empty">Không tải được dữ liệu.<br><br><button class="btn p" onclick="start()">Thử lại</button></div>`;
 }
-function go(t) { S.tab = t; LS.set('tab', t); render(); scrollTo(0, 0); }
+function go(t) { S.tab = t; LS.set('tab', t); LS.set('sub_' + grpOf(t), t); render(); scrollTo(0, 0); }
 function render() {
   if (!S.data) return;
   stopTimer();
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === (['stat', 'school'].includes(S.tab) ? 'fee' : S.tab)));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === grpOf(S.tab)));
   $('#ttl').textContent = (S.data.appName || 'Giờ học') + (S.demo ? ' · Dùng thử' : '');
   const u = S.data.unread || 0; $('#bell').innerHTML = '🔔' + (u ? `<b>${u > 9 ? '9+' : u}</b>` : '');
-  if (S.tab === 'setup' && S.me.role !== 'ph') S.tab = 'home';
+  if (S.tab === 'setup' && S.me.role !== 'ph') S.tab = 'more';
+  if (S.me.role === 'hs' && grpOf(S.tab) === 'fee') S.tab = 'learn';
   ({ learn: vLearn, setup: vSetup, home: vTkb, log: vLog, stat: vStat, fee: vFee, school: vSchool, more: vMore }[S.tab] || vTkb)();
   remindTick();
 }

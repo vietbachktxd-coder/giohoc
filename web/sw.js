@@ -1,6 +1,6 @@
 importScripts('version.js');
 const CACHE = 'giohoc-' + self.APP_VERSION;
-const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'setup.js', 'learn.js', 'learn2.js', 'ux.js', 'core.js', 'demo.js', 'config.js', 'version.js', 'manifest.webmanifest',
+const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'setup.js', 'learn.js', 'learn2.js', 'learn3.js', 'ux.js', 'core.js', 'demo.js', 'config.js', 'version.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-180.png'];
 const CDN = /unpkg\.com|cdnjs\.cloudflare\.com/;
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))))));
@@ -12,6 +12,7 @@ self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || /script\.google(usercontent)?\.com/.test(u.host)) return;   // API: luôn qua mạng
   if (/\/download\/|app-version\.json/.test(u.pathname)) return;                       // APK & thông tin phiên bản: luôn mới
+  if (/version\.js$/.test(u.pathname)) return e.respondWith(fetch(r, { cache: 'no-store' }).catch(() => caches.match('version.js')));   // kiểm tra bản mới: luôn hỏi mạng
   if (/tile\.openstreetmap\.org/.test(u.host)) return;                                 // bản đồ nền: qua mạng
   if (u.origin === location.origin || CDN.test(u.host)) {
     e.respondWith(caches.match(r, { ignoreSearch: u.origin === location.origin }).then(hit => hit || fetch(r).then(res => {

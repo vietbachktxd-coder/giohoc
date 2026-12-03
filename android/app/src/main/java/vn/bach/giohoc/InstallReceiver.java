@@ -28,10 +28,11 @@ public class InstallReceiver extends BroadcastReceiver {
             String msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
             /* Máy chặn tự cập nhật: thử lại ngay theo cách hỏi xác nhận 1 lần */
             String url = Prefs.get(c).getString("updUrl", "");
-            if (msg != null && msg.toLowerCase().contains("self update") && !url.isEmpty() && !Prefs.get(c).getBoolean("needConfirm", false)) {
-                Prefs.get(c).edit().putBoolean("needConfirm", true).apply();
+            /* Máy chặn tự cài (vd. "Self update is blocked"): chuyển sang trình cài đặt thường của Android */
+            boolean userCancel = st == PackageInstaller.STATUS_FAILURE_ABORTED && (msg == null || !msg.toLowerCase().contains("self update"));
+            if (!url.isEmpty() && !userCancel) {
                 final Context ac = c.getApplicationContext();
-                new Thread(() -> { try { Updater.install(ac, url, true); } catch (Exception ignored) { } }).start();
+                new Thread(() -> { try { Updater.viewInstall(ac, url); } catch (Exception ignored) { } }).start();
                 return;
             }
             Notifs.show(c, 9003, "Cập nhật chưa thành công", msg == null ? "Vui lòng thử lại sau" : msg, null);

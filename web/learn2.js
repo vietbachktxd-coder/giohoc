@@ -241,28 +241,29 @@ say = function (text, lang) {
   if (!text || LS.get('mute', false)) return;
   const plain = String(text).replace(/<[^>]+>/g, '').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/−/g, ' trừ ').replace(/\+/g, ' cộng ').trim();
   if (NATIVE && Native.speak) { try { Native.speak(plain, lang || 'vi'); return; } catch (e) { } }
-  try { const u = new SpeechSynthesisUtterance(plain), v = webVoice(lang); u.lang = lang === 'en' ? 'en-US' : 'vi-VN'; if (v) u.voice = v;
-    u.rate = LS.get('ttsRate', lang === 'en' ? .85 : .9); u.pitch = LS.get('ttsPitch', 1.05); speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { }
+  try { const v = webVoice(lang); speechSynthesis.cancel();
+    plain.split(/(?<=[.!?:;,…])\s+|\n+/).filter(Boolean).forEach(p => { const u = new SpeechSynthesisUtterance(p); u.lang = lang === 'en' ? 'en-US' : 'vi-VN'; if (v) u.voice = v;
+      u.rate = LS.get('tRate', .75); u.pitch = LS.get('tPitch', 1.08); speechSynthesis.speak(u); }); } catch (e) { }
 };
 async function voiceForm() {
   let V = [];
   if (NATIVE && Native.voices) { Native.speak(' ', 'vi'); await new Promise(r => setTimeout(r, 900)); try { V = JSON.parse(Native.voices()).map(v => ({ name: v.name, lang: v.lang, tag: v.net ? 'cần mạng' : 'ngoại tuyến' })); } catch (e) { } }
   else { if (!speechSynthesis.getVoices().length) await new Promise(r => setTimeout(r, 700)); V = speechSynthesis.getVoices().filter(v => /^(vi|en-us)/i.test(v.lang.replace('_', '-'))).map(v => ({ name: v.name, lang: v.lang.slice(0, 2).toLowerCase(), tag: v.localService ? 'ngoại tuyến' : 'cần mạng' })); }
-  const cur = { vi: LS.get('voiceVi', ''), en: LS.get('voiceEn', '') }, rate = LS.get('ttsRate', .9), pitch = LS.get('ttsPitch', 1.05);
+  const cur = { vi: LS.get('voiceVi', ''), en: LS.get('voiceEn', '') }, rate = LS.get('tRate', .75), pitch = LS.get('tPitch', 1.08);
   const vi = V.filter(v => v.lang === 'vi').sort((a, b) => (NORTH.test(b.name) && !MALE.test(b.name)) - (NORTH.test(a.name) && !MALE.test(a.name)));
   const row = v => `<div data-vn="${h(v.name)}" data-vl="${v.lang}" class="${cur[v.lang] === v.name ? 'sel' : ''}"><span class="f"><b>${h(v.name)}</b><div class="mu">${v.lang === 'vi' ? (NORTH.test(v.name) && !MALE.test(v.name) ? '⭐ Gợi ý: giọng nữ miền Bắc · ' : '') : 'Tiếng Anh · '}${v.tag}</div></span><button class="btn s o" data-try="${h(v.name)}">▶</button></div>`;
   modal(`${head('🔊 Giọng đọc cô giáo')}<p class="mu sm">Chọn giọng <b>nữ miền Bắc</b> để đọc bài giống cô giáo. Bấm ▶ để nghe thử, bấm vào tên để chọn.</p>
     <label>Tiếng Việt</label><div class="list-a vlist">${vi.map(row).join('') || '<div class="warn">Máy chưa có giọng tiếng Việt.</div>'}</div>
     <label>Tiếng Anh</label><div class="list-a vlist">${V.filter(v => v.lang === 'en').slice(0, 8).map(row).join('') || '<div class="mu sm">Dùng giọng mặc định</div>'}</div>
-    <div class="g2"><div><label>Tốc độ đọc</label><input type="range" id="rt" min="0.6" max="1.2" step="0.05" value="${rate}"></div><div><label>Cao độ giọng</label><input type="range" id="pt" min="0.8" max="1.4" step="0.05" value="${pitch}"></div></div>
+    <div class="g2"><div><label>Tốc độ đọc</label><input type="range" id="rt" min="0.5" max="1.1" step="0.05" value="${rate}"></div><div><label>Cao độ giọng</label><input type="range" id="pt" min="0.8" max="1.4" step="0.05" value="${pitch}"></div></div>
     ${NATIVE ? '<button class="btn o w" id="tsset" style="margin-top:10px">⚙ Tải thêm giọng đọc (Cài đặt điện thoại)</button><p class="mu sm">Trong Cài đặt: chọn <b>Dịch vụ lời nói của Google</b> → Cài đặt dữ liệu giọng nói → <b>Tiếng Việt</b> → chọn giọng nữ.</p>' : IOS ? '<p class="mu sm">iPhone: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt → tải giọng <b>Linh (nâng cao)</b>.</p>' : ''}
     <button class="btn p w" id="sv" style="margin-top:10px">Lưu</button>`, el => {
-    const test = (name, lang) => { const r = +val(el, 'rt'), p = +val(el, 'pt'); if (NATIVE && Native.setVoice) Native.setVoice(lang, name, r, p); LS.set(lang === 'en' ? 'voiceEn' : 'voiceVi', name); LS.set('ttsRate', r); LS.set('ttsPitch', p); say(lang === 'en' ? 'Hello! Let us learn English together.' : 'Chào con! Hôm nay cô trò mình cùng học bài mới nhé.', lang); };
+    const test = (name, lang) => { const r = +val(el, 'rt'), p = +val(el, 'pt'); if (NATIVE && Native.setVoice) Native.setVoice(lang, name, r, p); LS.set(lang === 'en' ? 'voiceEn' : 'voiceVi', name); LS.set('tRate', r); LS.set('tPitch', p); say(lang === 'en' ? 'Hello! Let us learn English together.' : 'Chào con! Hôm nay cô trò mình cùng học bài mới nhé.', lang); };
     el.querySelectorAll('[data-try]').forEach(b => b.onclick = e => { e.stopPropagation(); const d = b.closest('[data-vn]'); test(d.dataset.vn, d.dataset.vl); });
     el.querySelectorAll('[data-vn]').forEach(d => d.onclick = () => { el.querySelectorAll(`[data-vl="${d.dataset.vl}"]`).forEach(z => z.classList.toggle('sel', z === d)); test(d.dataset.vn, d.dataset.vl); });
     const ts = el.querySelector('#tsset'); if (ts) ts.onclick = () => Native.ttsSettings();
-    el.querySelector('#sv').onclick = () => { const r = +val(el, 'rt'), p = +val(el, 'pt'); LS.set('ttsRate', r); LS.set('ttsPitch', p);
-      ['vi', 'en'].forEach(l => { const s = el.querySelector(`.sel[data-vl="${l}"]`); if (s && NATIVE && Native.setVoice) Native.setVoice(l, s.dataset.vn, r, p); }); closeModal(); toast('Đã lưu giọng đọc', 'ok'); };
+    el.querySelector('#sv').onclick = () => { const r = +val(el, 'rt'), p = +val(el, 'pt'); LS.set('tRate', r); LS.set('tPitch', p);
+      ['vi', 'en'].forEach(l => { const s = el.querySelector(`.sel[data-vl="${l}"]`); if (NATIVE && Native.setVoice) Native.setVoice(l, s ? s.dataset.vn : LS.get(l === 'en' ? 'voiceEn' : 'voiceVi', ''), r, p); }); closeModal(); toast('Đã lưu giọng đọc', 'ok'); };
   });
 }
 

@@ -9,10 +9,27 @@ function applyTheme() {
 }
 applyTheme(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
+/* ---------- Thanh chuyển nhanh trong tab gộp ---------- */
+function segBar() {
+  const g = grpOf(S.tab), v = $('#v'); if (!v) return;
+  if (g === 'home') {   // 1 hàng duy nhất: Điểm danh · Thời khóa biểu · Thực đơn · Tra cứu · Nhật ký
+    const row = v.querySelector('.tabs [data-v]')?.parentNode, nk = `<button data-sg="log" class="${S.tab === 'log' ? 'on' : ''}">📒 Nhật ký</button>`;
+    if (S.tab === 'home' && row) { row.firstElementChild.insertAdjacentHTML('afterend', nk); row.classList.add('seg'); }
+    else if (S.tab === 'log') {
+      const gv = S.me.role === 'gv', vs = gv ? [['today', '✅ Điểm danh'], ['week', '🗓 Lịch dạy']] : [['today', '✅ Điểm danh'], ['week', '🗓 Thời khóa biểu'], ['menu', '🍱 Thực đơn'], ['find', '🔎 Tra cứu']];
+      v.insertAdjacentHTML('afterbegin', `<div class="tabs seg">${vs.map((x, i) => `<button data-tv="${x[0]}">${x[1]}</button>` + (i ? '' : nk)).join('')}</div>`);
+      v.querySelectorAll('[data-tv]').forEach(b => b.onclick = () => { S.tk = Object.assign(S.tk || { d: HT.dow(today()), s: '', q: '' }, { view: b.dataset.tv }); go('home'); });
+    }
+  } else if (g === 'more' && S.me.role === 'ph')
+    v.insertAdjacentHTML('afterbegin', `<div class="tabs seg">${[['setup', '🧩 Thiết lập'], ['more', '🛠 Quản lý']].map(x => `<button data-sg="${x[0]}" class="${S.tab === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>`);
+  v.querySelectorAll('[data-sg]').forEach(b => b.onclick = () => go(b.dataset.sg));
+}
+
 /* ---------- Gắn thêm vào các màn hình ---------- */
 const _render = render;
 render = function () {
   _render();
+  segBar();
   const v = $('#v'); if (v) { v.classList.remove('fade'); void v.offsetWidth; v.classList.add('fade'); }
   fab(); headerExtras();
 };
@@ -25,7 +42,7 @@ vMore = function () {
   const t = LS.get('theme', 'auto');
   if (c) c.insertAdjacentHTML('afterbegin', `<div id="mVoice">🔊 <span class="f">Giọng đọc cô giáo</span><span class="mu">›</span></div><div id="mTheme">🌓 <span class="f">Giao diện</span><span class="mu">${{ auto: 'Tự động', light: 'Sáng', dark: 'Tối' }[t]} ›</span></div>`);
   const vb = $('#mVoice'); if (vb) vb.onclick = voiceForm;
-  const b = $('#mTheme'); if (b) b.onclick = () => { LS.set('theme', { auto: 'light', light: 'dark', dark: 'auto' }[LS.get('theme', 'auto')]); applyTheme(); vMore(); };
+  const b = $('#mTheme'); if (b) b.onclick = () => { LS.set('theme', { auto: 'light', light: 'dark', dark: 'auto' }[LS.get('theme', 'auto')]); applyTheme(); render(); };
 };
 
 /* ---------- Nút ＋ nổi: ghi nhanh 1 chạm ---------- */
@@ -164,7 +181,7 @@ function headerExtras() {
     if ($('#modal').innerHTML || !S.data) return;
     const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
     if (Date.now() - t0 < 600 && Math.abs(dx) > 80 && Math.abs(dy) < 50 && !e.target.closest('.tabs,.qk,input,textarea,select,table')) {
-      const L = myTabs().map(z => z[0]), cur = ['stat', 'school'].includes(S.tab) ? 'fee' : S.tab, i = L.indexOf(cur), j = i + (dx < 0 ? 1 : -1);
+      const L = myTabs().map(z => z[0]), cur = grpOf(S.tab), i = L.indexOf(cur), j = i + (dx < 0 ? 1 : -1);
       if (j >= 0 && j < L.length) go(L[j]);
     } else if (pull && dy > 110 && Math.abs(dx) < 60) {
       const b = $('#rf'); if (b) b.textContent = '⏳'; S.bill = S.sum = null; await reload(); render();
@@ -173,26 +190,38 @@ function headerExtras() {
 })();
 
 /* ---------- Tự cập nhật giao diện khi có phiên bản mới ---------- */
+/* Tự cập nhật (như các app Gia phả): tự kiểm tra bản mới; lúc mở app thì tự nạp luôn,
+   đang dùng dở thì hiện thanh "Đã có bản mới – Cập nhật ngay / Để sau". Dữ liệu giữ nguyên. */
+const BOOT_AT = Date.now();
+function applyUpdate(v) {
+  LS.set('justUpd', v); toast('⬆ Đang cập nhật bản ' + v + '…');
+  if (NATIVE && Native.reloadFresh) return setTimeout(() => Native.reloadFresh(), 600);
+  (async () => { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+    if (reg) { await reg.update(); if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING'); else setTimeout(() => location.reload(), 1200); }
+    else setTimeout(() => location.reload(), 600); })();
+}
 async function autoUpdate() {
   try {
-    const t = await fetch('version.js?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()), m = t.match(/'([\d.]+)'/);
-    if (!m || m[1] === APPV) return;
-    const k = 'updTry_' + m[1], n = LS.get(k, 0); if (Date.now() - n < 10 * 60000) return; LS.set(k, Date.now());
-    if (Q.length || qBusy || $('#play')?.style.display === 'flex') return;
-    toast('⬆ Đang cập nhật phiên bản ' + m[1] + '…');
-    if (NATIVE && Native.reloadFresh) return setTimeout(() => Native.reloadFresh(), 900);
-    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
-    if (reg) { await reg.update(); if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING'); else setTimeout(() => location.reload(), 1500); }
-    else setTimeout(() => location.reload(), 900);
+    const t = await fetch('version.js?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()), m = t.match(/APP_VERSION\s*=\s*'([\d.]+)'/), nt = (t.match(/APP_NOTES\s*=\s*'([^']*)'/) || [])[1] || '';
+    if (!m || m[1] === APPV || $('#updBar')) return;
+    const busy = Q.length || qBusy || $('#play')?.style.display === 'flex' || $('#modal').innerHTML;
+    if (!busy && Date.now() - BOOT_AT < 20000) return applyUpdate(m[1]);
+    const d = document.createElement('div'); d.id = 'updBar';
+    d.innerHTML = `<div class="f"><b>🆕 Đã có bản mới ${m[1]}</b>${nt ? `<div class="mu sm">${h(nt)}</div>` : ''}</div><button class="btn s o" id="uL">Để sau</button><button class="btn s p" id="uN">Cập nhật ngay</button>`;
+    document.body.appendChild(d);
+    d.querySelector('#uN').onclick = () => { d.remove(); applyUpdate(m[1]); };
+    d.querySelector('#uL').onclick = () => { d.remove(); LS.set('updLater', m[1]); };
   } catch (e) { }
 }
+(() => { const v = LS.get('justUpd', ''); if (v && v === APPV) { LS.set('justUpd', ''); setTimeout(() => toast('✅ Đã cập nhật lên bản ' + v + (self.APP_NOTES ? ': ' + self.APP_NOTES : ''), 'ok'), 1500); } })();
 if ('serviceWorker' in navigator && !NATIVE) {
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
   navigator.serviceWorker.getRegistration().then(reg => { if (!reg) return; reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) w.postMessage('SKIP_WAITING'); }); }); });
 }
 setTimeout(autoUpdate, 4000); setInterval(autoUpdate, 30 * 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) autoUpdate(); });
+let hidAt = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden) { hidAt = Date.now(); return; } if (LS.get('updLater', '') && Date.now() - hidAt > 5 * 60000) { const v = LS.get('updLater', ''); LS.set('updLater', ''); if (v !== APPV) return applyUpdate(v); } autoUpdate(); });
 const _nr = window.__nativeResume; window.__nativeResume = () => { if (_nr) _nr(); autoUpdate(); };
 
 /* ---------- Khởi động ---------- */

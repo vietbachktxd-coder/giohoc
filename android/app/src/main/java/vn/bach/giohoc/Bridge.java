@@ -205,17 +205,39 @@ public class Bridge {
         });
         return true;
     }
+    private static final java.util.regex.Pattern NORTH = java.util.regex.Pattern.compile("vif|gft|language|linh|hoaimy|hoai", java.util.regex.Pattern.CASE_INSENSITIVE);
+    private static final java.util.regex.Pattern MALE = java.util.regex.Pattern.compile("vic|vid|male|namminh", java.util.regex.Pattern.CASE_INSENSITIVE);
+    private String lastVoice = "";
+    /** Chọn giọng: giọng anh đã chọn; nếu chưa chọn thì tự lấy giọng nữ miền Bắc có trên máy */
+    private void pickVoice(boolean en) {
+        String want = Prefs.get(act).getString(en ? "voiceEn" : "voiceVi", "");
+        java.util.Locale loc = en ? java.util.Locale.US : new java.util.Locale("vi", "VN");
+        android.speech.tts.Voice best = null; int score = -1;
+        try { for (android.speech.tts.Voice v : tts.getVoices()) {
+            if (!v.getLocale().getLanguage().equals(loc.getLanguage())) continue;
+            if (en && !"US".equals(v.getLocale().getCountry())) continue;
+            if (v.getName().equals(want)) { best = v; break; }
+            java.util.Set<String> f = v.getFeatures(); if (f != null && f.contains("notInstalled")) continue;
+            int sc = (en ? 0 : (NORTH.matcher(v.getName()).find() ? 4 : 0) + (MALE.matcher(v.getName()).find() ? -6 : 0)) + (v.isNetworkConnectionRequired() ? 0 : 2) + v.getQuality() / 100;
+            if (sc > score) { score = sc; best = v; }
+        } } catch (Exception ignored) { }
+        if (best != null) { if (!best.getName().equals(lastVoice)) { tts.setVoice(best); lastVoice = best.getName(); } }
+        else if (tts.isLanguageAvailable(loc) >= 0) tts.setLanguage(loc);
+    }
     private void say(String text, String lang) {
         if (!ttsOk || tts == null) return;
         boolean en = "en".equals(lang);
-        java.util.Locale loc = en ? java.util.Locale.US : new java.util.Locale("vi", "VN");
-        String vname = Prefs.get(act).getString(en ? "voiceEn" : "voiceVi", "");
-        boolean set = false;
-        if (!vname.isEmpty()) try { for (android.speech.tts.Voice v : tts.getVoices()) if (v.getName().equals(vname)) { tts.setVoice(v); set = true; break; } } catch (Exception ignored) { }
-        if (!set && tts.isLanguageAvailable(loc) >= 0) tts.setLanguage(loc);
-        tts.setSpeechRate(Prefs.get(act).getFloat("ttsRate", en ? 0.85f : 0.9f));
-        tts.setPitch(Prefs.get(act).getFloat("ttsPitch", 1.05f));
-        tts.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "gh");
+        pickVoice(en);
+        /* Giọng cô giáo: đọc chậm, rõ, ngắt nghỉ sau mỗi dấu câu */
+        tts.setSpeechRate(Prefs.get(act).getFloat(en ? "rateEn" : "rateVi", en ? 0.75f : 0.72f));
+        tts.setPitch(Prefs.get(act).getFloat("pitch2", 1.08f));
+        tts.stop();
+        String[] parts = text.split("(?<=[.!?:;,…])\\s+|\\n+");
+        for (String p : parts) {
+            p = p.trim(); if (p.isEmpty()) continue;
+            tts.speak(p, android.speech.tts.TextToSpeech.QUEUE_ADD, null, "gh");
+            tts.playSilentUtterance(p.matches(".*[.!?…]$") ? 450 : 250, android.speech.tts.TextToSpeech.QUEUE_ADD, "gp");
+        }
     }
     /** Danh sách giọng đọc có trên máy (để chọn giọng cô giáo miền Bắc) */
     @JavascriptInterface
@@ -229,7 +251,7 @@ public class Bridge {
     }
     @JavascriptInterface
     public void setVoice(String lang, String name, float rate, float pitch) {
-        Prefs.get(act).edit().putString("en".equals(lang) ? "voiceEn" : "voiceVi", name).putFloat("ttsRate", rate).putFloat("ttsPitch", pitch).apply();
+        Prefs.get(act).edit().putString("en".equals(lang) ? "voiceEn" : "voiceVi", name).putFloat("en".equals(lang) ? "rateEn" : "rateVi", rate).putFloat("pitch2", pitch).apply(); lastVoice = "";
     }
     @JavascriptInterface
     public void ttsSettings() { act.runOnUiThread(() -> { try { act.startActivity(new android.content.Intent("com.android.settings.TTS_SETTINGS").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { } }); }

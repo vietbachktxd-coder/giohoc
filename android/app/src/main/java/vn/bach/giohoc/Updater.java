@@ -40,17 +40,11 @@ final class Updater {
                     if (manual) toast(a, "Bạn đang dùng bản mới nhất " + BuildConfig.VERSION_NAME);
                     return;
                 }
-                a.runOnUiThread(() -> {
-                    if (canSilent(a) && !manual) { start(a, j); return; }
-                    boolean force = j.optBoolean("force", false);
-                    AlertDialog.Builder b = new AlertDialog.Builder(a)
-                            .setTitle("Có phiên bản mới " + j.optString("versionName"))
-                            .setMessage(j.optString("notes", "Cập nhật để dùng các tính năng mới nhất."))
-                            .setCancelable(!force)
-                            .setPositiveButton("Cập nhật ngay", (d, w) -> start(a, j));
-                    if (!force) b.setNegativeButton("Để sau", null);
-                    b.show();
-                });
+                String k = "updAsk" + j.optInt("versionCode");
+                if (!manual && System.currentTimeMillis() - Prefs.get(a).getLong(k, 0) < 6 * 3600 * 1000L) return;
+                Prefs.get(a).edit().putLong(k, System.currentTimeMillis()).apply();
+                /* Tự tải ngầm rồi mở trình cài đặt: người dùng chỉ bấm "Cập nhật" 1 lần (máy cho phép thì tự cài luôn) */
+                a.runOnUiThread(() -> start(a, j));
             } catch (Exception e) {
                 if (manual) toast(a, "Không kiểm tra được bản cập nhật (mất mạng?)");
             }
@@ -87,7 +81,7 @@ final class Updater {
         Toast.makeText(a, "Đang tải bản cập nhật " + j.optString("versionName") + "…", Toast.LENGTH_LONG).show();
         a.bridge.js("window.__nativeUpdating&&window.__nativeUpdating(" + JSONObject.quote(j.optString("versionName")) + ")");
         new Thread(() -> {
-            try { install(a.getApplicationContext(), apkUrl(j)); }
+            try { if (canSilent(a)) install(a.getApplicationContext(), apkUrl(j)); else viewInstall(a.getApplicationContext(), apkUrl(j)); }
             catch (Exception e) { toast(a, "Lỗi tải bản cập nhật: " + e.getMessage()); }
         }).start();
     }
@@ -123,6 +117,28 @@ final class Updater {
                 s.abandon();
                 throw e;
             } finally { s.close(); }
+        } finally { busy = false; }
+    }
+
+    /** Cách cài phổ thông (mọi máy): tải file rồi mở trình cài đặt Android, bấm "Cập nhật" 1 lần. */
+    static void viewInstall(Context ctx, String url) throws Exception {
+        if (busy) return;
+        busy = true;
+        try {
+            java.io.File f = ApkProvider.file(ctx), tmp = new java.io.File(f.getPath() + ".part");
+            HttpURLConnection c = Http.open(url, null);
+            try (InputStream in = c.getInputStream(); OutputStream out = new java.io.FileOutputStream(tmp)) {
+                byte[] buf = new byte[65536]; int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            } finally { c.disconnect(); }
+            if (!tmp.renameTo(f)) throw new Exception("không lưu được file");
+            Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(ApkProvider.uri(), "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            try { ctx.startActivity(i); }
+            catch (Exception e) {
+                PendingIntent pi = PendingIntent.getActivity(ctx, 9004, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                Notifs.show(ctx, 9004, "Bản cập nhật Giờ học đã tải xong", "Chạm để cài đặt", pi);
+            }
         } finally { busy = false; }
     }
 

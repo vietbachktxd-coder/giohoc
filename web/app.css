@@ -147,3 +147,14 @@ nav{backdrop-filter:blur(10px);background:#ffffffee}
 .lhero .go{background:#0f766e;color:#fff;font-size:17px;justify-content:flex-start;white-space:normal;text-align:left;box-shadow:0 4px 0 #0b4f4a}
 .vlist>div.sel{background:#ccfbf1;border-radius:10px}.vlist{max-height:240px;overflow:auto}
 input[type=range]{padding:0;accent-color:#0f766e}
+/* 2.4: tab gộp, thanh cập nhật, bài mới */
+.tabs.seg{position:sticky;top:0;z-index:5;margin:-4px 0 10px;background:var(--bg,#f1f5f9);padding:4px 0}
+#updBar{position:fixed;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:8px;align-items:center;background:#0f172a;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px #0005;animation:fade .3s}
+#updBar .mu{color:#cbd5e1}#updBar .f{flex:1;min-width:0}
+.nrow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:320px;margin:auto}
+.nrow span,.nrow .qm{display:block;padding:8px 0;border-radius:10px;background:#eff6ff;font-weight:700;font-size:20px;text-align:center}
+.nrow .qm{background:#fde68a;color:#b45309}
+.pbig2{font-size:64px;line-height:1.1;text-align:center}
+.tabs.seg button{flex:1 0 auto}
+.sgrid{grid-template-columns:repeat(3,1fr);gap:8px}.sj{min-height:0;padding:10px 8px 12px;border-radius:16px;gap:2px;align-items:center;text-align:center}
+.sj .ic{font-size:30px}.sj b{font-size:13.5px;line-height:1.2}.sj .sm{font-size:11px}

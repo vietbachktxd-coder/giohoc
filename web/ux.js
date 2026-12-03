@@ -202,7 +202,7 @@ function applyUpdate(v) {
 }
 async function autoUpdate() {
   try {
-    const t = await fetch('version.js?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()), m = t.match(/APP_VERSION\s*=\s*'([\d.]+)'/), nt = (t.match(/APP_NOTES\s*=\s*'([^']*)'/) || [])[1] || '';
+    const t = await fetch('version.js?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()), m = t.match(/APP_VERSION\s*=\s*["']([\d.]+)["']/), nt = (t.match(/APP_NOTES\s*=\s*["']([^"']*)["']/) || [])[1] || '';
     if (!m || m[1] === APPV || $('#updBar')) return;
     const busy = Q.length || qBusy || $('#play')?.style.display === 'flex' || $('#modal').innerHTML;
     if (!busy && Date.now() - BOOT_AT < 20000) return applyUpdate(m[1]);

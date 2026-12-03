@@ -84,13 +84,13 @@ jobs:
           mkdir -p site
           cp -r web/* site/
           # Thu gọn mã để tải nhanh, tiết kiệm dung lượng
-          for f in site/*.js; do npx -y terser@5.31.0 "$f" -c -m -o "$f" || true; done
+          for f in site/*.js; do [ "$(basename $f)" = version.js ] && continue; npx -y terser@5.31.0 "$f" -c -m -o "$f" || true; done
           for f in site/*.css; do npx -y csso-cli@4.0.2 -i "$f" -o "$f" || true; done
           mkdir -p site/download
           cp android/app/build/outputs/apk/release/app-release.apk site/download/GioHoc.apk
           python3 -c "
           import json, os, datetime
-          m = os.environ.get('MSG') or 'Cập nhật ứng dụng'
+          m = (os.environ.get('MSG') or 'Cập nhật ứng dụng').split('\n')[0]
           json.dump({'versionCode': int(os.environ['VCODE']), 'versionName': os.environ['VNAME'], 'apk': 'download/GioHoc.apk',
                      'notes': m.replace('[force]', '').strip()[:300], 'force': '[force]' in m.lower(),
                      'date': datetime.date.today().strftime('%d/%m/%Y')}, open('site/app-version.json', 'w'), ensure_ascii=False)

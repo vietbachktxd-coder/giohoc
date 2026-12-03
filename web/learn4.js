@@ -190,3 +190,13 @@ function storyQuiz(s) {
   };
   show($('#modal .sh'));
 }
+
+/* ============ 📝 KIỂM TRA CẢ MÔN (Tự học → Luyện tập → Kiểm tra, như mô hình LMS) ============ */
+const _subjView = subjView;
+subjView = function (id) {
+  _subjView(id);
+  const sj = SUBJ.find(s => s.id === id), RU = realU(sj).filter(u => { try { return !u[2]().trace; } catch (e) { return false; } }), st = statOf(curSid()), b = st.best['kt_' + id];
+  const m = $('#modal .map'); if (!m || !RU.length) return;
+  m.insertAdjacentHTML('beforebegin', `<div class="kt"><button class="btn p" id="ktGo">📝 Kiểm tra cả môn${b ? ' · ' + '⭐'.repeat(b.stars || 0) : ''}</button></div><p class="mu sm" style="margin:-4px 0 8px">Học lần lượt từng bài trên bản đồ, rồi làm bài kiểm tra 10 câu trộn từ tất cả các bài.</p>`);
+  $('#ktGo').onclick = () => { UNIT['kt_' + id] = { id: 'kt_' + id, name: 'Kiểm tra ' + sj.name, gen: () => { const u = pick(RU); return u[2](); }, s: sj, ic: '📝' }; closeModal(); play('kt_' + id); };
+};

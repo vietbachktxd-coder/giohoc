@@ -179,3 +179,14 @@ input[type=range]{padding:0;accent-color:#0f766e}
 .story .sico{font-size:60px;text-align:center}.story p{font-size:20px;line-height:1.75;margin:8px 0 14px}.story span[data-k]{border-radius:6px;padding:1px 2px;transition:background .2s}.story span.on{background:#fde68a}
 .moral{background:#ecfdf5;border-radius:12px;padding:10px;margin:10px 0}
 :root[data-theme=dark] .slist button,:root[data-theme=dark] .odd button{background:var(--card)}:root[data-theme=dark] .gm{background:linear-gradient(135deg,#3b2f13,#3b1830);color:var(--tx)}:root[data-theme=dark] .moral{background:#123b2c}:root[data-theme=dark] .story span.on{background:#854d0e}
+/* 2.6: màn hình ngang / máy tính bảng: thanh tab dọc bên trái, nội dung rộng */
+@media (min-width:700px) and (orientation:landscape),(min-width:900px){
+  nav{top:0;bottom:0;right:auto;width:84px;flex-direction:column;justify-content:center;gap:6px;border-top:0;border-right:1px solid var(--bd);padding:0}
+  nav button{flex:0 0 auto;padding:12px 0;font-size:12px}
+  header,main{margin-left:84px}main{max-width:1100px;padding-bottom:24px}
+  .sgrid{grid-template-columns:repeat(4,1fr)}.ggrid{grid-template-columns:repeat(3,1fr)}.slist{display:grid;grid-template-columns:1fr 1fr}
+  #fab{bottom:20px}#updBar{left:96px;bottom:16px}
+  #modal .sh{max-width:720px;margin-left:auto;margin-right:auto}
+  .story p{font-size:22px}.popts{max-width:720px;margin-left:auto;margin-right:auto}
+}
+.kt{display:flex;gap:8px;margin:0 0 10px}.kt button{flex:1}

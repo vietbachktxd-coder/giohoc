@@ -44,12 +44,13 @@ buildUnits();
 const gKey = g => 'gBest_' + curSid() + '_' + g, gLv = () => LS.get('gLv', 1);
 const GAMES = [['mem', '🃏', 'Lật thẻ trí nhớ', 'Tìm các cặp giống nhau'], ['race', '⚡', 'Đua tính nhẩm', '60 giây, đúng càng nhiều càng giỏi'], ['spell', '🔤', 'Ghép chữ', 'Xếp chữ cái thành từ'],
   ['order', '🎈', 'Bấm số theo thứ tự', 'Bấm 1, 2, 3… thật nhanh'], ['odd', '🔍', 'Tìm hình khác', 'Hình nào không giống?'], ['patt', '🧩', 'Quy luật hình', 'Hình nào tiếp theo?']];
+const GFN = { mem: gMem, race: gRace, spell: gSpell, order: gOrder, odd: gOdd, patt: gPatt };
 function vGame() {
   const lv = gLv();
   $('#v').innerHTML = `<div class="card"><div class="row" style="align-items:center"><b class="f">🎮 Chọn mức</b>${[1, 2].map(l => `<button class="btn s ${lv === l ? 'p' : 'o'}" data-lv="${l}">Lớp ${l}</button>`).join(' ')}</div></div>
     <div class="ggrid">${GAMES.map(g => { const b = LS.get(gKey(g[0]), null); return `<button class="gm" data-g="${g[0]}"><span class="ic">${g[1]}</span><b>${g[2]}</b><span class="sm">${g[3]}</span>${b ? `<em>🏆 ${b}</em>` : ''}</button>`; }).join('')}</div>`;
   document.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { LS.set('gLv', +b.dataset.lv); vGame(); });
-  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => ({ mem: gMem, race: gRace, spell: gSpell, order: gOrder, odd: gOdd, patt: gPatt })[b.dataset.g]());
+  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => GFN[b.dataset.g]());
 }
 function gOpen(title, html, mount) { modal(`${head(title)}<div class="gbox">${html}</div>`, mount); $('#modal .sh').classList.add('tall'); }
 const alive = el => document.body.contains(el);
@@ -57,7 +58,7 @@ function gEnd(g, score, better, msg) {   // better(a,b): a tốt hơn b
   const k = gKey(g), old = LS.get(k, null), rec = old === null || better(score, old); if (rec) LS.set(k, score);
   beep(true); say(rec ? 'Kỉ lục mới! Con giỏi quá!' : 'Hoàn thành! Con làm tốt lắm!');
   $('#modal .gbox').innerHTML = `<div class="gwin"><div style="font-size:64px">${rec ? '🏆' : '🎉'}</div><h2>${msg}</h2>${rec ? '<p><b>Kỉ lục mới!</b></p>' : `<p class="mu">Kỉ lục: ${old}</p>`}<button class="btn p w" id="gAg">Chơi lại</button></div>`;
-  $('#gAg').onclick = () => ({ mem: gMem, race: gRace, spell: gSpell, order: gOrder, odd: gOdd, patt: gPatt })[g]();
+  $('#gAg').onclick = () => GFN[g]();
   if (S.tab === 'game') setTimeout(() => { if (!$('#modal').innerHTML) vGame(); }, 0);
 }
 function gTimer(el, cb) { const t0 = Date.now(), id = setInterval(() => { if (!alive(el)) return clearInterval(id); cb((Date.now() - t0) / 1000, id); }, 200); return id; }

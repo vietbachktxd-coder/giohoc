@@ -825,21 +825,23 @@ function vMore() {
   const pend = 0;
   let html = `<div class="card row"><span style="font-size:30px">${S.me.role === 'ph' ? '👨‍👩‍👧' : S.me.role === 'gv' ? '👩‍🏫' : '🧒'}</span><div class="f"><b>${h(S.me.name)}</b><div class="mu">${ROLE[S.me.role]} · ${h(S.me.username)}</div></div></div>`;
   if (pend) html += `<div class="card warn" id="pend" style="cursor:pointer">🆕 <b>${pend}</b> tài khoản đăng ký mới đang chờ duyệt ›</div>`;
-  if (ph) html += `<div class="card"><h3>Người dùng & dữ liệu</h3><div class="list-a">
-      <div id="mUser">👤 <span class="f">Tài khoản người dùng</span><span class="mu">${S.data.users.length} ›</span></div>
-      <div id="mBak">💾 <span class="f">Sao lưu dữ liệu</span></div>
-      <div id="mName">✏ <span class="f">Tên phần mềm</span><span class="mu">${h(S.data.appName)}</span></div></div></div>`;
-  html += `<div class="card"><h3>Cá nhân</h3><div class="list-a">
+  /* Gọn: chức năng hay dùng hiện sẵn; chức năng ít dùng gom vào "Chức năng khác" (bấm mới mở) */
+  html += `<div class="card"><div class="list-a" id="mMain">
       <div id="mRem">⏰ <span class="f">Nhắc lịch học</span><span class="mu">${rmPrefs().on ? 'trước ' + rmPrefs().before.join(', ') + ' phút' : 'Tắt'}</span></div>
+      ${NATIVE ? '<div id="mUpd">⬆ <span class="f">Kiểm tra cập nhật</span><span class="mu">' + NATIVE.versionName + '</span></div>' : `<div id="mApk">📱 <span class="f">Cài app lên điện thoại</span><span class="mu">›</span></div>`}</div></div>
+    <details class="card more2"><summary>⋯ Chức năng khác</summary><div class="list-a">
+      ${ph ? `<div id="mUser">👤 <span class="f">Tài khoản người dùng</span><span class="mu">${S.data.users.length} ›</span></div>
+      <div id="mClr">🗑 <span class="f">Xóa kết quả học cũ</span><span class="mu">›</span></div>
+      <div id="mBak">💾 <span class="f">Sao lưu dữ liệu</span></div>
+      <div id="mName">✏ <span class="f">Tên phần mềm</span><span class="mu">${h(S.data.appName)}</span></div>` : ''}
       <div id="mPass">🔑 <span class="f">Đổi mật khẩu</span></div>
-      ${NATIVE ? '<div id="mUpd">⬆ <span class="f">Kiểm tra cập nhật</span><span class="mu">' + NATIVE.versionName + '</span></div>' : `<div id="mApk">📱 <span class="f">Cài app lên điện thoại</span></div>`}
       ${S.demo ? '<div id="mReset">♻ <span class="f">Xóa dữ liệu dùng thử</span></div>' : ''}
-      <div id="mOut" style="color:var(--er)">⎋ <span class="f">Đăng xuất</span></div></div></div>
+      <div id="mOut" style="color:var(--er)">⎋ <span class="f">Đăng xuất</span></div></div></details>
     <p class="mu c sm">🔒 Mật khẩu mã hóa riêng từng tài khoản · khóa 15 phút nếu nhập sai 5 lần · phiên đăng nhập hết hạn sau 180 ngày<br>Giờ học ${APPV}${S.demo ? ' · dùng thử' : ''}</p>`;
   $('#v').innerHTML = html;
   const on = (id, f) => { const e = $('#' + id); if (e) e.onclick = f; };
   on('pend', userList); on('mUser', userList); on('mPass', () => changePass(false)); on('mOut', () => logout()); on('mRem', remindForm);
-  on('mUpd', () => Native.checkUpdate(true)); on('mApk', () => IOS ? iosGuide(true) : (location.href = 'download/'));
+  on('mUpd', () => Native.checkUpdate(true)); on('mClr', () => clearLearnForm()); on('mApk', () => IOS ? iosGuide(true) : (location.href = 'download/'));
   on('mReset', async () => { if (await confirmBox('Xóa toàn bộ dữ liệu dùng thử?', 'Xóa')) { DEMO.reset(); logout(true); } });
   on('mBak', async () => { const r = await api('backup'); if (!r.ok) return toast(r.error, 'er'); download('GioHoc_saoluu_' + today() + '.json', JSON.stringify(r.data, null, 1), 'application/json'); });
   on('mName', () => modal(`${head('Tên phần mềm')}<input id="n" value="${h(S.data.appName)}"><div style="height:12px"></div><button class="btn p w" id="sv">Lưu</button>`, el => el.querySelector('#sv').onclick = async () => { const r = await api('saveConfig', { appName: val(el, 'n') }); if (!r.ok) return toast(r.error, 'er'); closeModal(); await reload(); render(); }));

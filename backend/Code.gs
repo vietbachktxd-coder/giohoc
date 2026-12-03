@@ -568,6 +568,11 @@ var HT = (function () {
       if (a) upd('assign', a, o); else { o.id = x.id; a = ins('assign', o); list(o.studentIds).forEach(function (sid) { all('users').forEach(function (u) { if (u.role === 'hs' && u.studentId === sid && isT(u.active)) notify(u.id, '📌 Bài mới được giao', o.title + (o.due ? ' · hạn ' + o.due : '')); }); }); }
       return { ok: true, item: a };
     }, ['ph', 'gv']);
+    A.deleteLearn = secured(function (p) {   // xóa kết quả học cũ của 1 học sinh (hoặc tất cả) trước thời điểm 'before'
+      var b = str(p.before || '9999'), n = 0;
+      all('learn').slice().forEach(function (r) { if ((!p.studentId || str(r.studentId) === str(p.studentId)) && str(r.at) < b) { del('learn', r); n++; } });
+      return { ok: true, n: n };
+    }, ['ph']);
     A.deleteAssign = secured(function (p) { var a = find('assign', p.id); if (a) del('assign', a); return { ok: true }; }, ['ph', 'gv']);
 
     A.saveConfig = secured(function (p) { if (p.appName) setCfg('appName', str(p.appName).slice(0, 40)); return { ok: true }; }, ['ph']);

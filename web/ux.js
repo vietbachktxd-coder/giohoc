@@ -19,10 +19,10 @@ function segBar() {
     const gv = S.me.role === 'gv', isFee = ['fee', 'stat', 'school'].includes(S.tab), extra = (S.tab === 'log' ? ' on' : '');
     const nk = `<button data-sg="log" class="${extra.trim()}">📒 Nhật ký</button>` + (S.me.role !== 'hs' ? `<button data-sg="${LS.get('sub_fee', 'fee')}" class="${isFee ? 'on' : ''}">💰 Học phí</button>` : '');
     const row = v.querySelector('.tabs [data-v]')?.parentNode;
-    if (S.tab === 'home' && row) { row.firstElementChild.insertAdjacentHTML('afterend', nk); row.classList.add('seg'); }
+    if (S.tab === 'home' && row) { (row.children[1] || row.firstElementChild).insertAdjacentHTML('afterend', nk); row.classList.add('seg'); }
     else if (S.tab !== 'home') {
       const vs = gv ? [['today', '✅ Điểm danh'], ['week', '🗓 Lịch dạy']] : [['today', '✅ Điểm danh'], ['week', '🗓 Thời khóa biểu'], ['menu', '🍱 Thực đơn'], ['find', '🔎 Tra cứu']];
-      v.insertAdjacentHTML('afterbegin', `<div class="tabs seg">${vs.map((x, i) => `<button data-tv="${x[0]}">${x[1]}</button>` + (i ? '' : nk)).join('')}</div>`);
+      v.insertAdjacentHTML('afterbegin', `<div class="tabs seg">${vs.map((x, i) => `<button data-tv="${x[0]}">${x[1]}</button>` + (i === Math.min(1, vs.length - 1) ? nk : '')).join('')}</div>`);
       v.querySelectorAll('[data-tv]').forEach(b => b.onclick = () => { S.tk = Object.assign(S.tk || { d: HT.dow(today()), s: '', q: '' }, { view: b.dataset.tv }); go('home'); });
     }
     const on = v.querySelector('.tabs.seg .on'); if (on) on.parentNode.scrollLeft = on.offsetLeft - 60;
@@ -45,7 +45,7 @@ vHome = function (hdr) { _vHome(hdr); heroCard(); feeBanner(); };
 const _vMore = vMore;
 vMore = function () {
   _vMore();
-  const c = document.querySelector('#v .card:nth-of-type(2) .list-a') || document.querySelector('#v .list-a');
+  const c = $('#mMain');
   const t = LS.get('theme', 'auto');
   if (c) c.insertAdjacentHTML('afterbegin', `<div id="mVoice">🔊 <span class="f">Giọng đọc cô giáo</span><span class="mu">›</span></div><div id="mTheme">🌓 <span class="f">Giao diện</span><span class="mu">${{ auto: 'Tự động', light: 'Sáng', dark: 'Tối' }[t]} ›</span></div>`);
   const vb = $('#mVoice'); if (vb) vb.onclick = voiceForm;

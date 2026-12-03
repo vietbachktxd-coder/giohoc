@@ -1,2 +1,2 @@
-self.APP_VERSION = '2.7.0';
-self.APP_NOTES = 'Bài học, Trò chơi, Truyện tách thành 3 tab riêng; Học phí nằm trong Lịch học';
+self.APP_VERSION = '2.8.0';
+self.APP_NOTES = 'Thêm Ngoại khóa, bài Nâng cao, Trải nghiệm, 3 trò chơi, 8 truyện; xóa kết quả học cũ; Quản lý gọn hơn';

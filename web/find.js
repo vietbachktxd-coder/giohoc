@@ -26,7 +26,7 @@ function searchIndex() {
     ['📊', 'Thống kê học phí', '', () => go('stat')], ['ℹ', 'Nguồn chương trình học', 'GDPT 2018, SGK', () => srcInfo()], ['⬆', 'Kiểm tra cập nhật phần mềm', 'phiên bản mới ' + APPV, () => { NATIVE && Native.checkUpdate ? Native.checkUpdate(true) : autoUpdate(); toast('Đang kiểm tra bản mới…'); }]];
   if (ph) F.push(['📷', 'Quét phiếu thu', 'chụp phiếu, đọc số tiền', () => scanReceipt(null, 'ck')], ['🗂', 'Kho phiếu thu', '', () => receiptArchive()], ['🗓', 'Thêm buổi học thêm vào TKB', '', () => htSlotForm((S.data.students[0] || {}).id, HT.dow(today()))],
     ['🏫', 'Thêm tiết chính khóa', '', () => ttForm({ studentId: (S.data.students[0] || {}).id, d: HT.dow(today()), start: '07:00', end: '07:45' })], ['🧩', 'Thiết lập', 'học sinh, thời khóa biểu, học thêm, thực đơn', () => go('setup')],
-    ['👤', 'Tài khoản người dùng', '', () => userList()], ['💾', 'Sao lưu dữ liệu', '', () => { go('more'); setTimeout(() => $('#mBak') && $('#mBak').click(), 80); }]);
+    ['👤', 'Tài khoản người dùng', '', () => userList()]);
   F.forEach(f => add('Chức năng', f[0], f[1], f[2], f[3]));
   return o;
 }

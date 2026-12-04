@@ -30,7 +30,7 @@ function progSubj(p) {
   if (p === '5') { const by = id => ALL_SUBJ.find(s => s.id === id); return ['toan5', 'tv5', 'ta5', 'kh5', 'ls5', 'dd5', 'th5', 'cn5', 'kn', 'ma', 'nk', 'toan4', 'tv4'].map(by).filter(Boolean).map(s => s.id === 'toan4' || s.id === 'tv4' ? Object.assign({}, s, { name: 'Ôn tập ' + s.name }) : s); }
   if (p === '4') { const by = id => ALL_SUBJ.find(s => s.id === id); return ['toan4', 'tv4', 'ta4', 'kh4', 'ls4', 'dd4', 'th4', 'cn4', 'kn', 'ma', 'nk', 'toan3', 'tv3'].map(by).filter(Boolean).map(s => s.id === 'toan3' || s.id === 'tv3' ? Object.assign({}, s, { name: 'Ôn tập ' + s.name }) : s); }
   if (p === '3') { const by = id => ALL_SUBJ.find(s => s.id === id); return ['toan3', 'tv3', 'ta3', 'xh3', 'dd3', 'th3', 'cn3', 'kn', 'ma', 'nk', 'toan2', 'tv2'].map(by).filter(Boolean).map(s => s.id === 'toan2' || s.id === 'tv2' ? Object.assign({}, s, { name: 'Ôn tập ' + s.name }) : s); }
-  if (p !== '2') return ALL_SUBJ.filter(s => !s.mn && !s.mn3 && !s.l2 && !s.l3 && !s.l4 && !s.l5);
+  if (p !== '2') return ALL_SUBJ.filter(s => !s.mn && !s.mn3 && !s.l2 && !s.l3 && !s.l4 && !s.l5 && !s.vus);
   const by = id => ALL_SUBJ.find(s => s.id === id), cp = (s, name) => s && Object.assign({}, s, { name });
   return [by('toan2'), by('tv2'), by('ta'), by('xh2'), by('dd2'), by('kn'), by('ma'), by('nk'), cp(by('nc'), 'Nâng cao'), cp(by('toan'), 'Ôn tập Toán lớp 1'), cp(by('tv'), 'Ôn tập Tiếng Việt lớp 1')].filter(Boolean);
 }

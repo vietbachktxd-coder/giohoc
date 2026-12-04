@@ -231,3 +231,18 @@ pre.ocr{white-space:pre-wrap;font-size:11px;max-height:160px;overflow:auto;backg
 .ph3{margin:4px 0 10px}.card.tn ul{margin:6px 0 0;padding-left:18px}.card.tn li{margin:3px 0}
 .pgb{height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin:8px 0}.pgb i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#16a34a)}
 .card.tn{display:block!important}
+/* 2.28 · Tiếng Anh VUS · Khen thưởng */
+.vpic{font-size:72px;line-height:1}.popts .vpic{font-size:46px}.rdp{font-size:16px;line-height:1.55;text-align:left;background:#f8fafc;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;max-width:620px;margin:0 auto}
+.vusc .vpath{display:flex;align-items:center;gap:4px;margin:8px 0;overflow-x:auto}.vpath span{flex:1;min-width:64px;text-align:center;padding:6px 4px;border-radius:10px;background:#f1f5f9;font-weight:700;font-size:13px}.vpath span small{display:block;font-weight:400;color:var(--mu);font-size:11px}.vpath span.on{background:var(--p);color:#fff}.vpath span.on small{color:#d1fae5}.vpath i{color:var(--mu);font-style:normal}
+.rwbar{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#fef3c7,#fde68a);border-radius:var(--r);padding:8px 12px;margin-bottom:10px;cursor:pointer;box-shadow:0 1px 2px #0001}.rwbar .rwi{font-size:30px}.rwbar .sm{font-size:12.5px;color:#78350f}
+.rwhero{text-align:center;padding:6px 0 10px}.rwbig{font-size:68px;line-height:1.1}.rwhero .pbar{margin:8px auto 4px;max-width:320px}
+.rwsum{display:flex;gap:8px;margin:8px 0 12px}.rwsum span{flex:1;background:#f8fafc;border:1px solid var(--bd);border-radius:12px;padding:8px;text-align:center;font-size:13px}.rwsum b{display:block;font-size:18px}
+.rwg .pbar{margin:4px 0}.rwg.gv{opacity:.65}
+.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;margin-bottom:12px}.stk span{font-size:28px;text-align:center;background:#f1f5f9;border-radius:10px;padding:4px 0;filter:grayscale(1);opacity:.45}.stk span.got{filter:none;opacity:1;background:#fef9c3}
+.confetti{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden}.confetti i{position:absolute;top:-40px;font-size:28px;font-style:normal;animation:cfall 2.6s linear forwards}
+@keyframes cfall{to{transform:translateY(110vh) rotate(540deg)}}.confetti .cbox{pointer-events:auto;position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#fff;border-radius:18px;padding:18px 22px;text-align:center;box-shadow:0 10px 40px #0004;max-width:86vw}
+.cmpq{display:flex;align-items:center;justify-content:center;gap:16px;margin:8px 0}.cmpq b{font-size:40px;display:block;text-align:center}.cmpq>span{font-size:40px;color:var(--mu)}.cnt.sm2{font-size:22px;letter-spacing:1px;max-width:150px;min-height:28px}
+.cert{border:10px double #b45309;padding:40px 30px;text-align:center;font-family:"Times New Roman",serif;min-height:90vh}.cert .cb{font-size:70px}.cert h1{font-size:44px;color:#b91c1c;margin:6px 0;letter-spacing:4px}.cert h2{font-size:38px;color:#1d4ed8;margin:10px 0}.cert p{font-size:20px}.cert .cd{margin-top:30px;text-align:right}.cert .cs{text-align:right;font-weight:700}
+nav button{min-width:0}
+nav button{font-size:10.5px;white-space:nowrap;overflow:hidden}
+.rwp{height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin:6px auto 4px;max-width:340px}.rwp i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#16a34a);border-radius:6px}

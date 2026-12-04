@@ -448,6 +448,30 @@ var HT = (function () {
       killTokens(u.id); del('users', u); return { ok: true };
     }, ['ph']);
 
+    /* Chủ phần mềm (quản trị kho gốc) xem và xóa các tài khoản tự đăng ký (mỗi tài khoản một kho riêng) */
+    function isOwner(me) { return me.role === 'ph' && str(me.tid) === ''; }
+    A.accounts = secured(function (p, me) {
+      if (!isOwner(me)) return err('Chỉ quản trị chính mới xem được');
+      var U = raw('users'), S2 = raw('students'), L = raw('learn') || [];
+      return { ok: true, list: U.map(function (u) {
+        var t = str(u.tid), st = S2.filter(function (x) { return str(x.tid) === t; });
+        return { id: u.id, tid: t, username: u.username, name: u.name, role: u.role, active: isT(u.active), createdAt: u.createdAt, own: t === '' ,
+          kids: st.map(function (x) { return x.name; }).join(', '), learn: L.filter(function (x) { return str(x.tid) === t; }).length };
+      }) };
+    }, ['ph']);
+    A.deleteAccount = secured(function (p, me) {
+      if (!isOwner(me)) return err('Chỉ quản trị chính mới xóa được');
+      var u = raw('users').filter(function (x) { return x.id === str(p.id); })[0]; if (!u) return err('Không tìm thấy tài khoản');
+      if (u.id === me.id) return err('Không tự xóa tài khoản đang đăng nhập');
+      var t = str(u.tid); killTokens(u.id); db.remove('users', u.id); RAW.users = null; T = {};
+      var left = raw('users').filter(function (x) { return str(x.tid) === t; }).length, n = 0;
+      if (t && !left) Object.keys(SCHEMA).forEach(function (tb) {   // kho riêng không còn ai dùng: xóa sạch dữ liệu của kho đó
+        if (SHARED[tb] || SCHEMA[tb].indexOf('tid') < 0) return;
+        raw(tb).filter(function (r) { return str(r.tid) === t && r.id; }).forEach(function (r) { db.remove(tb, r.id); n++; }); RAW[tb] = null;
+      });
+      return { ok: true, removed: n, tenant: !!(t && !left) };
+    }, ['ph']);
+
     /* ---- Thời khóa biểu chính khóa (phụ huynh, học sinh) ---- */
     A.saveTT = secured(function (p, me) {
       var x = p.item || {}, sid = me.role === 'hs' ? me.studentId : str(x.studentId);

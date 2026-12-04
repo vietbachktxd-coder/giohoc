@@ -95,7 +95,7 @@ function studentForm(s) {
       const x = { id: s.id || cid(), prog: val(el, 'prog'), name: val(el, 'name'), grade: val(el, 'grade'), school: val(el, 'school'), schoolLat: val(el, 'schoolLat'), schoolLng: val(el, 'schoolLng'), note: s.note || '', color: s.color || '', active: '1' };
       if (!x.name) return toast('Nhập họ tên', 'er');
       const off = [...el.querySelectorAll('#feat [data-f]:not(.on)')].map(b => b.dataset.f);
-      x.note = withCfg(s.note, { prog: x.prog, pm: pm && x.prog !== (gradeProg(x.grade) || ageProg(+val(el, 'age') || 6)) ? 1 : 0, off, age: +val(el, 'age') || '', sex: val(el, 'sex') }); x.feat = off.join(',');
+      x.note = withCfg(s.note, { ...cfgOf(s), prog: x.prog, pm: pm && x.prog !== (gradeProg(x.grade) || ageProg(+val(el, 'age') || 6)) ? 1 : 0, off, age: +val(el, 'age') || '', sex: val(el, 'sex') }); x.feat = off.join(',');
       LS.set('prog_' + x.id, x.prog); mut('saveStudent', { student: x }, () => upsert('students', x)); closeModal(); render();
     };
     const d = el.querySelector('#del'); if (d) d.onclick = async () => {

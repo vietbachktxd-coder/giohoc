@@ -226,7 +226,7 @@ function finish() {
   $('#pEnd').onclick = endPlay;
 }
 function nowIso() { const d = new Date(); return ymd(d) + 'T' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()); }
-function endPlay() { const b = $('#play'); if (b) { b.style.display = 'none'; b.innerHTML = ''; } try { speechSynthesis.cancel(); } catch (e) { } P = null; if (S.tab === 'learn') vLearn(); }
+function endPlay() { const b = $('#play'); if (b) { b.style.display = 'none'; b.innerHTML = ''; } try { speechSynthesis.cancel(); } catch (e) { } P = null; if (S.tab === 'learn' || S.tab === 'eng') vLearn(); }
 function confetti() { const b = $('#play'); for (let i = 0; i < 26; i++) { const s = document.createElement('i'); s.className = 'cf'; s.textContent = pick(['⭐', '🎉', '✨', '🌟', '🎈']); s.style.left = rnd(100) + '%'; s.style.animationDelay = (rnd(60) / 100) + 's'; b.appendChild(s); setTimeout(() => s.remove(), 2600); } }
 
 /* ============ PHỤ HUYNH / GIÁO VIÊN ============ */

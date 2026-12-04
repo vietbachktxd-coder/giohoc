@@ -28,7 +28,7 @@ const T4 = {
   tbc: () => { const n = 3 + rnd(2), m = 10 + rnd(40), L = [...Array(n)].map(() => m + rnd(21) - 10); const s = L.reduce((a, b) => a + b); L[n - 1] += (n - s % n) % n; const t = L.reduce((a, b) => a + b) / n;
     return Object.assign({ t: `Tìm số trung bình cộng của: ${L.join('; ')}`, say: '' }, numOpts(t, 0, 100)); },
   phanso: () => { const b = 2 + rnd(9), a = 1 + rnd(b - 1);
-    return Object.assign({ t: 'Phân số chỉ phần đã tô màu', big: `<div class="pbar">${'<i class="on"></i>'.repeat(a)}${'<i></i>'.repeat(b - a)}</div>`, say: '' }, frOpts(a, b, () => fr(1 + rnd(9), 2 + rnd(9)))); },
+    return Object.assign({ t: 'Phân số chỉ phần đã tô màu', big: `<div class="frbar">${'<i class="on"></i>'.repeat(a)}${'<i></i>'.repeat(b - a)}</div>`, say: '' }, frOpts(a, b, () => fr(1 + rnd(9), 2 + rnd(9)))); },
   rutgon: () => { const b0 = 2 + rnd(8), a0 = 1 + rnd(b0 - 1), g0 = gcd(a0, b0), k = 2 + rnd(5), a = a0 / g0 * k, b = b0 / g0 * k;
     return Object.assign({ t: `Rút gọn phân số ${fr(a, b)}`, big: `<span class="lt">${fr(a, b)}</span>`, say: '' }, frOpts(a0 / g0, b0 / g0, () => fr(1 + rnd(9), 2 + rnd(9)))); },
   sosanhps: () => { const b = 2 + rnd(9), a = 1 + rnd(b), c = 1 + rnd(b); const s = a > c ? '>' : a < c ? '<' : '=';

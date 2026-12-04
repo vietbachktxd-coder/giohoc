@@ -20,13 +20,13 @@ function searchIndex() {
   if (typeof SUBJ !== 'undefined') SUBJ.forEach(sj => { add('Bài học', sj.ic, 'Môn ' + sj.name, sj.units.filter(u => !String(u[0]).startsWith('#')).length + ' bài', () => { go('learn'); setTimeout(() => subjView(sj.id), 60); });
     sj.units.forEach(u => { if (String(u[0]).startsWith('#')) return; add('Bài học', u[3] || sj.ic, u[1], sj.name, () => { go('learn'); setTimeout(() => play(u[0]), 60); }); }); });
   if (typeof STORIES !== 'undefined') STORIES.filter(s => typeof storyOK !== 'function' || storyOK(progOf(curStu()), s[0])).forEach(s => add('Truyện', s[1], s[2], s[3] + ' · ' + s[5], () => { go('story'); setTimeout(() => readStory(s[0]), 60); }, s[4]));
-  if (typeof GAMES !== 'undefined') GAMES.filter(g => gLv() || ['mem', 'order', 'odd', 'count', 'listen', 'patt'].includes(g[0])).forEach(g => add('Trò chơi', g[1], g[2], g[3], () => { go('game'); setTimeout(() => GFN[g[0]](), 60); }));
+  if (typeof GAMES !== 'undefined') GAMES.filter(g => (GAME_SET[progOf(curStu())] || GAME_SET.up).includes(g[0])).forEach(g => add('Trò chơi', g[1], g[2], g[3], () => { go('game'); setTimeout(() => GFN[g[0]](), 60); }));
   const F = [['⏰', 'Nhắc lịch học', 'thông báo trước giờ học', () => remindForm()], ['🔊', 'Giọng đọc cô giáo', 'tốc độ, giọng miền Bắc', () => voiceForm()], ['🔑', 'Đổi mật khẩu', '', () => changePass(false)],
     ['🌓', 'Giao diện sáng / tối', '', () => go('more')], ['📒', 'Nhật ký, lịch tháng', '', () => { S.logView = 'list'; go('log'); }], ['💰', 'Học phí học thêm', '', () => go('fee')], ['🏫', 'Học phí chính khóa', '', () => go('school')],
     ['📊', 'Thống kê học phí', '', () => go('stat')], ['ℹ', 'Nguồn chương trình học', 'GDPT 2018, SGK', () => srcInfo()], ['⬆', 'Kiểm tra cập nhật phần mềm', 'phiên bản mới ' + APPV, () => { NATIVE && Native.checkUpdate ? Native.checkUpdate(true) : autoUpdate(); toast('Đang kiểm tra bản mới…'); }]];
   if (ph) F.push(['📷', 'Quét phiếu thu', 'chụp phiếu, đọc số tiền', () => scanReceipt(null, 'ck')], ['🗂', 'Kho phiếu thu', '', () => receiptArchive()], ['🗓', 'Thêm buổi học thêm vào TKB', '', () => htSlotForm((S.data.students[0] || {}).id, HT.dow(today()))],
     ['🏫', 'Thêm tiết chính khóa', '', () => ttForm({ studentId: (S.data.students[0] || {}).id, d: HT.dow(today()), start: '07:00', end: '07:45' })], ['🧩', 'Thiết lập', 'học sinh, thời khóa biểu, học thêm, thực đơn', () => go('setup')],
-    ['🗑', 'Xóa kết quả học cũ', '', () => clearLearnForm()], ['🧹', 'Dọn dữ liệu lỗi', 'buổi quên kết thúc', () => fixDataForm()], ['👤', 'Tài khoản người dùng', '', () => userList()], ['💾', 'Sao lưu dữ liệu', '', () => { go('more'); setTimeout(() => $('#mBak') && $('#mBak').click(), 80); }]);
+    ['👤', 'Tài khoản người dùng', '', () => userList()], ['💾', 'Sao lưu dữ liệu', '', () => { go('more'); setTimeout(() => $('#mBak') && $('#mBak').click(), 80); }]);
   F.forEach(f => add('Chức năng', f[0], f[1], f[2], f[3]));
   return o;
 }

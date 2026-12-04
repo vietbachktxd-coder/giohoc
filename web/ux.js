@@ -143,7 +143,7 @@ function drawCard(title, sub, rows, total) {
   });
   const ty = 340 + rows.length * lh + 60; g.textAlign = 'left'; g.fillStyle = '#64748b'; g.font = '32px system-ui, sans-serif'; g.fillText(total[0], P, ty);
   g.textAlign = 'right'; g.fillStyle = total[2] || '#dc2626'; g.font = 'bold 58px system-ui, sans-serif'; g.fillText(total[1], W - P, ty + 10);
-  g.textAlign = 'left'; g.fillStyle = '#94a3b8'; g.font = '24px system-ui, sans-serif'; g.fillText('Giờ học · ' + new Date().toLocaleDateString('vi-VN'), P, H - 30);
+  g.textAlign = 'left'; g.fillStyle = '#94a3b8'; g.font = '24px system-ui, sans-serif'; g.fillText('GD Tiểu học · ' + new Date().toLocaleDateString('vi-VN'), P, H - 30);
   return cv;
 }
 async function shareCanvas(cv, name, text) {

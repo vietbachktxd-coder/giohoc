@@ -3,7 +3,7 @@
 
 /* ============ 🗑 XÓA KẾT QUẢ HỌC CŨ ============ */
 const _learnRows = learnRows;
-learnRows = function () { return _learnRows().filter(x => String(x.at || '') >= LS.get('lclr_' + x.studentId, '')); };
+learnRows = function () { return _learnRows().filter(x => { const at = String(x.at || ''); return at >= LS.get('lclr_' + x.studentId, '') && at >= (LS.get('lclrU_' + x.studentId, {})[x.unit] || ''); }); };
 function dblTap(btn, label, fn) {   // bấm lần 1: hỏi lại · bấm lần 2 trong 4 giây: thực hiện
   let armed = 0;
   btn.onclick = () => { if (Date.now() - armed < 4000) { armed = 0; btn.classList.remove('dbl'); btn.textContent = label; return fn(); }
@@ -90,7 +90,7 @@ Object.assign(NC, {
 /* ============ 🎮 Trò chơi thêm ============ */
 GAMES.push(['count', '🔢', 'Đếm nhanh', 'Có bao nhiêu hình?'], ['listen', '👂', 'Nghe và chọn', 'Nghe cô đọc, chọn hình đúng'], ['big', '⚖️', 'Số nào lớn hơn', 'Chọn thật nhanh trong 45 giây']);
 function gCount() {
-  let r = 0, ok = 0; const N = 8, max = [3, 10, 20][gLv()], EM = ['🍎', '⭐', '🐟', '🌸', '🎈', '🐞', '🍓', '🚗'];
+  let r = 0, ok = 0; const N = 8, max = [3, 10, 20, 20][gLv()], EM = ['🍎', '⭐', '🐟', '🌸', '🎈', '🐞', '🍓', '🚗'];
   const show = el => { if (r >= N) return gEnd('count', ok, (a, b) => a > b, `Đếm đúng ${ok}/${N} lần`);
     const n = max <= 3 ? 1 + rnd(3) : 3 + rnd(max - 2), e = pick(EM), q = max <= 3 ? (o => ({ o, a: o.indexOf(String(n)) }))(['1', '2', '3']) : numOpts(n, 1, max);
     el.querySelector('#cg').innerHTML = `<div class="cnt">${e.repeat(n)}</div><div class="popts">${q.o.map((x, i) => `<button data-o="${i}">${x}</button>`).join('')}</div><p class="mu c">Câu ${r + 1}/${N}</p>`;
@@ -109,7 +109,7 @@ function gListen() {
   gOpen('👂 Nghe và chọn', '<div id="lg"></div>', el => show(el));
 }
 function gBig() {
-  let score = 0; const max = gLv() === 1 ? 20 : 100;
+  let score = 0; const max = [10, 20, 1000, 100000][gLv()];
   const next = el => { let a = rnd(max + 1), b = rnd(max + 1); while (b === a) b = rnd(max + 1);
     el.querySelector('#bg').innerHTML = `<div class="popts">${[a, b].map(x => `<button data-n="${x}" style="font-size:40px;padding:26px 0">${x}</button>`).join('')}</div>`;
     el.querySelectorAll('[data-n]').forEach(x => x.onclick = () => { if (+x.dataset.n === Math.max(a, b)) { score++; beep(true); } else beep(false); el.querySelector('#bs').textContent = '⭐ ' + score; next(el); }); };
@@ -174,7 +174,7 @@ const SRC = {
   nc: 'Mức nâng cao: kiến thức lớp 1 khá giỏi và đầu lớp 2 (cộng trừ có nhớ, bảng nhân 2 và 5, toán đố hai bước, từ loại, câu).',
   nk: 'Hoạt động ngoại khóa, khám phá: thể thao, khoa học đơn giản, đất nước Việt Nam, thế giới động vật.'
 };
-const SRC_NOTE = 'Câu hỏi, bài tập, hình minh họa do phần mềm Giờ học tự biên soạn theo các chủ đề trên, không sao chép nguyên văn sách giáo khoa. Nếu trường của con học bộ sách khác (Chân trời sáng tạo, Cánh Diều), thứ tự bài có thể khác.';
+const SRC_NOTE = 'Câu hỏi, bài tập, hình minh họa do phần mềm tự biên soạn theo các chủ đề trên, không sao chép nguyên văn sách giáo khoa. Nếu trường của con học bộ sách khác (Chân trời sáng tạo, Cánh Diều), thứ tự bài có thể khác.';
 function srcInfo() {
   modal(`${head('ℹ Nguồn chương trình học')}<p><b>${SRC_BASE}</b></p><div class="list-a src">${SUBJ.map(s => `<div><span style="font-size:22px">${s.ic}</span><span class="f"><b>${h(s.name)}</b><br><span class="mu sm">${h(SRC[s.id] || 'Tự biên soạn theo nội dung lớp 1–2.')}</span></span></div>`).join('')}
     <div><span style="font-size:22px">🎮</span><span class="f"><b>Trò chơi</b><br><span class="mu sm">Tự thiết kế, luyện kiến thức lớp 1–2 (đếm, tính nhẩm, ghép chữ, quy luật).</span></span></div>

@@ -105,9 +105,15 @@ subjView = function (id) {
     <div id="p3a" hidden><p class="sm">${src ? src.innerHTML.replace(/<u>.*<\/u>/, '') : ''}</p>${chap.map((c, i) => `<div class="card tn"><b>Phần ${i + 1}. ${h(c.name)}</b><div class="sm mu">Em sẽ học:</div><ul>${c.items.map(u => `<li>${u[3] || '•'} ${h(u[1])} ${st.best[u[0]] ? '✅' : ''}</li>`).join('')}</ul></div>`).join('')}
       <p class="mu sm">Đọc mục tiêu từng phần, rồi chuyển sang <b>Luyện tập</b> để làm từng bài trên bản đồ.</p></div>
     <div id="p3c" hidden><div class="card"><b>📊 Tiến độ: ${done}/${tot} bài</b><div class="pgb"><i style="width:${tot ? Math.round(done / tot * 100) : 0}%"></i></div>
-      <p class="sm mu">Bài kiểm tra gồm 10 câu trộn từ tất cả các bài của môn. Đạt 9–10 câu: ⭐⭐⭐ · 7–8 câu: ⭐⭐ · 5–6 câu: ⭐.</p><button class="btn p w" id="kt2">📝 Làm bài kiểm tra cả môn</button></div></div>`);
+      <p class="sm mu">Bài kiểm tra gồm 10 câu trộn từ tất cả các bài của môn. Đạt 9–10 câu: ⭐⭐⭐ · 7–8 câu: ⭐⭐ · 5–6 câu: ⭐.</p><button class="btn p w" id="kt2">📝 Làm bài kiểm tra cả môn</button></div>
+      ${S.me.role === 'ph' ? '<button class="btn o w" id="clrS" style="color:var(--er)">🗑 Xóa kết quả học môn này (bấm 2 lần)</button><p class="mu sm">Xóa sao, điểm của môn này để bé học lại từ đầu. Các môn khác giữ nguyên.</p>' : ''}</div>`);
   const parts = { 1: m.querySelector('#p3a'), 3: m.querySelector('#p3c') }, practice = [map, kt && kt.parentNode, kt && kt.parentNode.nextElementSibling, src].filter(Boolean);
   m.querySelectorAll('[data-p3]').forEach(b => b.onclick = () => { m.querySelectorAll('[data-p3]').forEach(x => x.classList.toggle('on', x === b)); const p = +b.dataset.p3;
     parts[1].hidden = p !== 1; parts[3].hidden = p !== 3; parts[1].style.display = p === 1 ? "" : "none"; parts[3].style.display = p === 3 ? "" : "none"; practice.forEach(e => e.style.display = p !== 2 ? 'none' : ''); });
   const k2 = m.querySelector('#kt2'); if (k2) k2.onclick = () => kt ? kt.click() : null;
+  const cs = m.querySelector('#clrS'); if (cs) dblTap(cs, cs.textContent, async () => {
+    const sid = curSid(), ids = U.filter(u => !String(u[0]).startsWith('#')).map(u => u[0]).concat('kt_' + id), now = new Date().toISOString(), M = LS.get('lclrU_' + sid, {});
+    ids.forEach(u => M[u] = now); LS.set('lclrU_' + sid, M); LS.set('learnPend', LS.get('learnPend', []).filter(x => !(x.studentId === sid && ids.includes(x.unit))));
+    try { await api('deleteLearn', { studentId: sid, units: ids, before: now }); } catch (e) { }
+    toast('✅ Đã xóa kết quả môn ' + sj.name, 'ok'); closeModal(); render(); });
 };

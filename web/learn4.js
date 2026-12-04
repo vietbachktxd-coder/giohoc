@@ -41,16 +41,18 @@ SUBJ.push({ id: 'nc', name: 'Nâng cao', ic: '🚀', col: '#4f46e5', units: [
 buildUnits();
 
 /* ============ 🎮 TRÒ CHƠI ============ */
-const gKey = g => 'gBest_' + curSid() + '_' + g, gLv = () => { const p = progOf(stuL().find(x => x.id === curSid())); return p === 'mn3' ? 0 : LS.get('gLv_' + curSid(), Math.min(2, +p || 1)); };
+const gKey = g => 'gBest_' + curSid() + '_' + g, gLv = () => { const p = progOf(stuL().find(x => x.id === curSid())); return p === 'mn3' ? 0 : p === 'mn' || p === '1' ? 1 : p === '2' ? 2 : 3; };
 const GAMES = [['mem', '🃏', 'Lật thẻ trí nhớ', 'Tìm các cặp giống nhau'], ['race', '⚡', 'Đua tính nhẩm', '60 giây, đúng càng nhiều càng giỏi'], ['spell', '🔤', 'Ghép chữ', 'Xếp chữ cái thành từ'],
   ['order', '🎈', 'Bấm số theo thứ tự', 'Bấm 1, 2, 3… thật nhanh'], ['odd', '🔍', 'Tìm hình khác', 'Hình nào không giống?'], ['patt', '🧩', 'Quy luật hình', 'Hình nào tiếp theo?']];
 const GFN = { mem: gMem, race: gRace, spell: gSpell, order: gOrder, odd: gOdd, patt: gPatt };
+/* Mỗi cấp học một bộ trò chơi riêng, độ khó tự theo chương trình của bé (không còn chọn mức tay) */
+const GAME_SET = { mn3: ['mem', 'order', 'odd', 'count', 'listen', 'patt'], mn: ['listen', 'count', 'mem', 'odd', 'patt', 'order'], '1': ['spell', 'race', 'count', 'listen', 'mem', 'big', 'order', 'patt'],
+  '2': ['race', 'spell', 'big', 'order', 'odd', 'patt', 'mem'], up: ['race', 'big', 'spell', 'order', 'patt', 'odd', 'mem'] };
+const GAME_TXT = { mn3: 'bé 3 tuổi · rất dễ, có cô đọc', mn: 'mẫu giáo · nhận biết, nghe và đếm', '1': 'lớp 1 · cộng trừ phạm vi 10, ghép chữ', '2': 'lớp 2 · cộng trừ phạm vi 100, số đến 1000', up: 'lớp 3–5 · bảng nhân chia, số lớn, từ khó' };
 function vGame() {
-  const lv = gLv();
-  const GL = lv === 0 ? GAMES.filter(g => ['mem', 'order', 'odd', 'count', 'listen', 'patt'].includes(g[0])) : GAMES;
-  $('#v').innerHTML = (lv === 0 ? '<div class="card"><b>🧸 Trò chơi cho bé 3 tuổi</b> <span class="mu sm">· dễ, ít hình, có cô đọc</span></div>' : `<div class="card"><div class="row" style="align-items:center"><b class="f">🎮 Chọn mức</b>${[1, 2].map(l => `<button class="btn s ${lv === l ? 'p' : 'o'}" data-lv="${l}">Lớp ${l}</button>`).join(' ')}</div></div>`) + `
+  const p = progOf(stuL().find(x => x.id === curSid())), k = GAME_SET[p] ? p : 'up', GL = GAME_SET[k].map(id => GAMES.find(g => g[0] === id)).filter(Boolean);
+  $('#v').innerHTML = `<div class="card"><b>🎮 Trò chơi</b> <span class="mu sm">· ${GAME_TXT[k]}</span></div>
     <div class="ggrid">${GL.map(g => { const b = LS.get(gKey(g[0]), null); return `<button class="gm" data-g="${g[0]}"><span class="ic">${g[1]}</span><b>${g[2]}</b><span class="sm">${g[3]}</span>${b ? `<em>🏆 ${b}</em>` : ''}</button>`; }).join('')}</div>`;
-  document.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { LS.set('gLv_' + curSid(), +b.dataset.lv); vGame(); });
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => GFN[b.dataset.g]());
 }
 function gOpen(title, html, mount) { modal(`${head(title)}<div class="gbox">${html}</div>`, mount); $('#modal .sh').classList.add('tall'); }
@@ -65,7 +67,7 @@ function gEnd(g, score, better, msg) {   // better(a,b): a tốt hơn b
 function gTimer(el, cb) { const t0 = Date.now(), id = setInterval(() => { if (!alive(el)) return clearInterval(id); cb((Date.now() - t0) / 1000, id); }, 200); return id; }
 
 function gMem() {
-  const n = [3, 6, 8][gLv()], pool = shuf(['🐶', '🐱', '🐰', '🦊', '🐻', '🐼', '🐸', '🐵', '🦁', '🐯', '🐮', '🐷']).slice(0, n), cards = shuf([...pool, ...pool]);
+  const n = [3, 6, 8, 10][gLv()], pool = shuf(['🐶', '🐱', '🐰', '🦊', '🐻', '🐼', '🐸', '🐵', '🦁', '🐯', '🐮', '🐷']).slice(0, n), cards = shuf([...pool, ...pool]);
   let open = [], done = 0, moves = 0, lock = false;
   gOpen('🃏 Lật thẻ trí nhớ', `<p class="mu c" id="gInfo">Lượt: 0</p><div class="mem c${n}">${cards.map((c, i) => `<button data-i="${i}"><span>${c}</span></button>`).join('')}</div>`, el => {
     el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
@@ -78,8 +80,9 @@ function gMem() {
   });
 }
 function gRace() {
-  const lim = gLv() === 1 ? 10 : 20; let score = 0, q;
-  const next = el => { const p = rnd(2), a = rnd(lim + 1), b = p ? rnd(lim - a + 1) : rnd(a + 1); q = Object.assign({ e: `${a} ${p ? '+' : '−'} ${b}` }, numOpts(p ? a + b : a - b, 0, lim));
+  const lv = gLv(), lim = [5, 10, 100, 100][lv]; let score = 0, q;
+  const next = el => { if (lv >= 3 || (lv === 2 && rnd(3) === 0)) { const k = lv >= 3 ? 2 + rnd(8) : pick([2, 5]), n = 1 + rnd(10), d = rnd(2); q = Object.assign({ e: d ? `${k * n} : ${k}` : `${k} × ${n}` }, numOpts(d ? n : k * n, 0, 100)); }
+    else { const p = rnd(2), a = rnd(lim + 1), b = p ? rnd(lim - a + 1) : rnd(a + 1); q = Object.assign({ e: `${a} ${p ? '+' : '−'} ${b}` }, numOpts(p ? a + b : a - b, 0, lim)); }
     el.querySelector('#rq').textContent = q.e + ' = ?'; el.querySelector('#ro').innerHTML = q.o.map((x, i) => `<button data-o="${i}">${x}</button>`).join('');
     el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { if (+b.dataset.o === q.a) { score++; beep(true); } else { beep(false); b.classList.add('no'); } el.querySelector('#rs').textContent = '⭐ ' + score; next(el); }); };
   gOpen('⚡ Đua tính nhẩm', `<div class="row"><b id="rs" class="f">⭐ 0</b><b id="rt">⏱ 60</b></div><div class="rq" id="rq"></div><div class="popts" id="ro"></div>`, el => {
@@ -88,8 +91,9 @@ function gRace() {
 }
 const WORDS1 = [['mẹ', '👩'], ['bố', '👨'], ['cá', '🐟'], ['gà', '🐔'], ['bò', '🐮'], ['hổ', '🐯'], ['nho', '🍇'], ['ghế', '🪑'], ['mèo', '🐱'], ['chó', '🐶'], ['xe', '🚗'], ['nhà', '🏠']],
   WORDS2 = [['cam', '🍊'], ['sách', '📕'], ['trăng', '🌙'], ['thuyền', '⛵'], ['chuối', '🍌'], ['bướm', '🦋'], ['khỉ', '🐵'], ['ngựa', '🐴'], ['voi', '🐘'], ['hoa', '🌸'], ['sao', '⭐'], ['táo', '🍎']];
+const WORDS3 = [['thuyền', '⛵'], ['trường', '🏫'], ['nghiêng', '📐'], ['khuyên', '💍'], ['chuyện', '📖'], ['giường', '🛏️'], ['quyển', '📕'], ['nguyệt', '🌙'], ['khoảng', '📏'], ['huyền', '🎵']];
 function gSpell() {
-  const L = shuf(gLv() === 1 ? WORDS1 : WORDS2).slice(0, 5); let k = 0, ok = 0;
+  const L = shuf(gLv() >= 3 ? WORDS3 : gLv() === 2 ? WORDS2 : WORDS1).slice(0, 5); let k = 0, ok = 0;
   const show = el => { if (k >= L.length) return gEnd('spell', ok, (a, b) => a > b, `Con ghép đúng ${ok}/${L.length} từ`);
     const [w, e] = L[k], ch = [...w.normalize('NFC')]; let pos = 0, miss = 0; say(w);
     el.querySelector('#sp').innerHTML = `<div class="pbig2">${e}</div><div class="slots">${ch.map(() => '<span></span>').join('')}</div><div class="tiles">${shuf(ch.map((c, i) => [c, i])).map(z => `<button data-c="${z[0]}">${z[0]}</button>`).join('')}</div><p class="mu c">${k + 1}/${L.length} · bấm 🔊 để nghe</p>`;
@@ -99,7 +103,7 @@ function gSpell() {
   gOpen('🔤 Ghép chữ', `<button class="spk" id="spS" style="float:right">🔊</button><div id="sp"></div>`, el => { el.querySelector('#spS').onclick = () => say(L[Math.min(k, L.length - 1)][0]); show(el); });
 }
 function gOrder() {
-  const n = [5, 12, 20][gLv()], nums = shuf([...Array(n)].map((_, i) => i + 1)); let want = 1;
+  const n = [5, 12, 20, 25][gLv()], nums = shuf([...Array(n)].map((_, i) => i + 1)); let want = 1;
   gOpen('🎈 Bấm số theo thứ tự', `<div class="row"><b class="f" id="ow">Bấm số 1</b><b id="ot">⏱ 0</b></div><div class="balls n${n}">${nums.map(x => `<button data-n="${x}" style="--h:${x * 37 % 360}">${x}</button>`).join('')}</div>`, el => {
     let sec = 0; const id = gTimer(el, t => { sec = t; el.querySelector('#ot').textContent = '⏱ ' + Math.floor(t); });
     el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { if (+b.dataset.n !== want) { beep(false); return; } b.classList.add('pop'); beep(true); want++;
@@ -108,7 +112,7 @@ function gOrder() {
 }
 const ODD = [['🍎', '🍅'], ['🐶', '🐺'], ['😀', '😃'], ['🌕', '🌝'], ['⭐', '🌟'], ['🚗', '🚙'], ['🐟', '🐠'], ['🌸', '💮'], ['🔵', '🟦'], ['🐱', '🐈'], ['🍊', '🍑'], ['🌲', '🌳']];
 function gOdd() {
-  let r = 0, t0 = Date.now(); const N = 8, size = [4, 9, 16][gLv()];
+  let r = 0, t0 = Date.now(); const N = 8, size = [4, 9, 16, 16][gLv()];
   const show = el => { if (r >= N) { const s = Math.round((Date.now() - t0) / 1000); return gEnd('odd', s, (a, b) => a < b, `Xong ${N} màn trong ${s} giây`); }
     const [a, b] = shuf(pick(ODD)), k = rnd(size);
     el.querySelector('#og').innerHTML = [...Array(size)].map((_, i) => `<button data-k="${i}">${i === k ? b : a}</button>`).join(''); el.querySelector('#or').textContent = `Màn ${r + 1}/${N}`;

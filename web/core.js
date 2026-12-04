@@ -162,7 +162,7 @@ var HT = (function () {
 
     var A = {};
 
-    A.ping = function () { return { ok: true, backend: VERSION, name: cfg('appName', 'Giờ học'), time: env.now().iso }; };
+    A.ping = function () { return { ok: true, backend: VERSION, name: cfg('appName', 'Chương trình giáo dục tiểu học'), time: env.now().iso }; };
 
     A.login = function (p) {
       var un = str(p.username).toLowerCase();
@@ -219,7 +219,7 @@ var HT = (function () {
       var since = str(p.since);
       var nf = all('notifs').filter(function (n) { return n.to === me.id; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; }).slice(0, 30);
       return {
-        ok: true, me: pubUser(me), now: env.now(), appName: cfg('appName', 'Giờ học'),
+        ok: true, me: pubUser(me), now: env.now(), appName: cfg('appName', 'Chương trình giáo dục tiểu học'),
         students: studs, courses: courses.map(function (c) { var o = {}; for (var k in c) o[k] = c[k]; o.schedule = json(c.schedule, []); return o; }),
         sessions: sessions, payments: payments, notifs: nf, unread: nf.filter(function (n) { return !since || n.at > since; }).length,
         users: me.role === 'ph' ? all('users').map(pubUser) : [],
@@ -575,7 +575,7 @@ var HT = (function () {
     }, ['ph', 'gv']);
     A.deleteLearn = secured(function (p) {   // xóa kết quả học cũ của 1 học sinh (hoặc tất cả) trước thời điểm 'before'
       var b = str(p.before || '9999'), n = 0;
-      all('learn').slice().forEach(function (r) { if ((!p.studentId || str(r.studentId) === str(p.studentId)) && str(r.at) < b) { del('learn', r); n++; } });
+      all('learn').slice().forEach(function (r) { if ((!p.studentId || str(r.studentId) === str(p.studentId)) && str(r.at) < b && (!p.units || p.units.indexOf(str(r.unit)) >= 0)) { del('learn', r); n++; } });
       return { ok: true, n: n };
     }, ['ph']);
     A.deleteAssign = secured(function (p) { var a = find('assign', p.id); if (a) del('assign', a); return { ok: true }; }, ['ph', 'gv']);
@@ -610,7 +610,7 @@ var HT = (function () {
         schedule: JSON.stringify([{ d: 1, t: '18:00', m: 90 }, { d: 3, t: '18:00', m: 90 }, { d: 5, t: '18:00', m: 90 }]) });
       mk({ name: 'Nâng cao Toán – Lý – Hóa', subject: 'Toán, Lý, Hóa', teacher: 'Thầy Gia Khiêm', mode: 'buoi', rate: 0, color: '#2563eb',
         schedule: JSON.stringify([{ d: 2, t: '19:00', m: 120 }, { d: 7, t: '08:00', m: 120 }]) });
-      setCfg('appName', 'Giờ học');
+      setCfg('appName', 'Chương trình giáo dục tiểu học');
       return true;
     }
 

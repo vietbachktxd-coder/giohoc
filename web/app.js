@@ -73,7 +73,7 @@ function viewLogin() {
   stopTimer();
   const noServer = !apiUrl();
   $('#app').innerHTML = `<div class="login">
-    <div class="logo"><img src="icons/icon-192.png" alt=""><h1>Giờ học</h1><div class="mu">Điểm danh · Theo dõi giờ học · Tính học phí</div></div>
+    <div class="logo"><img src="icons/icon-192.png" alt=""><h1>Chương trình giáo dục tiểu học</h1><div class="mu">Điểm danh · Theo dõi giờ học · Tính học phí</div></div>
     <form class="card" id="lf" autocomplete="on" onsubmit="return false">
       <label>Tên đăng nhập</label><input id="u" name="username" autocomplete="username" autocapitalize="off" value="${h(LS.get('lastUser', ''))}">
       <label>Mật khẩu</label><input id="pw" name="password" type="password" autocomplete="current-password">
@@ -193,7 +193,7 @@ const TABS = [['home', '🗓', 'Thời khóa biểu'], ['learn', '📚', 'Bài h
 const GRP = { setup: 'home', log: 'home', fee: 'home', stat: 'home', school: 'home' }, grpOf = t => GRP[t] || t;
 let myTabs = () => { const r = S.me && S.me.role; return r === 'hs' ? ['learn', 'game', 'story', 'home', 'more'].map(k => TABS.find(t => t[0] === k)) : TABS; };
 async function start() {
-  $('#app').innerHTML = `<header><h1 id="ttl">Giờ học</h1><button class="ib" id="bell">🔔</button><button class="ib" id="rf">⟳</button></header><main id="v"><div class="empty">Đang tải dữ liệu…</div></main>
+  $('#app').innerHTML = `<header><h1 id="ttl">GD Tiểu học</h1><button class="ib" id="bell">🔔</button><button class="ib" id="rf">⟳</button></header><main id="v"><div class="empty">Đang tải dữ liệu…</div></main>
     <nav>${myTabs().map(t => `<button data-t="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('')}</nav>`;
   document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.t === grpOf(S.tab) ? b.dataset.t : LS.get('sub_' + b.dataset.t, b.dataset.t)));
   $('#rf').onclick = async () => { $('#rf').textContent = '⏳'; await reload(); S.bill = S.sum = null; render(); $('#rf').textContent = '⟳'; };
@@ -207,7 +207,7 @@ function render() {
   if (!S.data) return;
   stopTimer();
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === grpOf(S.tab)));
-  $('#ttl').textContent = (S.data.appName || 'Giờ học') + (S.demo ? ' · Dùng thử' : '');
+  $('#ttl').textContent = 'GD Tiểu học' + (S.demo ? ' · Dùng thử' : '');
   const u = S.data.unread || 0; $('#bell').innerHTML = '🔔' + (u ? `<b>${u > 9 ? '9+' : u}</b>` : '');
   if (S.tab === 'setup' && S.me.role !== 'ph') S.tab = 'home';
   if (S.me.role === 'hs' && ['fee', 'stat', 'school'].includes(S.tab)) S.tab = 'home';
@@ -479,7 +479,7 @@ function remindTick() {
     remindSlots().filter(x => x.d === d).forEach(x => p.before.forEach(b => {
       const k = today() + x.id + x.t + b; if (seen[k] || HT.min(x.t) - b !== mm) return;
       seen[k] = 1; const msg = `⏰ Còn ${b >= 60 ? (b / 60) + ' giờ' : b + ' phút'} nữa: ${x.title} lúc ${x.t}`;
-      toast(msg); try { if (window.Notification && Notification.permission === 'granted') new Notification('Giờ học', { body: msg, icon: 'icons/icon-192.png' }); } catch (e) { }
+      toast(msg); try { if (window.Notification && Notification.permission === 'granted') new Notification("GD Tiểu học", { body: msg, icon: 'icons/icon-192.png' }); } catch (e) { }
     }));
     LS.set('rmSeen', seen);
   }, 30000);
@@ -693,7 +693,7 @@ function share(t) {
 }
 function billHtml(b) {
   const c = C(b.courseId);
-  return `<div class="pr"><div class="mu c">${h(S.data.appName || 'Giờ học')}</div><h2>PHIẾU HỌC PHÍ ${mLabel(S.month).toUpperCase()}</h2>
+  return `<div class="pr"><div class="mu c">Chương trình giáo dục tiểu học</div><h2>PHIẾU HỌC PHÍ ${mLabel(S.month).toUpperCase()}</h2>
     <p>Lớp: <b>${h(c.name)}</b> · Giáo viên: <b>${h(c.teacher || '')}</b><br>Học sinh: <b>${h(SN(b.studentId))}</b> · Cách tính: ${MODE[c.mode]} (${modeText(c)})</p>
     <table><tr><th>#</th><th>Ngày</th><th>Giờ học</th><th>Trạng thái</th>${c.mode === 'gio' ? '<th class="r">Giờ tính</th>' : ''}<th class="r">Tiền</th><th>XN</th></tr>
     ${b.items.map((i, k) => `<tr><td>${k + 1}</td><td>${dmy(i.date)}</td><td>${i.start ? i.start + '–' + (i.end || '…') + ' (' + dur(i.minutes) + ')' : ''}</td><td>${ST[i.status]}</td>${c.mode === 'gio' ? `<td class="r">${i.billMin ? dur(i.billMin) : ''}</td>` : ''}<td class="r">${i.fee ? money(i.fee) : ''}</td><td>${i.confirmed ? '✔' : ''}</td></tr>`).join('')}
@@ -845,10 +845,9 @@ function vMore() {
       ${NATIVE ? '<div id="mUpd">⬆ <span class="f">Kiểm tra cập nhật</span><span class="mu">' + NATIVE.versionName + '</span></div>' : `<div id="mApk">📱 <span class="f">Cài app lên điện thoại</span><span class="mu">›</span></div>`}</div></div>
     ${ph ? '<details class="card more2"><summary>⋯ Chức năng quản trị</summary>' : '<div class="card">'}<div class="list-a">
       ${ph ? `<div id="mUser">👤 <span class="f">Tài khoản người dùng</span><span class="mu">${S.data.users.length} ›</span></div>
-      <div id="mClr">🗑 <span class="f">Xóa kết quả học cũ</span><span class="mu">›</span></div>
-      <div id="mFix">🧹 <span class="f">Dọn dữ liệu lỗi</span><span class="mu">›</span></div>
+
       <div id="mBak">💾 <span class="f">Sao lưu dữ liệu</span></div>
-      <div id="mName">✏ <span class="f">Tên phần mềm</span><span class="mu">${h(S.data.appName)}</span></div>` : ''}
+` : ''}
       <div id="mPass">🔑 <span class="f">Đổi mật khẩu</span></div>
       ${S.demo ? '<div id="mReset">♻ <span class="f">Xóa dữ liệu dùng thử</span></div>' : ''}
       <div id="mOut" style="color:var(--er)">⎋ <span class="f">Đăng xuất</span></div></div>${ph ? '</details>' : '</div>'}

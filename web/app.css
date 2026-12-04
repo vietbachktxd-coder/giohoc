@@ -246,3 +246,4 @@ pre.ocr{white-space:pre-wrap;font-size:11px;max-height:160px;overflow:auto;backg
 nav button{min-width:0}
 nav button{font-size:10.5px;white-space:nowrap;overflow:hidden}
 .rwp{height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin:6px auto 4px;max-width:340px}.rwp i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#16a34a);border-radius:6px}
+.ptop .pbar{flex:1;min-width:60px;height:12px}.ptop .pbar i{min-width:6px}

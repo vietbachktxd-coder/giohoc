@@ -87,13 +87,15 @@ function studentForm(s) {
     <button class="btn o s" id="here" style="margin-top:6px">📍 Lấy vị trí hiện tại</button>
     <div style="height:14px"></div><div class="row">${s.id ? '<button class="btn er" id="del">Xóa</button>' : ''}<button class="btn p f" id="sv">Lưu</button></div>`, el => {
     el.querySelectorAll('#feat [data-f]').forEach(b => b.onclick = () => b.classList.toggle('on'));
-    el.querySelector('#age').onchange = () => { const a = +val(el, 'age'); if (a) el.querySelector('#prog').value = a <= 3 ? 'mn3' : a <= 5 ? 'mn' : a === 6 ? '1' : a === 7 ? '2' : a === 8 ? '3' : '4'; };
+    el.querySelector('#age').onchange = () => { const a = +val(el, 'age'); if (a) el.querySelector('#prog').value = ageProg(a); };
+    el.querySelector('#grade').oninput = () => { const g = gradeProg(val(el, 'grade')); if (g) el.querySelector('#prog').value = g; };
+    let pm = !!cfgOf(s).pm; el.querySelector('#prog').onchange = () => { pm = true; };
     el.querySelector('#here').onclick = async () => { const q = await getPos(); if (!q) return toast('Không lấy được vị trí', 'er'); el.querySelector('#schoolLat').value = q.lat.toFixed(6); el.querySelector('#schoolLng').value = q.lng.toFixed(6); };
     el.querySelector('#sv').onclick = () => {
       const x = { id: s.id || cid(), prog: val(el, 'prog'), name: val(el, 'name'), grade: val(el, 'grade'), school: val(el, 'school'), schoolLat: val(el, 'schoolLat'), schoolLng: val(el, 'schoolLng'), note: s.note || '', color: s.color || '', active: '1' };
       if (!x.name) return toast('Nhập họ tên', 'er');
       const off = [...el.querySelectorAll('#feat [data-f]:not(.on)')].map(b => b.dataset.f);
-      x.note = withCfg(s.note, { prog: x.prog, off, age: +val(el, 'age') || '', sex: val(el, 'sex') }); x.feat = off.join(',');
+      x.note = withCfg(s.note, { prog: x.prog, pm: pm && x.prog !== (gradeProg(x.grade) || ageProg(+val(el, 'age') || 6)) ? 1 : 0, off, age: +val(el, 'age') || '', sex: val(el, 'sex') }); x.feat = off.join(',');
       LS.set('prog_' + x.id, x.prog); mut('saveStudent', { student: x }, () => upsert('students', x)); closeModal(); render();
     };
     const d = el.querySelector('#del'); if (d) d.onclick = async () => {

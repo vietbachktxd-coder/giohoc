@@ -160,3 +160,32 @@ function fixDataForm() {
     const b = el.querySelector('#fxGo'); if (b) dblTap(b, b.textContent, () => delSessions(B.map(s => s.id)));
   });
 }
+
+/* ============ ℹ NGUỒN CHƯƠNG TRÌNH (ghi rõ trong phần mềm) ============ */
+const SRC_BASE = 'Khung: Chương trình giáo dục phổ thông 2018 (Thông tư 32/2018/TT-BGDĐT của Bộ GD&ĐT).';
+const SRC = {
+  tv: 'Thứ tự âm, vần, chủ điểm bám SGK Tiếng Việt 1 – bộ Kết nối tri thức với cuộc sống (NXB Giáo dục Việt Nam).',
+  toan: 'Thứ tự chủ đề bám SGK Toán 1 – bộ Kết nối tri thức với cuộc sống (NXB Giáo dục Việt Nam).',
+  ta: 'Từ vựng, mẫu câu cơ bản ở mức làm quen tiếng Anh lớp 1–2 theo định hướng của Bộ GD&ĐT.',
+  xh: 'Chủ đề bám SGK Tự nhiên và Xã hội 1 – bộ Kết nối tri thức với cuộc sống.',
+  dd: 'Chủ đề theo SGK Đạo đức 1 – bộ Kết nối tri thức với cuộc sống. Tên chủ đề 5, 6, 7 đặt theo nội dung bài học, có thể khác tên trong sách.',
+  kn: 'Theo mạch Hoạt động trải nghiệm lớp 1 (an toàn, kĩ năng, quan hệ bạn bè, ngày lễ).',
+  ma: 'Theo mạch Mĩ thuật và Âm nhạc lớp 1 (màu sắc, hình dạng, nhạc cụ, âm thanh).',
+  nc: 'Mức nâng cao: kiến thức lớp 1 khá giỏi và đầu lớp 2 (cộng trừ có nhớ, bảng nhân 2 và 5, toán đố hai bước, từ loại, câu).',
+  nk: 'Hoạt động ngoại khóa, khám phá: thể thao, khoa học đơn giản, đất nước Việt Nam, thế giới động vật.'
+};
+const SRC_NOTE = 'Câu hỏi, bài tập, hình minh họa do phần mềm Giờ học tự biên soạn theo các chủ đề trên, không sao chép nguyên văn sách giáo khoa. Nếu trường của con học bộ sách khác (Chân trời sáng tạo, Cánh Diều), thứ tự bài có thể khác.';
+function srcInfo() {
+  modal(`${head('ℹ Nguồn chương trình học')}<p><b>${SRC_BASE}</b></p><div class="list-a src">${SUBJ.map(s => `<div><span style="font-size:22px">${s.ic}</span><span class="f"><b>${h(s.name)}</b><br><span class="mu sm">${h(SRC[s.id] || 'Tự biên soạn theo nội dung lớp 1–2.')}</span></span></div>`).join('')}
+    <div><span style="font-size:22px">🎮</span><span class="f"><b>Trò chơi</b><br><span class="mu sm">Tự thiết kế, luyện kiến thức lớp 1–2 (đếm, tính nhẩm, ghép chữ, quy luật).</span></span></div>
+    <div><span style="font-size:22px">📖</span><span class="f"><b>Truyện</b><br><span class="mu sm">Truyện ngụ ngôn (Aesop), cổ tích và truyền thuyết Việt Nam, truyện thiếu nhi phổ biến (Andersen, dân gian Anh). Phần mềm kể lại ngắn gọn bằng lời văn riêng, không chép nguyên văn sách.</span></span></div>
+    <div><span style="font-size:22px">🔊</span><span class="f"><b>Giọng đọc</b><br><span class="mu sm">Giọng đọc tiếng Việt có sẵn trên điện thoại (không phải giọng ghi âm của giáo viên).</span></span></div></div>
+    <p class="mu sm">${SRC_NOTE}</p><button class="btn p w" data-x>Đã hiểu</button>`);
+}
+/* Gắn ghi chú nguồn: cuối tab Bài học, đầu bản đồ từng môn, đầu tab Truyện */
+const _vLearnS = vLearn;
+vLearn = function () { _vLearnS(); $('#v').insertAdjacentHTML('beforeend', `<p class="mu sm c srcl" id="srcL">📚 Theo Chương trình GDPT 2018 · SGK Kết nối tri thức · câu hỏi tự biên soạn — <u>Xem nguồn</u></p>`); $('#srcL').onclick = srcInfo; };
+const _subjViewS = subjView;
+subjView = function (id) { _subjViewS(id); const m = $('#modal .map'); if (m) { m.insertAdjacentHTML('beforebegin', `<p class="mu sm srcl" id="srcS">📚 Nguồn: ${h(SRC[id] || 'Tự biên soạn theo nội dung lớp 1–2.')} <u>Chi tiết</u></p>`); $('#srcS').onclick = srcInfo; } };
+const _vStoryS = vStory;
+vStory = function () { _vStoryS(); $('#v').insertAdjacentHTML('beforeend', `<p class="mu sm c srcl" id="srcT">📖 Truyện ngụ ngôn, cổ tích, truyền thuyết — phần mềm kể lại ngắn gọn bằng lời văn riêng. <u>Xem nguồn</u></p>`); $('#srcT').onclick = srcInfo; };

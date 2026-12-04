@@ -1,2 +1,2 @@
-self.APP_VERSION = '2.10.0';
-self.APP_NOTES = 'Tra cứu gộp vào Điểm danh; Lịch tuần gộp với Nhật ký';
+self.APP_VERSION = '2.11.0';
+self.APP_NOTES = 'Ghi rõ nguồn chương trình học trong phần mềm';

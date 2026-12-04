@@ -196,3 +196,4 @@ details.more2>summary{cursor:pointer;font-weight:700;list-style:none;padding:2px
 .odd.s4{grid-template-columns:repeat(2,1fr);max-width:260px}
 nav button{white-space:nowrap;letter-spacing:-.2px}
 .tabs.sub2{margin-top:-4px}.tabs.sub2 button{flex:1;font-size:13px}
+.srcl{cursor:pointer;margin:10px 4px}.srcl u{color:var(--p)}.src>div{align-items:flex-start}

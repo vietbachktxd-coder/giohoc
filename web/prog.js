@@ -1,6 +1,6 @@
 /* GIỜ HỌC 2.17 — Mỗi học sinh một chương trình học · Chọn học sinh cho toàn bộ phần mềm (chỉ quản trị xem được tất cả) */
 'use strict';
-const PROGS = [['mn3', 'Nhà trẻ – mầm (3 tuổi)'], ['mn', 'Mẫu giáo 4–5 tuổi (chồi, lá)'], ['1', 'Lớp 1 – đầy đủ các môn'], ['2', 'Lớp 2 – nâng cao, ôn tập lớp 1']];
+const PROGS = [['mn3', 'Nhà trẻ – mầm (3 tuổi)'], ['mn', 'Mẫu giáo 4–5 tuổi (chồi, lá)'], ['1', 'Lớp 1 – đầy đủ các môn'], ['2', 'Lớp 2 – đầy đủ các môn']];
 const progName = p => p === 'mn3' ? 'nhà trẻ 3 tuổi' : p === 'mn' ? 'mẫu giáo 4–5 tuổi' : 'lớp ' + p;
 /* Cài đặt riêng của từng học sinh (chương trình, chức năng) lưu kèm hồ sơ học sinh trên máy chủ → mọi máy đồng bộ */
 const CFG_RE = /\n?##cfg:(\{.*\})\s*$/;
@@ -22,9 +22,9 @@ const ALL_SUBJ = SUBJ.slice();
 function progSubj(p) {
   if (p === 'mn3') return ALL_SUBJ.filter(s => s.mn3);
   if (p === 'mn') return ALL_SUBJ.filter(s => s.mn);
-  if (p !== '2') return ALL_SUBJ.filter(s => !s.mn && !s.mn3);
+  if (p !== '2') return ALL_SUBJ.filter(s => !s.mn && !s.mn3 && !s.l2);
   const by = id => ALL_SUBJ.find(s => s.id === id), cp = (s, name) => s && Object.assign({}, s, { name });
-  return [cp(by('nc'), 'Lớp 2 · Toán & TV'), by('ta'), by('nk'), by('kn'), by('dd'), by('ma'), cp(by('toan'), 'Ôn tập Toán lớp 1'), cp(by('tv'), 'Ôn tập Tiếng Việt lớp 1'), by('xh')].filter(Boolean);
+  return [by('toan2'), by('tv2'), by('ta'), by('xh2'), by('dd2'), by('kn'), by('ma'), by('nk'), cp(by('nc'), 'Nâng cao'), cp(by('toan'), 'Ôn tập Toán lớp 1'), cp(by('tv'), 'Ôn tập Tiếng Việt lớp 1')].filter(Boolean);
 }
 function applyProg() { try { const s = stuL().find(x => x.id === curSid()); SUBJ = progSubj(progOf(s)); } catch (e) { } }
 

@@ -223,3 +223,5 @@ pre.ocr{white-space:pre-wrap;font-size:11px;max-height:160px;overflow:auto;backg
 .progbar{font-size:13px;margin:0 2px 8px;color:var(--mu)}.progbar u{color:var(--p);cursor:pointer;margin-left:4px}
 .ovc{cursor:pointer}.ovc .sm{margin-top:3px}
 .card.warnc{background:#fffbeb;border:1px solid #fcd34d}:root[data-theme=dark] .card.warnc{background:#3b2f13;border-color:#a16207}
+.bd{display:inline-block;text-align:left;font-size:22px;line-height:1.5}.bdr b{display:inline-block;width:64px;font-size:14px}
+.dt{display:inline-grid;justify-items:end;font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;letter-spacing:2px}.dt hr{width:100%;border:0;border-top:3px solid currentColor;margin:4px 0}

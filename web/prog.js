@@ -112,3 +112,28 @@ function adminOverview() {
     el.querySelectorAll('[data-o]').forEach(d => d.onclick = () => setOnly(d.dataset.o));
   });
 }
+
+/* ===== Truyện theo độ tuổi: bé 3 tuổi có truyện rất ngắn riêng; mẫu giáo có truyện ngắn; lớp 1 trở lên đọc đủ ===== */
+STORIES.push(
+  ['m3ga', '🐥', 'Gà con tìm mẹ', 'Truyện cho bé 3 tuổi', 'Gà con chơi ngoài sân. Gà con không thấy mẹ đâu. Gà con kêu: “Chíp chíp, mẹ ơi!” Gà mẹ nghe thấy, chạy lại: “Cục tác, mẹ đây!” Gà con vui quá, rúc vào cánh mẹ.', 'Đi chơi phải ở gần mẹ.',
+    [['Gà con kêu thế nào?', ['Chíp chíp', 'Gâu gâu']], ['Ai chạy lại với gà con?', ['Gà mẹ', 'Con mèo']]]],
+  ['m3tho', '🐰', 'Thỏ con rửa tay', 'Truyện cho bé 3 tuổi', 'Thỏ con chơi đất, tay bẩn lắm. Đến giờ ăn, mẹ bảo: “Con rửa tay đã nhé!” Thỏ con lấy xà phòng, rửa tay thật sạch. Tay thơm tho, thỏ con ăn cà rốt ngon lành.', 'Trước khi ăn phải rửa tay.',
+    [['Trước khi ăn, thỏ con làm gì?', ['Rửa tay', 'Đi ngủ']], ['Thỏ con ăn gì?', ['Cà rốt', 'Cá']]]],
+  ['m3gau', '🐻', 'Gấu con đánh răng', 'Truyện cho bé 3 tuổi', 'Gấu con ăn nhiều mật ong. Buổi tối, gấu con lười đánh răng. Sáng ra, răng gấu con bị đau. Từ đó, sáng nào tối nào gấu con cũng đánh răng. Răng gấu con trắng tinh.', 'Bé đánh răng sáng và tối.',
+    [['Gấu con thích ăn gì?', ['Mật ong', 'Cà rốt']], ['Để răng trắng, gấu con làm gì?', ['Đánh răng', 'Ăn kẹo']]]],
+  ['m3meo', '🐱', 'Mèo con đi ngủ', 'Truyện cho bé 3 tuổi', 'Trời tối rồi. Mẹ mèo bảo: “Mèo con ơi, đi ngủ thôi!” Mèo con cất đồ chơi vào giỏ. Mèo con chúc mẹ ngủ ngon. Mèo con nằm ngoan và ngủ say.', 'Chơi xong cất đồ chơi, tối đi ngủ đúng giờ.',
+    [['Trước khi ngủ, mèo con làm gì?', ['Cất đồ chơi', 'Chạy nhảy']], ['Lúc mèo con đi ngủ, trời thế nào?', ['Trời tối', 'Trời sáng']]]],
+  ['m3vit', '🦆', 'Vịt con biết chào', 'Truyện cho bé 3 tuổi', 'Vịt con đi học. Gặp cô giáo, vịt con khoanh tay: “Con chào cô ạ!” Cô giáo khen: “Vịt con ngoan quá!” Vịt con vui lắm, cười cạc cạc.', 'Gặp người lớn, bé chào hỏi lễ phép.',
+    [['Gặp cô giáo, vịt con làm gì?', ['Khoanh tay chào cô', 'Chạy đi']], ['Vịt con cười thế nào?', ['Cạc cạc', 'Meo meo']]]],
+  ['m3xe', '🚗', 'Ô tô đỏ', 'Truyện cho bé 3 tuổi', 'Ô tô đỏ chạy trên đường: bíp bíp! Đèn đỏ bật lên, ô tô dừng lại. Đèn xanh bật lên, ô tô lại chạy. Ô tô đỏ đưa bé về nhà an toàn.', 'Đèn đỏ thì dừng lại, đèn xanh thì đi.',
+    [['Đèn đỏ, ô tô làm gì?', ['Dừng lại', 'Chạy nhanh']], ['Ô tô kêu thế nào?', ['Bíp bíp', 'Ụm bò']]]]
+);
+const ST_MN3 = ['m3ga', 'm3tho', 'm3gau', 'm3meo', 'm3vit', 'm3xe'], ST_MN = ST_MN3.concat(['rua', 'quacao', 'kien', 'sutu', 'binh', 'de', 'heo', 'nho', 'bodua']);
+const storyOK = (p, id) => p === 'mn3' ? ST_MN3.includes(id) : p === 'mn' ? ST_MN.includes(id) : !ST_MN3.includes(id);
+const _vStoryA = vStory;
+vStory = function () {
+  _vStoryA();
+  const s = curStu(), p = progOf(s); let n = 0, rd = LS.get('stRead_' + curSid(), {}), done = 0;
+  document.querySelectorAll('#v [data-st]').forEach(b => { if (!storyOK(p, b.dataset.st)) b.remove(); else { n++; if (rd[b.dataset.st]) done++; } });
+  const hd = $('#v .card .mu'); if (hd) hd.textContent = ` · ${done}/${n} truyện đã đọc · dành cho ${s ? h(s.name) + ', ' : ''}chương trình ${progName(p)}`;
+};

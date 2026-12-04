@@ -87,7 +87,7 @@ function studentForm(s) {
     <button class="btn o s" id="here" style="margin-top:6px">📍 Lấy vị trí hiện tại</button>
     <div style="height:14px"></div><div class="row">${s.id ? '<button class="btn er" id="del">Xóa</button>' : ''}<button class="btn p f" id="sv">Lưu</button></div>`, el => {
     el.querySelectorAll('#feat [data-f]').forEach(b => b.onclick = () => b.classList.toggle('on'));
-    el.querySelector('#age').onchange = () => { const a = +val(el, 'age'); if (a) el.querySelector('#prog').value = a <= 3 ? 'mn3' : a <= 5 ? 'mn' : a === 6 ? '1' : '2'; };
+    el.querySelector('#age').onchange = () => { const a = +val(el, 'age'); if (a) el.querySelector('#prog').value = a <= 3 ? 'mn3' : a <= 5 ? 'mn' : a === 6 ? '1' : a === 7 ? '2' : '3'; };
     el.querySelector('#here').onclick = async () => { const q = await getPos(); if (!q) return toast('Không lấy được vị trí', 'er'); el.querySelector('#schoolLat').value = q.lat.toFixed(6); el.querySelector('#schoolLng').value = q.lng.toFixed(6); };
     el.querySelector('#sv').onclick = () => {
       const x = { id: s.id || cid(), prog: val(el, 'prog'), name: val(el, 'name'), grade: val(el, 'grade'), school: val(el, 'school'), schoolLat: val(el, 'schoolLat'), schoolLng: val(el, 'schoolLng'), note: s.note || '', color: s.color || '', active: '1' };

@@ -154,6 +154,8 @@ async function reload(quiet) {
   const lf = new Date(); lf.setDate(lf.getDate() - 120);
   const r = await api('load', { from: a + '-01', to: b + '-31', since: LS.get('seen', ''), learnFrom: ymd(lf) });
   if (!r.ok) { if (!quiet) toast(r.error, 'er'); return false; }
+  const sig = JSON.stringify(r, (k, v) => ['now', 'time', 'serverTime', 'ts', 'me', 'notifs'].includes(k) ? undefined : v);
+  S.changed = sig !== S.sig; S.sig = sig;
   S.data = r; S.me = r.me; LS.set('me', r.me);
   r.__srvLearn = Array.isArray(r.learn);
   S.data.allStudents = r.students; S.data.students = r.students.filter(x => isT(x.active));
@@ -161,6 +163,13 @@ async function reload(quiet) {
   S.data.courses.forEach((c, i) => { if (!c.color) c.color = COLORS[i % COLORS.length]; });
   syncNative();
   return true;
+}
+/* Mượt: chỉ vẽ lại khi dữ liệu thật sự đổi, giữ nguyên vị trí cuộn (không nhảy màn hình) */
+function softRender() { if (!S.changed || $('#modal').innerHTML) return; const y = scrollY; render(); scrollTo(0, y); }
+const bgSync = () => reload(true).then(ok => { if (ok) softRender(); });
+function fastAfter(r) {   // cập nhật ngay trên máy, đồng bộ máy chủ chạy ngầm
+  if (r && r.session) { const L = S.data.sessions, i = L.findIndex(x => x.id === r.session.id); if (i < 0) L.push(r.session); else L[i] = r.session; }
+  S.bill = S.sum = null; const y = scrollY; render(); scrollTo(0, y); setTimeout(bgSync, 300);
 }
 const C = id => (S.data.courses.find(c => c.id === id) || { name: '(lớp đã xóa)', color: '#94a3b8', schedule: [] });
 const SN = id => ((S.data.allStudents || S.data.students).find(s => s.id === id) || { name: '?' }).name;
@@ -190,7 +199,7 @@ async function start() {
   $('#rf').onclick = async () => { $('#rf').textContent = '⏳'; await reload(); S.bill = S.sum = null; render(); $('#rf').textContent = '⟳'; };
   $('#bell').onclick = showNotifs;
   const cached = LS.get('cache_' + (S.me && S.me.id), null);
-  if (cached && !S.demo) { S.data = cached; render(); reload(true).then(ok => { if (ok && !$('#modal').innerHTML) render(); }); setTimeout(iosGuide, 800); return; }
+  if (cached && !S.demo) { S.data = cached; S.sig = null; render(); reload(true).then(ok => { if (ok) softRender(); }); setTimeout(iosGuide, 800); return; }
   if (await reload()) { render(); setTimeout(iosGuide, 800); } else $('#v').innerHTML = `<div class="empty">Không tải được dữ liệu.<br><br><button class="btn p" onclick="start()">Thử lại</button></div>`;
 }
 function go(t) { S.tab = t; LS.set('tab', t); LS.set('sub_' + grpOf(t), t); if (['fee', 'stat', 'school'].includes(t)) LS.set('sub_fee', t); render(); scrollTo(0, 0); }
@@ -296,14 +305,14 @@ async function checkIn(cid, sid, btn) {
   const r = await api('checkin', { courseId: cid, studentId: sid, lat: pos ? pos.lat : '', lng: pos ? pos.lng : '' });
   busy(btn, false);
   if (!r.ok) return toast(r.error, 'er');
-  vib(); toast('✔ ' + r.msg, 'ok'); await reload(); render();
+  vib(); toast('✔ ' + r.msg, 'ok'); fastAfter(r);
 }
 async function checkOut(id, btn) {
   const s = S.data.sessions.find(x => x.id === id), c = C(s.courseId);
   if (!(await confirmBox(`Kết thúc buổi <b>${h(c.name)}</b> (bắt đầu ${s.start})?`, 'Kết thúc'))) return;
   busy(btn, true); const r = await api('checkout', { id }); busy(btn, false);
   if (!r.ok) return toast(r.error, 'er');
-  vib(); toast('✔ ' + r.msg, 'ok'); await reload(); render();
+  vib(); toast('✔ ' + r.msg, 'ok'); fastAfter(r);
 }
 function absentForm(cid, sid) {
   const c = C(cid);
@@ -312,7 +321,7 @@ function absentForm(cid, sid) {
     <label>Ghi chú</label><input id="nt" placeholder="Lý do (không bắt buộc)">`, el => {
     el.querySelectorAll('[data-st]').forEach(d => d.onclick = async () => {
       const r = await api('saveSession', { session: { courseId: cid, studentId: sid, date: today(), status: d.dataset.st, note: val(el, 'nt') } });
-      if (!r.ok) return toast(r.error, 'er'); closeModal(); toast('Đã ghi: ' + ST[d.dataset.st], 'ok'); await reload(); render();
+      if (!r.ok) return toast(r.error, 'er'); closeModal(); toast('Đã ghi: ' + ST[d.dataset.st], 'ok'); fastAfter(r);
     });
   });
 }
@@ -349,7 +358,7 @@ function sessionForm(s) {
       const x = { id: s.id, courseId: val(el, 'c'), studentId: val(el, 's'), date: val(el, 'd'), status: val(el, 'st'), start: val(el, 'a'), end: val(el, 'b'), note: val(el, 'nt') };
       if (me.role === 'ph') x.rate = val(el, 'rt') ? String(parseN(val(el, 'rt'))) : '';
       busy(sv, true); const r = await api('saveSession', { session: x }); busy(sv, false);
-      if (!r.ok) return toast(r.error, 'er'); closeModal(); toast('Đã lưu', 'ok'); S.bill = S.sum = null; await reload(); render();
+      if (!r.ok) return toast(r.error, 'er'); closeModal(); toast('Đã lưu', 'ok'); S.bill = S.sum = null; fastAfter(r);
     };
     const del = el.querySelector('#del');
     if (del) del.onclick = async () => { if (!(await confirmBox('Xóa buổi học này?', 'Xóa'))) return; const r = await api('deleteSession', { id: s.id }); if (!r.ok) return toast(r.error, 'er'); toast('Đã xóa', 'ok'); S.bill = S.sum = null; await reload(); render(); };
@@ -1017,7 +1026,7 @@ function showNotifs() {
 
 /* ---------------- Cầu nối app Android ---------------- */
 window.__nativeBack = () => { if ($('#modal').innerHTML) { closeModal(); return 'ok'; } if (S.tab !== 'home' && S.token) { go('home'); return 'ok'; } if (S.tk && S.tk.view !== 'today') { S.tk.view = 'today'; render(); return 'ok'; } return 'exit'; };
-window.__nativeResume = () => { if (S.token && S.data) reload(true).then(ok => { if (ok && !$('#modal').innerHTML && (S.tab === 'home' || S.tab === 'log')) render(); }); };
+window.__nativeResume = () => { if (S.token && S.data) bgSync(); };
 window.__nativeOpen = k => { if (k === 'notifs' && S.data) showNotifs(); };
 
 if ('serviceWorker' in navigator && !NATIVE && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });

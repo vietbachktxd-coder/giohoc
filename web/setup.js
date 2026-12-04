@@ -25,7 +25,7 @@ async function runQ() {
   }
   qBusy = false; syncBadge(); S.bill = S.sum = null;
   clearTimeout(syncT);
-  syncT = setTimeout(async () => { if (!Q.length && await reload(true) && !$('#modal').innerHTML) render(); }, 3000);
+  syncT = setTimeout(async () => { if (!Q.length && await reload(true)) softRender(); }, 3000);
 }
 function saveQ() { try { LS.set('queue', Q); } catch (e) { } }
 (LS.get('queue', []) || []).forEach(j => Q.push(j));

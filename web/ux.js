@@ -204,39 +204,45 @@ function headerExtras() {
 })();
 
 /* ---------- Tự cập nhật giao diện khi có phiên bản mới ---------- */
-/* Tự cập nhật (như các app Gia phả): tự kiểm tra bản mới; lúc mở app thì tự nạp luôn,
-   đang dùng dở thì hiện thanh "Đã có bản mới – Cập nhật ngay / Để sau". Dữ liệu giữ nguyên. */
-const BOOT_AT = Date.now();
+/* Tự cập nhật không làm nhảy màn hình:
+   - Mở app: kiểm tra bản mới TRƯỚC khi vẽ màn hình (tối đa 1,5 giây); có bản mới thì nạp luôn.
+   - Đang dùng: tải sẵn; khi rời app (về màn hình chính) thì tự nạp, lần mở sau đã là bản mới. Thanh "Cập nhật" nếu muốn dùng liền. */
+let updPend = '';
 function applyUpdate(v) {
-  LS.set('justUpd', v); toast('⬆ Đang cập nhật bản ' + v + '…');
-  if (NATIVE && Native.reloadFresh) return setTimeout(() => Native.reloadFresh(), 600);
+  LS.set('justUpd', v);
+  if (!document.hidden) { const sp = document.createElement('div'); sp.id = 'updSplash'; sp.innerHTML = '<div>⬆</div><b>Đang cập nhật bản ' + v + '…</b>'; document.body.appendChild(sp); }
+  if (NATIVE && Native.reloadFresh) return setTimeout(() => Native.reloadFresh(), 300);
   (async () => { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
-    if (reg) { await reg.update(); if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING'); else setTimeout(() => location.reload(), 1200); }
-    else setTimeout(() => location.reload(), 600); })();
+    if (reg) { try { await reg.update(); } catch (e) { } if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING'); else setTimeout(() => location.reload(), 800); }
+    else setTimeout(() => location.reload(), 300); })();
+}
+async function newVer(ms) {
+  try { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms || 8000);
+    const x = await fetch('version.js?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal }).then(r => r.text()); clearTimeout(t);
+    const m = x.match(/APP_VERSION\s*=\s*["']([\d.]+)["']/), nt = (x.match(/APP_NOTES\s*=\s*["']([^"']*)["']/) || [])[1] || '';
+    return m && m[1] !== APPV ? { v: m[1], nt } : null; } catch (e) { return null; }
 }
 async function autoUpdate() {
-  try {
-    const t = await fetch('version.js?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()), m = t.match(/APP_VERSION\s*=\s*["']([\d.]+)["']/), nt = (t.match(/APP_NOTES\s*=\s*["']([^"']*)["']/) || [])[1] || '';
-    if (!m || m[1] === APPV || $('#updBar')) return;
-    const busy = Q.length || qBusy || $('#play')?.style.display === 'flex' || $('#modal').innerHTML;
-    if (!busy && Date.now() - BOOT_AT < 20000) return applyUpdate(m[1]);
-    const d = document.createElement('div'); d.id = 'updBar';
-    d.innerHTML = `<div class="f"><b>🆕 Đã có bản mới ${m[1]}</b>${nt ? `<div class="mu sm">${h(nt)}</div>` : ''}</div><button class="btn s o" id="uL">Để sau</button><button class="btn s p" id="uN">Cập nhật ngay</button>`;
-    document.body.appendChild(d);
-    d.querySelector('#uN').onclick = () => { d.remove(); applyUpdate(m[1]); };
-    d.querySelector('#uL').onclick = () => { d.remove(); LS.set('updLater', m[1]); };
-  } catch (e) { }
+  const n = await newVer(); if (!n) return;
+  updPend = n.v;
+  if (document.hidden) return applyUpdate(n.v);
+  if ($('#updBar')) return;
+  const d = document.createElement('div'); d.id = 'updBar';
+  d.innerHTML = `<div class="f"><b>🆕 Bản mới ${n.v} đã sẵn sàng</b><div class="mu sm">${h(n.nt || 'Tự cập nhật khi thoát app')}</div></div><button class="btn s o" id="uL">Để sau</button><button class="btn s p" id="uN">Cập nhật</button>`;
+  document.body.appendChild(d);
+  d.querySelector('#uN').onclick = () => { d.remove(); applyUpdate(n.v); };
+  d.querySelector('#uL').onclick = () => d.remove();
 }
-(() => { const v = LS.get('justUpd', ''); if (v && v === APPV) { LS.set('justUpd', ''); setTimeout(() => toast('✅ Đã cập nhật lên bản ' + v + (self.APP_NOTES ? ': ' + self.APP_NOTES : ''), 'ok'), 1500); } })();
+(() => { const v = LS.get('justUpd', ''); if (v && v === APPV) { LS.set('justUpd', ''); setTimeout(() => toast('✅ Đã cập nhật lên bản ' + v + (self.APP_NOTES ? ': ' + self.APP_NOTES : ''), 'ok'), 1200); } })();
 if ('serviceWorker' in navigator && !NATIVE) {
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
   navigator.serviceWorker.getRegistration().then(reg => { if (!reg) return; reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) w.postMessage('SKIP_WAITING'); }); }); });
 }
-setTimeout(autoUpdate, 4000); setInterval(autoUpdate, 30 * 60000);
-let hidAt = 0;
-document.addEventListener('visibilitychange', () => { if (document.hidden) { hidAt = Date.now(); return; } if (LS.get('updLater', '') && Date.now() - hidAt > 5 * 60000) { const v = LS.get('updLater', ''); LS.set('updLater', ''); if (v !== APPV) return applyUpdate(v); } autoUpdate(); });
+setInterval(autoUpdate, 20 * 60000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (updPend && updPend !== APPV && !Q.length) applyUpdate(updPend); } else autoUpdate(); });
 const _nr = window.__nativeResume; window.__nativeResume = () => { if (_nr) _nr(); autoUpdate(); };
 
 /* ---------- Khởi động ---------- */
-if (S.token && S.me) start(); else viewLogin();
+/* Kiểm tra bản mới trước khi vẽ màn hình: có bản mới thì nạp ngay, không nhảy giữa chừng */
+newVer(1500).then(n => { if (n && !LS.get('justUpd', '')) return applyUpdate(n.v); if (S.token && S.me) start(); else viewLogin(); });

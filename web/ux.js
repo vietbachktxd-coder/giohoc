@@ -214,10 +214,10 @@ let updPend = '';
 function applyUpdate(v) {
   LS.set('justUpd', v);
   if (!document.hidden) { const sp = document.createElement('div'); sp.id = 'updSplash'; sp.innerHTML = '<div>⬆</div><b>Đang cập nhật bản ' + v + '…</b>'; document.body.appendChild(sp); }
-  if (NATIVE && Native.reloadFresh) return setTimeout(() => Native.reloadFresh(), 300);
-  (async () => { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
-    if (reg) { try { await reg.update(); } catch (e) { } if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING'); else setTimeout(() => location.reload(), 800); }
-    else setTimeout(() => location.reload(), 300); })();
+  (async () => { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration().catch(() => null);
+    if (reg) { try { await reg.update(); } catch (e) { } if (reg.waiting) return reg.waiting.postMessage('SKIP_WAITING'); if (reg.installing) return; }
+    if (NATIVE && Native.reloadFresh) return setTimeout(() => Native.reloadFresh(), 300);
+    setTimeout(() => location.reload(), 300); })();
 }
 async function newVer(ms) {
   try { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms || 8000);
@@ -237,13 +237,13 @@ async function autoUpdate() {
   d.querySelector('#uL').onclick = () => d.remove();
 }
 (() => { const v = LS.get('justUpd', ''); if (v && v === APPV) { LS.set('justUpd', ''); setTimeout(() => toast('✅ Đã cập nhật lên bản ' + v + (self.APP_NOTES ? ': ' + self.APP_NOTES : ''), 'ok'), 1200); } })();
-if ('serviceWorker' in navigator && !NATIVE) {
+if ('serviceWorker' in navigator) {
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
-  navigator.serviceWorker.getRegistration().then(reg => { if (!reg) return; reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) w.postMessage('SKIP_WAITING'); }); }); });
+  navigator.serviceWorker.getRegistration().then(reg => { if (!reg) return; reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller && (document.hidden || performance.now() < 4000)) w.postMessage('SKIP_WAITING'); }); }); });
 }
 setInterval(autoUpdate, 20 * 60000);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (updPend && updPend !== APPV && !Q.length) applyUpdate(updPend); } else autoUpdate(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (updPend && updPend !== APPV && !Q.length) applyUpdate(updPend); else if (navigator.serviceWorker && !Q.length) navigator.serviceWorker.getRegistration().then(r => r && r.waiting && r.waiting.postMessage('SKIP_WAITING')).catch(() => { }); } else autoUpdate(); });
 const _nr = window.__nativeResume; window.__nativeResume = () => { if (_nr) _nr(); autoUpdate(); };
 
 /* ---------- Khởi động ---------- */

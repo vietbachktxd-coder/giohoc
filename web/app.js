@@ -1026,5 +1026,5 @@ window.__nativeBack = () => { if ($('#modal').innerHTML) { closeModal(); return 
 window.__nativeResume = () => { if (S.token && S.data) bgSync(); };
 window.__nativeOpen = k => { if (k === 'notifs' && S.data) showNotifs(); };
 
-if ('serviceWorker' in navigator && !NATIVE && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 

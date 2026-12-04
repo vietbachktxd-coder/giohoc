@@ -217,3 +217,5 @@ pre.ocr{white-space:pre-wrap;font-size:11px;max-height:160px;overflow:auto;backg
 }
 #bell.ring{animation:ring 1.2s ease-in-out 3}@keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-5deg)}}
 .card.up{background:#fff7ed;border:1px solid #fed7aa}:root[data-theme=dark] .card.up{background:#3b2410;border-color:#7c2d12}
+#netBar{position:fixed;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:55;background:#334155;color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;text-align:center}
+.gres .gh{font-weight:700;font-size:13px;margin:12px 0 2px;color:var(--p)}.gi{font-size:22px;width:30px;text-align:center}

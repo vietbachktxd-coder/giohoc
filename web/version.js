@@ -1,2 +1,2 @@
-self.APP_VERSION = '2.15.0';
-self.APP_NOTES = 'Gọn hơn; lịch học sắp tới lên chuông; quét phiếu và nhập tay cho cả học thêm; Cài đặt gọn';
+self.APP_VERSION = '2.16.0';
+self.APP_NOTES = 'Tìm kiếm toàn bộ phần mềm; chạy được khi không có mạng, tiết kiệm dữ liệu';

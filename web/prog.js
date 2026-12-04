@@ -12,7 +12,7 @@ const featOn = (s, f) => { if (!s) return true; const off = (cfgOf(s).off || [])
 function progOf(s) {
   if (!s) return '1';
   const c = cfgOf(s), age = +c.age || 0;
-  const p = s.prog || c.prog || (age ? (age <= 3 ? 'mn3' : age <= 5 ? 'mn' : age === 6 ? '1' : '2') : '') || LS.get('prog_' + s.id, ''); if (p) return String(p);
+  const p = (age ? (age <= 3 ? 'mn3' : age <= 5 ? 'mn' : age === 6 ? '1' : '2') : '') || s.prog || c.prog || LS.get('prog_' + s.id, ''); if (p) return String(p);
   if (/m[ầa]m|nh[àa] tr[ẻe]/i.test(String(s.grade || ''))) return 'mn3';
   if (/ch[ồo]i|m[ẫa]u gi[áa]o|^mg|(^|\s)l[áa](\s|$)/i.test(String(s.grade || ''))) return 'mn';
   const g = parseInt(String(s.grade || '').replace(/\D+/g, ' ').trim(), 10); return g === 2 ? '2' : '1';
@@ -137,3 +137,19 @@ vStory = function () {
   document.querySelectorAll('#v [data-st]').forEach(b => { if (!storyOK(p, b.dataset.st)) b.remove(); else { n++; if (rd[b.dataset.st]) done++; } });
   const hd = $('#v .card .mu'); if (hd) hd.textContent = ` · ${done}/${n} truyện đã đọc · dành cho ${s ? h(s.name) + ', ' : ''}chương trình ${progName(p)}`;
 };
+
+/* ===== Chưa khai tuổi → hiện thẻ chọn nhanh ngay trên tab Bài học / Trò chơi / Truyện (tránh dùng nhầm chương trình) ===== */
+function ageCard() {
+  const s = curStu(); if (!s || !['learn', 'game', 'story'].includes(S.tab) || $('#ageCard')) return;
+  const c = cfgOf(s); if (c.age) return;
+  $('#v').insertAdjacentHTML('afterbegin', `<div class="card warnc" id="ageCard"><b>⚠ ${h(s.name)} chưa có tuổi</b><div class="sm mu">Chọn tuổi để phần mềm hiện đúng bài học, trò chơi, truyện của bé:</div>
+    <div class="qk" style="margin-top:6px">${[3, 4, 5, 6, 7, 8].map(a => `<button data-age="${a}">${a} tuổi</button>`).join('')}</div>
+    ${S.me.role === 'ph' ? '' : '<div class="sm mu">Chỉ quản trị (phụ huynh) đổi được.</div>'}</div>`);
+  if (S.me.role !== 'ph') return;
+  document.querySelectorAll('[data-age]').forEach(b => b.onclick = () => {
+    const a = +b.dataset.age, prog = a <= 3 ? 'mn3' : a <= 5 ? 'mn' : a === 6 ? '1' : '2';
+    const x = Object.assign({}, s, { prog, note: withCfg(s.note, Object.assign({}, cfgOf(s), { age: a, prog })) });
+    LS.set('prog_' + s.id, prog); mut('saveStudent', { student: x }, () => upsert('students', x)); toast(`✅ ${s.name} · ${a} tuổi · chương trình ${progName(prog)}`, 'ok'); render();
+  });
+}
+const _renderA = render; render = function () { _renderA(); try { ageCard(); } catch (e) { } };

@@ -237,8 +237,7 @@ function vHome(hdr) {
   planned.sort((a, b) => a.sl[0].t < b.sl[0].t ? -1 : 1);
   const now = new Date();
   let html = `<div class="card row"><div class="f"><div class="mu">${WD[w]}, ${dmy(d)}</div><div class="clock" id="clk">${p2(now.getHours())}:${p2(now.getMinutes())}</div>
-    <div class="sm">Xin chào <b>${h(S.me.name)}</b> · ${ROLE[S.me.role]}</div></div>
-    <button class="btn o" id="add">＋ Ghi buổi</button></div>`;
+    <div class="sm">Xin chào <b>${h(S.me.name)}</b> · ${ROLE[S.me.role]}</div></div></div>`;
   html = (hdr || '') + html;
   if (S.me.role !== 'gv') html += whereCard();
   open.forEach(s => {
@@ -262,19 +261,17 @@ function vHome(hdr) {
       ${S.me.role !== 'hs' && !isOpen ? `<button class="btn o s" data-abs="${x.c.id}|${x.sid}">Vắng…</button>` : ''}</div></div>`;
   };
   html += planned.length ? `<div class="card"><h3>📅 Học thêm hôm nay</h3>${planned.map(x => card(x, true)).join('')}</div>` : '<div class="card mu sm">📅 Hôm nay không có lịch học thêm</div>';
-  if (others.length) html += `<details class="card"><summary class="b">➕ Học bù / học thêm ngoài lịch (${others.length})</summary>${others.map(x => card(x, false)).join('')}</details>`;
+  const plannedIds = new Set(planned.map(x => x.c.id + '|' + x.sid)), mk = todayS.filter(s => !plannedIds.has(s.courseId + '|' + s.studentId));
+  html += `<details class="card"><summary class="b">➕ Học bù / ngoài lịch${mk.length ? ' (' + mk.length + ')' : ''}</summary>${mk.length ? mk.map(s => `<div class="item"><div class="bar" style="background:${C(s.courseId).color}"></div><div class="f"><b>${h(C(s.courseId).name)}</b>${multiStudent() ? ' · ' + h(SN(s.studentId)) : ''}<div class="mu">${s.start || ''}${s.end ? '–' + s.end : ''} · ${ST[s.status] || ''}</div></div></div>`).join('') : '<p class="mu sm" style="margin:8px 0">Trống</p>'}
+    ${S.me.role !== 'hs' && others.length ? `<button class="btn o s w" id="mkAdd">＋ Ghi buổi học bù</button>` : ''}</details>`;
   if (!P.length) html += `<div class="card empty">Chưa có lớp học nào${S.me.role === 'ph' ? '. Vào <b>Thời khóa biểu → 🧩 Thiết lập</b> để tạo lớp.' : ''}</div>`;
-  // Lịch 7 ngày tới
-  let up = '';
-  for (let k = 1; k <= 7; k++) {
-    const t = new Date(); t.setDate(t.getDate() + k); const dd = ymd(t), ww = HT.dow(dd);
-    const l = []; P.forEach(x => (x.c.schedule || []).filter(z => +z.d === ww).forEach(z => l.push({ t: z.t, x, m: z.m })));
-    l.sort((a, b) => a.t < b.t ? -1 : 1);
-    if (l.length) up += `<div class="item"><div style="width:68px" class="b sm">${WDS[ww]} ${dmy(dd).slice(0, 5)}</div><div class="f sm">${l.map(z => `<div><span style="color:${z.x.c.color}">●</span> ${z.t} ${h(z.x.c.name)}${multiStudent() ? ' · ' + h(SN(z.x.sid)) : ''}</div>`).join('')}</div></div>`;
-  }
-  if (up) html += `<details class="card"><summary class="b">🗓 Lịch 7 ngày tới</summary>${up}</details>`;
+  // Lịch học theo ngày (chính khóa + học thêm), chọn thứ
+  const dd = S.homeDay || w, sts = myStudents();
+  html += `<div class="card"><h3>🗓 Lịch học theo ngày</h3>${dayChips(dd, 'data-hd')}${sts.map(st => { const L = dayItems(st.id, dd);
+    return `${sts.length > 1 ? `<div class="b sm" style="margin-top:6px">${h(st.name)}</div>` : ''}${L.length ? L.map(x => `<div class="item"><div class="bar" style="background:${x.color}"></div><div style="width:64px" class="sm"><b>${x.start}</b><br><span class="mu">${x.end}</span></div><div class="f"><b>${h(x.title)}</b> <span class="chip">${x.kind === 'ck' ? 'Chính khóa' : 'Học thêm'}</span><div class="mu sm">${[x.who, x.where].filter(Boolean).map(h).join(' · ')}</div></div></div>`).join('') : '<p class="mu sm">Không có lịch</p>'}`; }).join('')}</div>`;
   $('#v').innerHTML = html; bindViews();
-  $('#add').onclick = () => sessionForm(null);
+  document.querySelectorAll('[data-hd]').forEach(b => b.onclick = () => { S.homeDay = +b.dataset.hd; const y = scrollY; vTkb(); scrollTo(0, y); });
+  const mka = $('#mkAdd'); if (mka) mka.onclick = () => sessionForm(null);
   document.querySelectorAll('[data-in]').forEach(b => b.onclick = () => { const [cid, sid] = b.dataset.in.split('|'); checkIn(cid, sid, b); });
   document.querySelectorAll('[data-out]').forEach(b => b.onclick = () => checkOut(b.dataset.out, b));
   document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => sessionForm(S.data.sessions.find(s => s.id === b.dataset.edit)));
@@ -403,7 +400,7 @@ function vTkb() {
   const views = gv ? [['today', '✅ Điểm danh'], ['week', '📆 Lịch & Nhật ký']] : [['today', '✅ Điểm danh'], ['week', '📆 Lịch & Nhật ký'], ['menu', '🍱 Thực đơn']];
   const hdr = `<div class="tabs">${views.map(v => `<button data-v="${v[0]}" class="${V.view === v[0] ? 'on' : ''}">${v[1]}</button>`).join('')}</div>`;
   if (V.view === 'find') V.view = 'today';
-  if (V.view === 'today') { vHome(hdr); findBox(V, st); return; }
+  if (V.view === 'today') { vHome(hdr); return; }
   let html = hdr;
   if (V.view !== 'find') {
     if (st.length > 1 && V.view === 'week') html += `<div class="tabs">${st.map(x => `<button data-st="${x.id}" class="${V.s === x.id ? 'on' : ''}">${h(x.name)}</button>`).join('')}</div>`;

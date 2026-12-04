@@ -62,14 +62,15 @@ vMore = function () {
 /* ---------- Nút ＋ nổi: ghi nhanh 1 chạm ---------- */
 function fab() {
   let f = $('#fab'); if (!f) { f = document.createElement('button'); f.id = 'fab'; f.textContent = '＋'; document.body.appendChild(f); f.onclick = quickMenu; }
-  f.style.display = S.token && S.data && ['home', 'log', 'fee', 'school'].includes(S.tab) ? '' : 'none';
+  f.style.display = S.token && S.data && ['home', 'log', 'fee', 'school', 'stat', 'setup'].includes(S.tab) ? '' : 'none';
 }
 function quickMenu() {
   const nx = nextLessons()[0], ph = S.me.role === 'ph';
   modal(`${head('Ghi nhanh')}<div class="list-a">
     ${nx && !nx.open ? `<div id="qIn">▶ <span class="f"><b>Bắt đầu ${h(nx.c.name)}</b>${multiStudent() ? ' · ' + h(SN(nx.sid)) : ''}<div class="mu">Lịch ${nx.t}</div></span></div>` : ''}
     ${openSessions().length ? `<div id="qOut">■ <span class="f"><b>Kết thúc buổi đang học</b></span></div>` : ''}
-    <div id="qAdd">✎ <span class="f">Ghi buổi học (quên điểm danh)</span></div>
+    <div id="qAdd">✎ <span class="f">Ghi buổi học / học bù (quên điểm danh)</span></div>
+    ${ph ? '<div id="qHt">🗓 <span class="f">Thêm lịch học thêm vào thời khóa biểu</span></div><div id="qCk">🏫 <span class="f">Thêm tiết chính khóa</span></div>' : ''}
     ${S.me.role !== 'hs' ? '<div id="qAbs">🚫 <span class="f">Báo vắng hôm nay</span></div>' : ''}
     ${ph ? '<div id="qPay">💵 <span class="f">Ghi nộp học phí</span></div>' : ''}
     ${ph ? '<div id="qRep">📊 <span class="f">Gửi báo cáo học phí tháng</span></div>' : ''}</div>`, el => {
@@ -77,6 +78,8 @@ function quickMenu() {
     on('qIn', () => checkIn(nx.c.id, nx.sid, document.createElement('button')));
     on('qOut', () => { const s = openSessions()[0]; checkOut(s.id, document.createElement('button')); });
     on('qAdd', () => sessionForm(null));
+    const sid0 = (S.data.students[0] || {}).id, d0 = HT.dow(today());
+    on('qHt', () => htSlotForm(sid0, d0)); on('qCk', () => ttForm({ studentId: sid0, d: d0, start: '07:00', end: '07:45' }));
     on('qAbs', () => { const x = nx || (pairs()[0] && { c: pairs()[0].c, sid: pairs()[0].sid }); if (x) absentForm(x.c.id, x.sid); });
     on('qPay', async () => { S.tab = 'fee'; render(); });
     on('qRep', monthReport);

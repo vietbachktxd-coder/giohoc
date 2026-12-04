@@ -221,3 +221,4 @@ pre.ocr{white-space:pre-wrap;font-size:11px;max-height:160px;overflow:auto;backg
 .gres .gh{font-weight:700;font-size:13px;margin:12px 0 2px;color:var(--p)}.gi{font-size:22px;width:30px;text-align:center}
 .who{margin-left:6px;border:0;border-radius:14px;padding:4px 10px;background:#ffffff26;color:inherit;font-weight:700;font-size:13px;max-width:44vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .progbar{font-size:13px;margin:0 2px 8px;color:var(--mu)}.progbar u{color:var(--p);cursor:pointer;margin-left:4px}
+.ovc{cursor:pointer}.ovc .sm{margin-top:3px}

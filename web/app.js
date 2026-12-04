@@ -191,7 +191,7 @@ function syncNative() {
 /* 4 tab gộp theo chức năng: Lịch học (điểm danh + nhật ký) · Học · Học phí (học thêm, chính khóa, thống kê) · Cài đặt (thiết lập + quản lý) */
 const TABS = [['home', '🗓', 'Thời khóa biểu'], ['learn', '📚', 'Bài học'], ['game', '🎮', 'Trò chơi'], ['story', '📖', 'Truyện'], ['more', '⚙', 'Cài đặt']];
 const GRP = { setup: 'home', log: 'home', fee: 'home', stat: 'home', school: 'home' }, grpOf = t => GRP[t] || t;
-const myTabs = () => { const r = S.me && S.me.role; return r === 'hs' ? ['learn', 'game', 'story', 'home', 'more'].map(k => TABS.find(t => t[0] === k)) : TABS; };
+let myTabs = () => { const r = S.me && S.me.role; return r === 'hs' ? ['learn', 'game', 'story', 'home', 'more'].map(k => TABS.find(t => t[0] === k)) : TABS; };
 async function start() {
   $('#app').innerHTML = `<header><h1 id="ttl">Giờ học</h1><button class="ib" id="bell">🔔</button><button class="ib" id="rf">⟳</button></header><main id="v"><div class="empty">Đang tải dữ liệu…</div></main>
     <nav>${myTabs().map(t => `<button data-t="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('')}</nav>`;
@@ -961,7 +961,7 @@ function subjectList() {
   });
 }
 function studentList() {
-  modal(`${head('Học sinh')}<div class="list-a">${S.data.students.filter(s => isT(s.active)).map(s => `<div data-s="${s.id}">🧒 <div class="f"><b>${h(s.name)}</b><div class="mu">${h(s.grade || '')} ${h(s.note || '')}</div></div>›</div>`).join('')}</div>
+  modal(`${head('Học sinh')}<div class="list-a">${S.data.students.filter(s => isT(s.active)).map(s => `<div data-s="${s.id}">🧒 <div class="f"><b>${h(s.name)}</b><div class="mu">${h(s.grade || '')} ${h(noteText(s.note))}</div></div>›</div>`).join('')}</div>
     <div style="height:10px"></div><button class="btn p w" id="nw">＋ Thêm học sinh</button>`, el => {
     const form = s => {
       s = s || { name: '', grade: '', note: '' };

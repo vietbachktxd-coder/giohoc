@@ -1,6 +1,6 @@
 /* GIỜ HỌC 2.17 — Mỗi học sinh một chương trình học · Chọn học sinh cho toàn bộ phần mềm (chỉ quản trị xem được tất cả) */
 'use strict';
-const PROGS = [['mn3', 'Nhà trẻ – mầm (3 tuổi)'], ['mn', 'Mẫu giáo 4–5 tuổi (chồi, lá)'], ['1', 'Lớp 1 – đầy đủ các môn'], ['2', 'Lớp 2 – đầy đủ các môn'], ['3', 'Lớp 3 – đầy đủ các môn']];
+const PROGS = [['mn3', 'Nhà trẻ – mầm (3 tuổi)'], ['mn', 'Mẫu giáo 4–5 tuổi (chồi, lá)'], ['1', 'Lớp 1 – đầy đủ các môn'], ['2', 'Lớp 2 – đầy đủ các môn'], ['3', 'Lớp 3 – đầy đủ các môn'], ['4', 'Lớp 4 – đầy đủ các môn']];
 const progName = p => p === 'mn3' ? 'nhà trẻ 3 tuổi' : p === 'mn' ? 'mẫu giáo 4–5 tuổi' : 'lớp ' + p;
 /* Cài đặt riêng của từng học sinh (chương trình, chức năng) lưu kèm hồ sơ học sinh trên máy chủ → mọi máy đồng bộ */
 const CFG_RE = /\n?##cfg:(\{.*\})\s*$/;
@@ -12,7 +12,7 @@ const featOn = (s, f) => { if (!s) return true; const off = (cfgOf(s).off || [])
 function progOf(s) {
   if (!s) return '1';
   const c = cfgOf(s), age = +c.age || 0;
-  const p = (age ? (age <= 3 ? 'mn3' : age <= 5 ? 'mn' : age === 6 ? '1' : age === 7 ? '2' : '3') : '') || s.prog || c.prog || LS.get('prog_' + s.id, ''); if (p) return String(p);
+  const p = (age ? (age <= 3 ? 'mn3' : age <= 5 ? 'mn' : age === 6 ? '1' : age === 7 ? '2' : age === 8 ? '3' : '4') : '') || s.prog || c.prog || LS.get('prog_' + s.id, ''); if (p) return String(p);
   if (/m[ầa]m|nh[àa] tr[ẻe]/i.test(String(s.grade || ''))) return 'mn3';
   if (/ch[ồo]i|m[ẫa]u gi[áa]o|^mg|(^|\s)l[áa](\s|$)/i.test(String(s.grade || ''))) return 'mn';
   const g = parseInt(String(s.grade || '').replace(/\D+/g, ' ').trim(), 10); return g === 2 ? '2' : '1';
@@ -22,8 +22,9 @@ const ALL_SUBJ = SUBJ.slice();
 function progSubj(p) {
   if (p === 'mn3') return ALL_SUBJ.filter(s => s.mn3);
   if (p === 'mn') return ALL_SUBJ.filter(s => s.mn);
+  if (p === '4') { const by = id => ALL_SUBJ.find(s => s.id === id); return ['toan4', 'tv4', 'ta4', 'kh4', 'ls4', 'dd4', 'th4', 'cn4', 'kn', 'ma', 'nk', 'toan3', 'tv3'].map(by).filter(Boolean).map(s => s.id === 'toan3' || s.id === 'tv3' ? Object.assign({}, s, { name: 'Ôn tập ' + s.name }) : s); }
   if (p === '3') { const by = id => ALL_SUBJ.find(s => s.id === id); return ['toan3', 'tv3', 'ta3', 'xh3', 'dd3', 'th3', 'cn3', 'kn', 'ma', 'nk', 'toan2', 'tv2'].map(by).filter(Boolean).map(s => s.id === 'toan2' || s.id === 'tv2' ? Object.assign({}, s, { name: 'Ôn tập ' + s.name }) : s); }
-  if (p !== '2') return ALL_SUBJ.filter(s => !s.mn && !s.mn3 && !s.l2 && !s.l3);
+  if (p !== '2') return ALL_SUBJ.filter(s => !s.mn && !s.mn3 && !s.l2 && !s.l3 && !s.l4);
   const by = id => ALL_SUBJ.find(s => s.id === id), cp = (s, name) => s && Object.assign({}, s, { name });
   return [by('toan2'), by('tv2'), by('ta'), by('xh2'), by('dd2'), by('kn'), by('ma'), by('nk'), cp(by('nc'), 'Nâng cao'), cp(by('toan'), 'Ôn tập Toán lớp 1'), cp(by('tv'), 'Ôn tập Tiếng Việt lớp 1')].filter(Boolean);
 }
@@ -148,7 +149,7 @@ function ageCard() {
     ${S.me.role === 'ph' ? '' : '<div class="sm mu">Chỉ quản trị (phụ huynh) đổi được.</div>'}</div>`);
   if (S.me.role !== 'ph') return;
   document.querySelectorAll('[data-age]').forEach(b => b.onclick = () => {
-    const a = +b.dataset.age, prog = a <= 3 ? 'mn3' : a <= 5 ? 'mn' : a === 6 ? '1' : a === 7 ? '2' : '3';
+    const a = +b.dataset.age, prog = a <= 3 ? 'mn3' : a <= 5 ? 'mn' : a === 6 ? '1' : a === 7 ? '2' : a === 8 ? '3' : '4';
     const x = Object.assign({}, s, { prog, note: withCfg(s.note, Object.assign({}, cfgOf(s), { age: a, prog })) });
     LS.set('prog_' + s.id, prog); mut('saveStudent', { student: x }, () => upsert('students', x)); toast(`✅ ${s.name} · ${a} tuổi · chương trình ${progName(prog)}`, 'ok'); render();
   });

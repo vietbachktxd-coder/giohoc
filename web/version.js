@@ -1,2 +1,2 @@
-self.APP_VERSION = '2.24.0';
-self.APP_NOTES = 'Chương trình lớp 3: Toán, Tiếng Việt, Tiếng Anh, TNXH, Đạo đức, Tin học, Công nghệ';
+self.APP_VERSION = '2.25.0';
+self.APP_NOTES = 'Chương trình lớp 4: Toán, Tiếng Việt, Tiếng Anh, Khoa học, Lịch sử – Địa lí, Đạo đức, Tin học, Công nghệ';

@@ -441,6 +441,12 @@ var HT = (function () {
       return { ok: true, user: pubUser(u) };
     }, ['ph']);
 
+    A.deleteUser = secured(function (p, me) {   // xóa hẳn tài khoản không dùng (không xóa dữ liệu học sinh)
+      var u = find('users', str(p.id)); if (!u) return err('Không tìm thấy tài khoản');
+      if (u.id === me.id) return err('Không tự xóa tài khoản đang đăng nhập');
+      killTokens(u.id); del('users', u); return { ok: true };
+    }, ['ph']);
+
     /* ---- Thời khóa biểu chính khóa (phụ huynh, học sinh) ---- */
     A.saveTT = secured(function (p, me) {
       var x = p.item || {}, sid = me.role === 'hs' ? me.studentId : str(x.studentId);

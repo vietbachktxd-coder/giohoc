@@ -102,7 +102,7 @@ function viewLogin() {
   $('#reg').onclick = () => {
     if (!apiUrl() && !S.demo) return toast('Chưa có địa chỉ máy chủ', 'er');
     modal(`${head('Tạo tài khoản mới')}<p class="mu sm">Mỗi tài khoản có kho dữ liệu riêng (học sinh, lịch học, học phí…), không ai khác xem được. Sau đó bạn tự tạo tài khoản cho thầy cô, con trong tab Quản lý.</p>
-      <label>Họ tên của bạn</label><input id="name" autocomplete="name"><label>Tên con / học sinh</label><input id="child" placeholder="VD: Bé An"><label>Chương trình học</label><select id="prog"><option value="1">Lớp 1 – đầy đủ các môn</option><option value="2">Lớp 2 – nâng cao, ôn tập lớp 1</option></select>
+      <label>Họ tên của bạn</label><input id="name" autocomplete="name"><label>Tên con / học sinh</label><input id="child" placeholder="VD: Bé An"><label>Chương trình học</label><select id="prog"><option value="mn">Mầm non (mẫu giáo 4–6 tuổi)</option><option value="1" selected>Lớp 1 – đầy đủ các môn</option><option value="2">Lớp 2 – nâng cao, ôn tập lớp 1</option></select>
       <label>Tên đăng nhập (không dấu, không cách)</label><input id="username" autocapitalize="off" autocomplete="username">
       <label>Mật khẩu (≥ 6 ký tự)</label><input id="password" type="password" autocomplete="new-password">
       <div style="height:12px"></div><button class="btn p w" id="sv">Tạo tài khoản & vào ngay</button>`, el => {
@@ -997,7 +997,15 @@ function userForm(u) {
     <div id="rx"></div>
     <label>${isNew ? 'Mật khẩu ban đầu (để trống = 123456)' : 'Đặt lại mật khẩu (để trống = giữ nguyên)'}</label><input id="password" type="text" autocomplete="off">
     <label class="chk"><input type="checkbox" id="active" ${u.active ? 'checked' : ''}>Đang hoạt động</label>
-    <div style="height:14px"></div><button class="btn p w" id="sv">Lưu</button>`, el => {
+    <div style="height:14px"></div><button class="btn p w" id="sv">Lưu</button>
+    ${!isNew && u.id !== S.me.id ? '<button class="btn o w" id="delU" style="margin-top:8px;color:var(--er)">🗑 Xóa tài khoản không dùng</button>' : ''}`, el => {
+    const du = el.querySelector('#delU');
+    if (du) dblTap(du, du.textContent, async () => {
+      let r = await api('deleteUser', { id: u.id });
+      if (!r.ok && /không hợp lệ|action|unknown/i.test(r.error || '')) { r = await api('saveUser', { user: Object.assign({}, u, { active: 0, password: '' }) }); if (r.ok) r.msg = 'Đã khóa tài khoản (xóa hẳn sau khi cập nhật máy chủ)'; }
+      if (!r.ok) return toast(r.error, 'er');
+      toast(r.msg || 'Đã xóa tài khoản ' + u.username, 'ok'); await reload(); userList();
+    });
     const rx = () => {
       const r = val(el, 'role');
       el.querySelector('#rx').innerHTML = r === 'gv' ? `<label>Phụ trách lớp</label>${S.data.courses.map(c => `<label class="chk"><input type="checkbox" class="cid" value="${c.id}" ${cids.includes(c.id) ? 'checked' : ''}>${h(c.name)}</label>`).join('')}`

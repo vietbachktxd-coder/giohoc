@@ -138,3 +138,25 @@ STORIES.push(
   ['nhac', '🔔', 'Đeo nhạc cho mèo', 'Ngụ ngôn', 'Họ nhà chuột rất sợ mèo. Chúng họp nhau bàn cách đối phó. Một chú chuột nghĩ ra ý hay: đeo một cái nhạc vào cổ mèo, mèo đến là nghe tiếng leng keng để chạy trốn. Cả họ chuột reo lên khen giỏi. Nhưng khi hỏi ai sẽ đi đeo nhạc cho mèo, thì con nào cũng cúi đầu, lẩn đi. Thế là cái nhạc vẫn nằm đó.', 'Nói thì dễ, làm mới khó. Hãy dũng cảm làm điều mình nói.',
     [['Họ chuột định đeo gì vào cổ mèo?', ['Cái nhạc (chuông)', 'Cái vòng', 'Sợi dây', 'Cái nơ']], ['Vì sao kế hoạch không thành?', ['Vì không ai dám đi đeo', 'Vì mèo đi vắng', 'Vì mất nhạc', 'Vì trời mưa']]]]
 );
+
+/* ============ 🧹 DỌN DỮ LIỆU LỖI: buổi quên kết thúc, buổi của lớp đã xóa ============ */
+async function delSessions(ids) {
+  let ok = 0;
+  for (const id of ids) { const r = await api('deleteSession', { id }); if (r.ok) ok++; }
+  S.data.sessions = S.data.sessions.filter(s => !ids.includes(s.id));
+  toast(ok === ids.length ? `✅ Đã xóa ${ok} buổi lỗi` : `Xóa được ${ok}/${ids.length} buổi, thử lại sau`, ok === ids.length ? 'ok' : 'er');
+  closeModal(); render(); try { reload(); } catch (e) { }
+}
+function badSessions() {
+  const d = today(), cids = new Set(S.data.courses.map(c => c.id));
+  return S.data.sessions.filter(s => (!s.end && s.date !== d) || (s.courseId && !cids.has(s.courseId) && !s.course));
+}
+function fixDataForm() {
+  const B = badSessions();
+  modal(`${head('🧹 Dọn dữ liệu lỗi')}${B.length ? `<p class="mu">Tìm thấy <b>${B.length}</b> buổi lỗi: quên bấm kết thúc từ hôm trước, hoặc thuộc lớp đã bị xóa.</p>
+    <div class="list-a">${B.slice(0, 30).map(s => `<div><span class="f"><b>${dmy(s.date)}</b> · ${h((S.data.courses.find(c => c.id === s.courseId) || {}).name || 'Lớp đã xóa')} · ${h(SN(s.studentId))}</span><span class="mu">${s.start || ''}${s.end ? '–' + s.end : ' (chưa kết thúc)'}</span></div>`).join('')}</div>
+    <div style="height:12px"></div><button class="btn o w" id="fxGo" style="color:var(--er)">🗑 Xóa ${B.length} buổi lỗi</button>`
+    : '<p>✅ Không có dữ liệu lỗi. Mọi thứ đều sạch sẽ.</p><button class="btn p w" data-x>Đóng</button>'}`, el => {
+    const b = el.querySelector('#fxGo'); if (b) dblTap(b, b.textContent, () => delSessions(B.map(s => s.id)));
+  });
+}

@@ -180,8 +180,8 @@ function syncNative() {
 
 /* ---------------- Khung ứng dụng ---------------- */
 /* 4 tab gộp theo chức năng: Lịch học (điểm danh + nhật ký) · Học · Học phí (học thêm, chính khóa, thống kê) · Cài đặt (thiết lập + quản lý) */
-const TABS = [['home', '📅', 'Lịch học'], ['learn', '📚', 'Bài học'], ['game', '🎮', 'Trò chơi'], ['story', '📖', 'Truyện'], ['more', '⚙', 'Cài đặt']];
-const GRP = { log: 'home', fee: 'home', stat: 'home', school: 'home', setup: 'more' }, grpOf = t => GRP[t] || t;
+const TABS = [['home', '🗓', 'Thời khóa biểu'], ['learn', '📚', 'Bài học'], ['game', '🎮', 'Trò chơi'], ['story', '📖', 'Truyện'], ['more', '⚙', 'Cài đặt']];
+const GRP = { setup: 'home', log: 'home', fee: 'home', stat: 'home', school: 'home' }, grpOf = t => GRP[t] || t;
 const myTabs = () => { const r = S.me && S.me.role; return r === 'hs' ? ['learn', 'game', 'story', 'home', 'more'].map(k => TABS.find(t => t[0] === k)) : TABS; };
 async function start() {
   $('#app').innerHTML = `<header><h1 id="ttl">Giờ học</h1><button class="ib" id="bell">🔔</button><button class="ib" id="rf">⟳</button></header><main id="v"><div class="empty">Đang tải dữ liệu…</div></main>
@@ -200,7 +200,7 @@ function render() {
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === grpOf(S.tab)));
   $('#ttl').textContent = (S.data.appName || 'Giờ học') + (S.demo ? ' · Dùng thử' : '');
   const u = S.data.unread || 0; $('#bell').innerHTML = '🔔' + (u ? `<b>${u > 9 ? '9+' : u}</b>` : '');
-  if (S.tab === 'setup' && S.me.role !== 'ph') S.tab = 'more';
+  if (S.tab === 'setup' && S.me.role !== 'ph') S.tab = 'home';
   if (S.me.role === 'hs' && ['fee', 'stat', 'school'].includes(S.tab)) S.tab = 'home';
   ({ learn: vLearn, game: () => vGame(), story: () => vStory(), setup: vSetup, home: vTkb, log: vLog, stat: vStat, fee: vFee, school: vSchool, more: vMore }[S.tab] || vTkb)();
   remindTick();
@@ -237,8 +237,8 @@ function vHome(hdr) {
     html += `<div class="card live"><div class="row"><div class="bar" style="background:${c.color}"></div><div class="f">
       <div class="b">${h(c.name)}${multiStudent() ? ' · ' + h(SN(s.studentId)) : ''}</div>
       <div class="mu">Bắt đầu ${s.start}${stale ? ' ngày ' + dmy(s.date) : ''} · ${h(c.teacher)}</div>
-      ${stale ? '<div class="warn">Quên bấm kết thúc. Bấm “Sửa giờ” để nhập giờ kết thúc.</div>' : `<div class="timer" data-start="${s.start}">00:00:00</div>`}</div></div>
-      <div style="height:8px"></div>${stale ? `<button class="btn p w" data-edit="${s.id}">✎ Sửa giờ kết thúc</button>`
+      ${stale ? '<div class="warn">Quên bấm kết thúc. Sửa giờ kết thúc, hoặc xóa buổi này nếu nhập nhầm (bấm 2 lần).</div>' : `<div class="timer" data-start="${s.start}">00:00:00</div>`}</div></div>
+      <div style="height:8px"></div>${stale ? `<div class="row gap"><button class="btn p f" data-edit="${s.id}">✎ Sửa giờ kết thúc</button><button class="btn o f" data-delss="${s.id}" style="color:var(--er)">🗑 Xóa buổi lỗi</button></div>`
         : `<button class="btn er big w" data-out="${s.id}">■ KẾT THÚC BUỔI HỌC</button>`}</div>`;
   });
   const card = (x, sch) => {
@@ -254,7 +254,7 @@ function vHome(hdr) {
   };
   html += planned.length ? `<div class="card"><h3>📅 Học thêm hôm nay</h3>${planned.map(x => card(x, true)).join('')}</div>` : '<div class="card mu sm">📅 Hôm nay không có lịch học thêm</div>';
   if (others.length) html += `<details class="card"><summary class="b">➕ Học bù / học thêm ngoài lịch (${others.length})</summary>${others.map(x => card(x, false)).join('')}</details>`;
-  if (!P.length) html += `<div class="card empty">Chưa có lớp học nào${S.me.role === 'ph' ? '. Vào <b>Quản lý → Lớp học</b> để tạo lớp.' : ''}</div>`;
+  if (!P.length) html += `<div class="card empty">Chưa có lớp học nào${S.me.role === 'ph' ? '. Vào <b>Thời khóa biểu → 🧩 Thiết lập</b> để tạo lớp.' : ''}</div>`;
   // Lịch 7 ngày tới
   let up = '';
   for (let k = 1; k <= 7; k++) {
@@ -269,6 +269,7 @@ function vHome(hdr) {
   document.querySelectorAll('[data-in]').forEach(b => b.onclick = () => { const [cid, sid] = b.dataset.in.split('|'); checkIn(cid, sid, b); });
   document.querySelectorAll('[data-out]').forEach(b => b.onclick = () => checkOut(b.dataset.out, b));
   document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => sessionForm(S.data.sessions.find(s => s.id === b.dataset.edit)));
+  document.querySelectorAll('[data-delss]').forEach(b => dblTap(b, b.textContent, () => delSessions([b.dataset.delss])));
   document.querySelectorAll('[data-abs]').forEach(b => b.onclick = () => { const [cid, sid] = b.dataset.abs.split('|'); absentForm(cid, sid); });
   const tick = () => {
     const n = new Date(), c = $('#clk'); if (!c) return stopTimer();
@@ -390,7 +391,7 @@ function vTkb() {
   S.tk = S.tk || { view: 'today', d: HT.dow(today()), s: '', q: '' };
   const V = S.tk, st = myStudents(), gv = S.me.role === 'gv';
   if (!V.s || !st.some(x => x.id === V.s)) V.s = st[0] ? st[0].id : '';
-  const views = gv ? [['today', '✅ Điểm danh'], ['week', '🗓 Lịch dạy']] : [['today', '✅ Điểm danh'], ['week', '🗓 Thời khóa biểu'], ['menu', '🍱 Thực đơn'], ['find', '🔎 Tra cứu']];
+  const views = gv ? [['today', '✅ Điểm danh'], ['week', '🗓 Lịch dạy']] : [['today', '✅ Điểm danh'], ['week', '📆 Lịch tuần'], ['menu', '🍱 Thực đơn'], ['find', '🔎 Tra cứu']];
   const hdr = `<div class="tabs">${views.map(v => `<button data-v="${v[0]}" class="${V.view === v[0] ? 'on' : ''}">${v[1]}</button>`).join('')}</div>`;
   if (V.view === 'today') return vHome(hdr);
   let html = hdr;
@@ -832,6 +833,7 @@ function vMore() {
     <details class="card more2"><summary>⋯ Chức năng khác</summary><div class="list-a">
       ${ph ? `<div id="mUser">👤 <span class="f">Tài khoản người dùng</span><span class="mu">${S.data.users.length} ›</span></div>
       <div id="mClr">🗑 <span class="f">Xóa kết quả học cũ</span><span class="mu">›</span></div>
+      <div id="mFix">🧹 <span class="f">Dọn dữ liệu lỗi</span><span class="mu">›</span></div>
       <div id="mBak">💾 <span class="f">Sao lưu dữ liệu</span></div>
       <div id="mName">✏ <span class="f">Tên phần mềm</span><span class="mu">${h(S.data.appName)}</span></div>` : ''}
       <div id="mPass">🔑 <span class="f">Đổi mật khẩu</span></div>
@@ -841,7 +843,7 @@ function vMore() {
   $('#v').innerHTML = html;
   const on = (id, f) => { const e = $('#' + id); if (e) e.onclick = f; };
   on('pend', userList); on('mUser', userList); on('mPass', () => changePass(false)); on('mOut', () => logout()); on('mRem', remindForm);
-  on('mUpd', () => Native.checkUpdate(true)); on('mClr', () => clearLearnForm()); on('mApk', () => IOS ? iosGuide(true) : (location.href = 'download/'));
+  on('mUpd', () => Native.checkUpdate(true)); on('mClr', () => clearLearnForm()); on('mFix', () => fixDataForm()); on('mApk', () => IOS ? iosGuide(true) : (location.href = 'download/'));
   on('mReset', async () => { if (await confirmBox('Xóa toàn bộ dữ liệu dùng thử?', 'Xóa')) { DEMO.reset(); logout(true); } });
   on('mBak', async () => { const r = await api('backup'); if (!r.ok) return toast(r.error, 'er'); download('GioHoc_saoluu_' + today() + '.json', JSON.stringify(r.data, null, 1), 'application/json'); });
   on('mName', () => modal(`${head('Tên phần mềm')}<input id="n" value="${h(S.data.appName)}"><div style="height:12px"></div><button class="btn p w" id="sv">Lưu</button>`, el => el.querySelector('#sv').onclick = async () => { const r = await api('saveConfig', { appName: val(el, 'n') }); if (!r.ok) return toast(r.error, 'er'); closeModal(); await reload(); render(); }));

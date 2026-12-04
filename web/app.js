@@ -391,9 +391,10 @@ function vTkb() {
   S.tk = S.tk || { view: 'today', d: HT.dow(today()), s: '', q: '' };
   const V = S.tk, st = myStudents(), gv = S.me.role === 'gv';
   if (!V.s || !st.some(x => x.id === V.s)) V.s = st[0] ? st[0].id : '';
-  const views = gv ? [['today', '✅ Điểm danh'], ['week', '🗓 Lịch dạy']] : [['today', '✅ Điểm danh'], ['week', '📆 Lịch tuần'], ['menu', '🍱 Thực đơn'], ['find', '🔎 Tra cứu']];
+  const views = gv ? [['today', '✅ Điểm danh'], ['week', '📆 Lịch & Nhật ký']] : [['today', '✅ Điểm danh'], ['week', '📆 Lịch & Nhật ký'], ['menu', '🍱 Thực đơn']];
   const hdr = `<div class="tabs">${views.map(v => `<button data-v="${v[0]}" class="${V.view === v[0] ? 'on' : ''}">${v[1]}</button>`).join('')}</div>`;
-  if (V.view === 'today') return vHome(hdr);
+  if (V.view === 'find') V.view = 'today';
+  if (V.view === 'today') { vHome(hdr); findBox(V, st); return; }
   let html = hdr;
   if (V.view !== 'find') {
     if (st.length > 1 && V.view === 'week') html += `<div class="tabs">${st.map(x => `<button data-st="${x.id}" class="${V.s === x.id ? 'on' : ''}">${h(x.name)}</button>`).join('')}</div>`;
@@ -416,16 +417,22 @@ function vTkb() {
   $('#v').innerHTML = html; bindViews();
   document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { V.d = +b.dataset.d; vTkb(); });
   document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { V.s = b.dataset.st; vTkb(); });
+}
+/* Tra cứu gắn vào Điểm danh: ô tìm nằm trong thẻ "Con đang ở đâu" */
+function findBox(V, st) {
+  if (!st.length) return;
+  const card = [...document.querySelectorAll('#v .card')].find(c => /📍/.test((c.querySelector('h3') || {}).textContent || ''));
+  const html = `<input id="q" placeholder="🔎 Tra cứu: con học môn gì, ở đâu, với ai, giờ nào…" value="${h(V.q || '')}" style="margin-top:8px"><div id="res"></div>`;
+  if (card) card.insertAdjacentHTML('beforeend', html); else $('#v').insertAdjacentHTML('beforeend', `<div class="card">${html}</div>`);
   const q = $('#q');
-  if (q) {
-    const run = () => {
-      V.q = q.value.trim(); const k = V.q.toLowerCase(), out = [];
-      st.forEach(s => { for (let d = 1; d <= 7; d++) dayItems(s.id, d).forEach(x => { const txt = [x.title, x.who, x.where, s.name].join(' ').toLowerCase(); if (!k || txt.includes(k)) out.push(Object.assign({ d, sn: s.name }, x)); }); });
-      $('#res').innerHTML = out.length ? out.slice(0, 80).map(x => `<div class="item"><div class="bar" style="background:${x.color}"></div><div style="width:84px" class="sm"><b>${WDS[x.d]}</b> ${x.start}<br><span class="mu">→ ${x.end}</span></div>
-        <div class="f"><b>${h(x.title)}</b> <span class="chip">${x.kind === 'ck' ? 'Chính khóa' : 'Học thêm'}</span>${st.length > 1 ? ' · ' + h(x.sn) : ''}<div class="mu">${[x.who, x.where].filter(Boolean).map(h).join(' · ')} ${mapLink(x.lat, x.lng)}</div></div></div>`).join('') : '<div class="empty">Không tìm thấy</div>';
-    };
-    q.oninput = run; run();
-  }
+  const run = () => {
+    V.q = q.value.trim(); const k = V.q.toLowerCase(), out = [];
+    if (!k) { $('#res').innerHTML = ''; return; }
+    st.forEach(s => { for (let d = 1; d <= 7; d++) dayItems(s.id, d).forEach(x => { const txt = [x.title, x.who, x.where, s.name, WD[d]].join(' ').toLowerCase(); if (txt.includes(k)) out.push(Object.assign({ d, sn: s.name }, x)); }); });
+    $('#res').innerHTML = out.length ? out.slice(0, 60).map(x => `<div class="item"><div class="bar" style="background:${x.color}"></div><div style="width:84px" class="sm"><b>${WDS[x.d]}</b> ${x.start}<br><span class="mu">→ ${x.end}</span></div>
+      <div class="f"><b>${h(x.title)}</b> <span class="chip">${x.kind === 'ck' ? 'Chính khóa' : 'Học thêm'}</span>${st.length > 1 ? ' · ' + h(x.sn) : ''}<div class="mu">${[x.who, x.where].filter(Boolean).map(h).join(' · ')} ${mapLink(x.lat, x.lng)}</div></div></div>`).join('') : '<div class="empty">Không tìm thấy</div>';
+  };
+  q.oninput = run; run();
 }
 function bindViews() {
   document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { S.tk.view = b.dataset.v; vTkb(); });
@@ -524,7 +531,7 @@ function vLog() {
   const att = ss.filter(s => s.status === 'co_mat' || s.status === 'hoc_bu'), mins = att.reduce((t, s) => t + (+s.minutes || 0), 0);
   const unc = ss.filter(s => !isT(s.confirmed));
   let html = monthNav() + filters() + `<div class="row" style="margin-bottom:10px"><div class="f sm"><b>${att.length}</b> buổi học · <b>${hours(mins)}</b> · vắng <b>${ss.filter(s => s.status.startsWith('vang')).length}</b></div>
-    <div class="tabs" style="margin:0"><button data-lv="list" class="${S.logView === 'list' ? 'on' : ''}">☰ Danh sách</button><button data-lv="cal" class="${S.logView === 'cal' ? 'on' : ''}">▦ Lịch</button></div></div>`;
+    </div>`;
   if (S.me.role !== 'hs' && unc.length) html += `<div class="card row"><div class="f sm">⏳ <b>${unc.length}</b> buổi chưa được ${S.me.role === 'gv' ? 'thầy/cô' : 'giáo viên'} xác nhận</div><button class="btn p s" id="cfAll">✔ Xác nhận tất cả</button></div>`;
   if (S.logView === 'cal') html += calendar(ss);
   const shown = S.filter.day ? ss.filter(s => s.date === S.filter.day) : ss;

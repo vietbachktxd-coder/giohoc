@@ -16,15 +16,23 @@ function segBar() {
   if (!segObs) { segObs = new MutationObserver(() => { if (!$('#v .tabs.seg') && ['log', 'fee', 'stat', 'school', 'setup', 'home'].includes(S.tab)) { segObs.disconnect(); segBar(); segObs.observe(v, { childList: true }); } }); segObs.observe(v, { childList: true }); }
   if (v.querySelector('.tabs.seg')) return;
   if (g === 'home') {   // 1 hàng ngang: Điểm danh · Nhật ký · Học phí · Thời khóa biểu · Thực đơn · Tra cứu
-    const gv = S.me.role === 'gv', isFee = ['fee', 'stat', 'school'].includes(S.tab), extra = (S.tab === 'log' ? ' on' : '');
-    const nk = `<button data-sg="log" class="${extra.trim()}">📒 Nhật ký</button>` + (S.me.role !== 'hs' ? `<button data-sg="${LS.get('sub_fee', 'fee')}" class="${isFee ? 'on' : ''}">💰 Học phí</button>` : '');
+    const gv = S.me.role === 'gv', isFee = ['fee', 'stat', 'school'].includes(S.tab), wk = S.tab === 'log' || (S.tab === 'home' && S.tk && S.tk.view === 'week');
+    const nk = (S.me.role !== 'hs' ? `<button data-sg="${LS.get('sub_fee', 'fee')}" class="${isFee ? 'on' : ''}">💰 Học phí</button>` : '');
     const st = S.me.role === 'ph' ? `<button data-sg="setup" class="${S.tab === 'setup' ? 'on' : ''}">🧩 Thiết lập</button>` : '';
     const row = v.querySelector('.tabs [data-v]')?.parentNode;
     if (S.tab === 'home' && row) { (row.children[1] || row.firstElementChild).insertAdjacentHTML('afterend', nk); row.insertAdjacentHTML('beforeend', st); row.classList.add('seg'); }
     else if (S.tab !== 'home') {
-      const vs = gv ? [['today', '✅ Điểm danh'], ['week', '🗓 Lịch dạy']] : [['today', '✅ Điểm danh'], ['week', '📆 Lịch tuần'], ['menu', '🍱 Thực đơn'], ['find', '🔎 Tra cứu']];
-      v.insertAdjacentHTML('afterbegin', `<div class="tabs seg">${vs.map((x, i) => `<button data-tv="${x[0]}">${x[1]}</button>` + (i === Math.min(1, vs.length - 1) ? nk : '')).join('')}${st}</div>`);
+      const vs = gv ? [['today', '✅ Điểm danh'], ['week', '📆 Lịch & Nhật ký']] : [['today', '✅ Điểm danh'], ['week', '📆 Lịch & Nhật ký'], ['menu', '🍱 Thực đơn']];
+      v.insertAdjacentHTML('afterbegin', `<div class="tabs seg">${vs.map((x, i) => `<button data-tv="${x[0]}" class="${x[0] === 'week' && wk ? 'on' : ''}">${x[1]}</button>` + (i === Math.min(1, vs.length - 1) ? nk : '')).join('')}${st}</div>`);
       v.querySelectorAll('[data-tv]').forEach(b => b.onclick = () => { S.tk = Object.assign(S.tk || { d: HT.dow(today()), s: '', q: '' }, { view: b.dataset.tv }); go('home'); });
+    }
+    /* Lịch tuần + Nhật ký chung 1 nút, bên trong chọn: Lịch tuần · Nhật ký · Lịch tháng */
+    const goWk = k => { LS.set('wkSub', k); if (k === 'week') { S.tk = Object.assign(S.tk || { d: HT.dow(today()), s: '', q: '' }, { view: 'week' }); go('home'); } else { S.logView = k; go('log'); } };
+    v.querySelectorAll('[data-v="week"],[data-tv="week"]').forEach(b => b.onclick = () => goWk(LS.get('wkSub', 'week')));
+    if (wk) {
+      const cur = S.tab === 'log' ? S.logView : 'week', segRow = v.querySelector('.tabs.seg');
+      segRow.insertAdjacentHTML('afterend', `<div class="tabs sub2">${[['week', '🗓 Lịch tuần'], ['list', '☰ Nhật ký'], ['cal', '▦ Lịch tháng']].map(x => `<button data-wk="${x[0]}" class="${cur === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>`);
+      v.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => goWk(b.dataset.wk));
     }
     const on = v.querySelector('.tabs.seg .on'); if (on) on.parentNode.scrollLeft = on.offsetLeft - 60;
   }

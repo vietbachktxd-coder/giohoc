@@ -1,7 +1,7 @@
 /* GIỜ HỌC 2.17 — Mỗi học sinh một chương trình học · Chọn học sinh cho toàn bộ phần mềm (chỉ quản trị xem được tất cả) */
 'use strict';
-const PROGS = [['mn', 'Mầm non (mẫu giáo 4–6 tuổi)'], ['1', 'Lớp 1 – đầy đủ các môn'], ['2', 'Lớp 2 – nâng cao, ôn tập lớp 1']];
-const progName = p => p === 'mn' ? 'mầm non' : 'lớp ' + p;
+const PROGS = [['mn3', 'Nhà trẻ – mầm (3 tuổi)'], ['mn', 'Mẫu giáo 4–5 tuổi (chồi, lá)'], ['1', 'Lớp 1 – đầy đủ các môn'], ['2', 'Lớp 2 – nâng cao, ôn tập lớp 1']];
+const progName = p => p === 'mn3' ? 'nhà trẻ 3 tuổi' : p === 'mn' ? 'mẫu giáo 4–5 tuổi' : 'lớp ' + p;
 /* Cài đặt riêng của từng học sinh (chương trình, chức năng) lưu kèm hồ sơ học sinh trên máy chủ → mọi máy đồng bộ */
 const CFG_RE = /\n?##cfg:(\{.*\})\s*$/;
 const noteText = n => String(n || '').replace(CFG_RE, '');
@@ -11,15 +11,18 @@ const FEATS = [['tkb', '🗓 Thời khóa biểu'], ['learn', '📚 Bài học']
 const featOn = (s, f) => { if (!s) return true; const off = (cfgOf(s).off || []).concat(String(s.feat || '').split(',')); return !off.includes(f); };
 function progOf(s) {
   if (!s) return '1';
-  const p = s.prog || cfgOf(s).prog || LS.get('prog_' + s.id, ''); if (p) return String(p);
-  if (/m[ầa]m|ch[ồo]i|m[ẫa]u gi[áa]o|^mg|(^|\s)l[áa](\s|$)/i.test(String(s.grade || ''))) return 'mn';
+  const c = cfgOf(s), age = +c.age || 0;
+  const p = s.prog || c.prog || (age ? (age <= 3 ? 'mn3' : age <= 5 ? 'mn' : age === 6 ? '1' : '2') : '') || LS.get('prog_' + s.id, ''); if (p) return String(p);
+  if (/m[ầa]m|nh[àa] tr[ẻe]/i.test(String(s.grade || ''))) return 'mn3';
+  if (/ch[ồo]i|m[ẫa]u gi[áa]o|^mg|(^|\s)l[áa](\s|$)/i.test(String(s.grade || ''))) return 'mn';
   const g = parseInt(String(s.grade || '').replace(/\D+/g, ' ').trim(), 10); return g === 2 ? '2' : '1';
 }
 /* Chương trình theo từng học sinh: Lớp 1 hiện đủ môn; Lớp 2 đưa phần nâng cao lên đầu, lớp 1 thành ôn tập */
 const ALL_SUBJ = SUBJ.slice();
 function progSubj(p) {
+  if (p === 'mn3') return ALL_SUBJ.filter(s => s.mn3);
   if (p === 'mn') return ALL_SUBJ.filter(s => s.mn);
-  if (p !== '2') return ALL_SUBJ.filter(s => !s.mn);
+  if (p !== '2') return ALL_SUBJ.filter(s => !s.mn && !s.mn3);
   const by = id => ALL_SUBJ.find(s => s.id === id), cp = (s, name) => s && Object.assign({}, s, { name });
   return [cp(by('nc'), 'Lớp 2 · Toán & TV'), by('ta'), by('nk'), by('kn'), by('dd'), by('ma'), cp(by('toan'), 'Ôn tập Toán lớp 1'), cp(by('tv'), 'Ôn tập Tiếng Việt lớp 1'), by('xh')].filter(Boolean);
 }
@@ -57,19 +60,21 @@ function whoChip() {
   const L = _myStudentsP(); if (!L.length || (L.length < 2 && !isAdmin())) return;
   const o = LS.get(onlyKey(), ''), s = L.find(x => x.id === o);
   let b = $('#who'); if (!b) { $('#ttl').insertAdjacentHTML('afterend', '<button class="who" id="who"></button>'); b = $('#who'); }
-  b.textContent = '🧒 ' + (s || L[0]).name.split(' ').slice(-2).join(' ') + ' ▾'; b.onclick = whoPicker;
+  b.textContent = kidIc(s || L[0]) + ' ' + (s || L[0]).name.split(' ').slice(-2).join(' ') + ' ▾'; b.onclick = whoPicker;
 }
 const _renderP = render;
 render = function () { applyProg(); _renderP(); whoChip(); };
 
 /* Tab Bài học: ghi rõ đang học chương trình nào */
+const kidIc = s => { const c = cfgOf(s); return c.sex === 'g' ? '👧' : c.sex === 'b' ? '👦' : '🧒'; };
+const kidAge = s => +cfgOf(s).age || 0;
 const _vLearnP = vLearn;
 vLearn = function () {
   applyProg(); _vLearnP();
   const s = stuL().find(x => x.id === curSid()); if (!s) return;
-  $('#v').insertAdjacentHTML('afterbegin', `<div class="progbar">📚 <b>${h(s.name)}</b> · Chương trình ${progName(progOf(s))}${S.me.role === 'ph' ? ' <u id="pgCh">Đổi</u>' : ''}</div>`);
+  $('#v').insertAdjacentHTML('afterbegin', `<div class="progbar">${kidIc(s)} <b>${h(s.name)}</b>${kidAge(s) ? ' · ' + kidAge(s) + ' tuổi' : ''} · Chương trình ${progName(progOf(s))}${S.me.role === 'ph' ? ' <u id="pgCh">Đổi</u>' : ''}</div>`);
   const c = $('#pgCh'); if (c) c.onclick = () => studentForm(s);
-  const sl = $('#srcL'); if (sl && progOf(s) === 'mn') sl.innerHTML = '📚 Theo Chương trình Giáo dục mầm non (VBHN 01/VBHN-BGDĐT 2021) · câu hỏi tự biên soạn — <u>Xem nguồn</u>';
+  const sl = $('#srcL'); if (sl && /^mn/.test(progOf(s))) sl.innerHTML = '📚 Theo Chương trình Giáo dục mầm non (VBHN 01/VBHN-BGDĐT 2021) · câu hỏi tự biên soạn — <u>Xem nguồn</u>';
 };
 
 /* ===== Chức năng riêng từng học sinh: ẩn tab / mục không dùng ===== */

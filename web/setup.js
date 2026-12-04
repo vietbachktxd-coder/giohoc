@@ -79,18 +79,21 @@ function vSetup() {
 function studentForm(s) {
   modal(`${head(s.id ? 'Sửa học sinh' : 'Thêm học sinh')}<label>Họ tên</label><input id="name" value="${h(s.name || '')}">
     <div class="g2"><div><label>Lớp</label><input id="grade" value="${h(s.grade || '')}" placeholder="VD: 1A"></div><div><label>Trường</label><input id="school" value="${h(s.school || '')}"></div></div>
+    <div class="g2"><div><label>Tuổi</label><select id="age"><option value="">—</option>${[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(a => `<option ${+cfgOf(s).age === a ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
+      <div><label>Giới tính</label><select id="sex"><option value="">—</option><option value="g" ${cfgOf(s).sex === 'g' ? 'selected' : ''}>👧 Bé gái</option><option value="b" ${cfgOf(s).sex === 'b' ? 'selected' : ''}>👦 Bé trai</option></select></div></div>
     <label>📚 Chương trình học trong phần mềm</label><select id="prog">${PROGS.map(p => `<option value="${p[0]}" ${progOf(s) === p[0] ? 'selected' : ''}>${p[1]}</option>`).join('')}</select>
     <label>🧩 Chức năng dùng cho học sinh này</label><div class="qk" id="feat">${FEATS.map(f => `<button data-f="${f[0]}" class="${featOn(s, f[0]) ? 'on' : ''}">${f[1]}</button>`).join('')}</div>
     <label>📍 Vị trí trường</label><div class="g2"><input id="schoolLat" placeholder="Vĩ độ" value="${h(s.schoolLat || '')}"><input id="schoolLng" placeholder="Kinh độ" value="${h(s.schoolLng || '')}"></div>
     <button class="btn o s" id="here" style="margin-top:6px">📍 Lấy vị trí hiện tại</button>
     <div style="height:14px"></div><div class="row">${s.id ? '<button class="btn er" id="del">Xóa</button>' : ''}<button class="btn p f" id="sv">Lưu</button></div>`, el => {
     el.querySelectorAll('#feat [data-f]').forEach(b => b.onclick = () => b.classList.toggle('on'));
+    el.querySelector('#age').onchange = () => { const a = +val(el, 'age'); if (a) el.querySelector('#prog').value = a <= 3 ? 'mn3' : a <= 5 ? 'mn' : a === 6 ? '1' : '2'; };
     el.querySelector('#here').onclick = async () => { const q = await getPos(); if (!q) return toast('Không lấy được vị trí', 'er'); el.querySelector('#schoolLat').value = q.lat.toFixed(6); el.querySelector('#schoolLng').value = q.lng.toFixed(6); };
     el.querySelector('#sv').onclick = () => {
       const x = { id: s.id || cid(), prog: val(el, 'prog'), name: val(el, 'name'), grade: val(el, 'grade'), school: val(el, 'school'), schoolLat: val(el, 'schoolLat'), schoolLng: val(el, 'schoolLng'), note: s.note || '', color: s.color || '', active: '1' };
       if (!x.name) return toast('Nhập họ tên', 'er');
       const off = [...el.querySelectorAll('#feat [data-f]:not(.on)')].map(b => b.dataset.f);
-      x.note = withCfg(s.note, { prog: x.prog, off }); x.feat = off.join(',');
+      x.note = withCfg(s.note, { prog: x.prog, off, age: +val(el, 'age') || '', sex: val(el, 'sex') }); x.feat = off.join(',');
       LS.set('prog_' + x.id, x.prog); mut('saveStudent', { student: x }, () => upsert('students', x)); closeModal(); render();
     };
     const d = el.querySelector('#del'); if (d) d.onclick = async () => {

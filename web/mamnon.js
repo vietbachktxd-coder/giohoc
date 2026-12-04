@@ -60,3 +60,28 @@ SUBJ.push(
 buildUnits();
 Object.assign(SRC, { mn_nn: 'Mầm non – lĩnh vực Ngôn ngữ: làm quen 29 chữ cái (Chương trình GD mầm non, VBHN 01/VBHN-BGDĐT 2021).', mn_nt: 'Mầm non – lĩnh vực Nhận thức: làm quen với toán (đếm, số, hình, màu, so sánh, vị trí).',
   mn_kp: 'Mầm non – lĩnh vực Nhận thức: khám phá tự nhiên và xã hội.', mn_kn: 'Mầm non – lĩnh vực Thể chất và Tình cảm, kĩ năng xã hội.', mn_tm: 'Mầm non – lĩnh vực Thẩm mĩ: âm nhạc, tạo hình.' });
+
+/* ===== NHÀ TRẺ – MẦM (3–4 tuổi): mỗi câu chỉ 2 lựa chọn bằng hình, cô đọc to; nhận biết – tập nói – thói quen tốt ===== */
+const bank2 = list => { const g = bankQ(list); return () => { const q = g(), ok = q.o[q.a], other = pick(q.o.filter((_, i) => i !== q.a)), o = shuf([ok, other]); return Object.assign(q, { o, a: o.indexOf(ok), long: false }); }; };
+const m3Dem = () => { const n = 1 + rnd(3), e = pick(MN_EM), o = shuf(['1', '2', '3']);
+  return { t: 'Có mấy hình?', big: `<div class="cnt" style="font-size:54px">${e.repeat(n)}</div>`, say: 'Bé đếm xem có mấy', o, a: o.indexOf(String(n)), sayAns: 'Có ' + n }; };
+const M3 = {
+  mau: bank2([['Quả bóng màu đỏ đâu nhỉ?', ['🔴', '🔵', '🟡']], ['Quả bóng màu vàng đâu nhỉ?', ['🟡', '🔴', '🟢']], ['Quả bóng màu xanh đâu nhỉ?', ['🔵', '🔴', '🟡']], ['Lá cây màu xanh đâu nhỉ?', ['🍃', '🍁']], ['Quả chuối màu vàng đâu?', ['🍌', '🍆']]]),
+  hinh: bank2([['Cái nào hình tròn?', ['⚪', '🟥']], ['Cái nào hình vuông?', ['🟩', '🔵']], ['Ông mặt trời tròn đâu?', ['☀️', '⭐']], ['Quả bóng tròn đâu?', ['⚽', '📦']]]),
+  tonho: bank2([['Con nào to?', ['🐘', '🐭']], ['Con nào nhỏ?', ['🐜', '🐮']], ['Quả nào to?', ['🍉', '🍒']], ['Cái nào nhỏ?', ['🔹', '🟦']]]),
+  tieng: bank2([['Con gì kêu meo meo?', ['🐱', '🐶']], ['Con gì kêu gâu gâu?', ['🐶', '🐱']], ['Con gì kêu ò ó o?', ['🐓', '🐮']], ['Con gì kêu ụm bò?', ['🐮', '🐔']], ['Con gì kêu cạc cạc?', ['🦆', '🐷']], ['Con gì kêu ộp ộp?', ['🐸', '🐶']], ['Con gì kêu chíp chíp?', ['🐤', '🐮']], ['Con gì kêu be be?', ['🐐', '🐱']]]),
+  convat: bank2([['Con cá đâu?', ['🐟', '🐔']], ['Con voi đâu?', ['🐘', '🐰']], ['Con thỏ đâu?', ['🐰', '🐯']], ['Con bướm đâu?', ['🦋', '🐌']], ['Con gà đâu?', ['🐔', '🐶']], ['Con khỉ đâu?', ['🐵', '🐷']]]),
+  cothe: bank2([['Mắt của bé đâu?', ['👀', '👂']], ['Tai của bé đâu?', ['👂', '👃']], ['Mũi của bé đâu?', ['👃', '🦶']], ['Bàn tay của bé đâu?', ['✋', '🦶']], ['Bàn chân của bé đâu?', ['🦶', '👀']], ['Cái miệng đâu?', ['👄', '👂']]]),
+  dodung: bank2([['Bé đánh răng bằng gì?', ['🪥', '🥄']], ['Bé uống nước bằng gì?', ['🥛', '👟']], ['Bé ăn cơm bằng gì?', ['🥄', '✏️']], ['Trời mưa bé cần gì?', ['☂️', '🕶️']], ['Bé đi ngủ ôm gì?', ['🧸', '🔨']], ['Bé đội gì khi ra nắng?', ['🧢', '🧦']]]),
+  qua: bank2([['Quả táo đâu?', ['🍎', '🍌']], ['Quả chuối đâu?', ['🍌', '🍇']], ['Quả cam đâu?', ['🍊', '🍓']], ['Củ cà rốt đâu?', ['🥕', '🌽']], ['Quả dưa hấu đâu?', ['🍉', '🍐']], ['Chùm nho đâu?', ['🍇', '🍎']]]),
+  xe: bank2([['Ô tô đâu?', ['🚗', '✈️']], ['Máy bay đâu?', ['✈️', '🚲']], ['Tàu hỏa đâu?', ['🚂', '🚗']], ['Cái thuyền đâu?', ['⛵', '🚌']], ['Xe đạp đâu?', ['🚲', '🚁']]]),
+  giadinh: bank2([['Mẹ đâu?', ['👩', '👴']], ['Bố đâu?', ['👨', '👵']], ['Ông đâu?', ['👴', '👧']], ['Bà đâu?', ['👵', '👦']], ['Em bé đâu?', ['👶', '👨']]]),
+  thoiquen: bank2([['Trước khi ăn, bé làm gì?', ['🧼 Rửa tay', '📺 Xem ti vi']], ['Gặp ông bà, bé làm gì?', ['🙇 Khoanh tay chào', '🏃 Chạy đi']], ['Đồ chơi chơi xong, bé…', ['🧺 Cất vào giỏ', '🦶 Đá lung tung']], ['Buổi tối bé làm gì?', ['😴 Đi ngủ', '🏊 Đi bơi']], ['Ổ điện, bé có được sờ không?', ['🚫 Không', '✅ Có']]])
+};
+SUBJ.push(
+  { id: 'm3_nb', mn3: 1, name: 'Bé nhận biết', ic: '🌈', col: '#e11d48', units: [['#1', 'Nhà trẻ · Nhận biết'], ['m3a', 'Màu đỏ, vàng, xanh', M3.mau, '🎨'], ['m3b', 'Hình tròn, hình vuông', M3.hinh, '⚪'], ['m3c', 'To và nhỏ', M3.tonho, '🐘'], ['m3d', 'Đếm 1, 2, 3', m3Dem, '🖐️']] },
+  { id: 'm3_tg', mn3: 1, name: 'Thế giới quanh bé', ic: '🐶', col: '#16a34a', units: [['#1', 'Nhà trẻ · Tập nói, nhận biết đồ vật, con vật'], ['m3e', 'Tiếng kêu con vật', M3.tieng, '🐮'], ['m3f', 'Con vật đáng yêu', M3.convat, '🐰'], ['m3g', 'Quả và rau', M3.qua, '🍎'], ['m3h', 'Xe cộ', M3.xe, '🚗']] },
+  { id: 'm3_be', mn3: 1, name: 'Bé và gia đình', ic: '👨‍👩‍👦', col: '#2563eb', units: [['#1', 'Nhà trẻ · Bản thân, gia đình, thói quen tốt'], ['m3i', 'Cơ thể của bé', M3.cothe, '👀'], ['m3j', 'Đồ dùng của bé', M3.dodung, '🪥'], ['m3k', 'Gia đình bé', M3.giadinh, '👨‍👩‍👦'], ['m3l', 'Thói quen ngoan', M3.thoiquen, '🧼']] }
+);
+buildUnits();
+Object.assign(SRC, { m3_nb: 'Nhà trẻ (24–36 tháng) và mẫu giáo bé 3–4 tuổi theo Chương trình Giáo dục mầm non: nhận biết màu, hình, kích thước, số lượng 1–3.', m3_tg: 'Nhà trẻ – mẫu giáo bé: nhận biết con vật, rau quả, phương tiện, tập nói.', m3_be: 'Nhà trẻ – mẫu giáo bé: bản thân, gia đình, thói quen vệ sinh, lễ phép, an toàn.' });

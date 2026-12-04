@@ -41,14 +41,15 @@ SUBJ.push({ id: 'nc', name: 'Nâng cao', ic: '🚀', col: '#4f46e5', units: [
 buildUnits();
 
 /* ============ 🎮 TRÒ CHƠI ============ */
-const gKey = g => 'gBest_' + curSid() + '_' + g, gLv = () => LS.get('gLv_' + curSid(), Math.min(2, +progOf(stuL().find(x => x.id === curSid())) || 1));
+const gKey = g => 'gBest_' + curSid() + '_' + g, gLv = () => { const p = progOf(stuL().find(x => x.id === curSid())); return p === 'mn3' ? 0 : LS.get('gLv_' + curSid(), Math.min(2, +p || 1)); };
 const GAMES = [['mem', '🃏', 'Lật thẻ trí nhớ', 'Tìm các cặp giống nhau'], ['race', '⚡', 'Đua tính nhẩm', '60 giây, đúng càng nhiều càng giỏi'], ['spell', '🔤', 'Ghép chữ', 'Xếp chữ cái thành từ'],
   ['order', '🎈', 'Bấm số theo thứ tự', 'Bấm 1, 2, 3… thật nhanh'], ['odd', '🔍', 'Tìm hình khác', 'Hình nào không giống?'], ['patt', '🧩', 'Quy luật hình', 'Hình nào tiếp theo?']];
 const GFN = { mem: gMem, race: gRace, spell: gSpell, order: gOrder, odd: gOdd, patt: gPatt };
 function vGame() {
   const lv = gLv();
-  $('#v').innerHTML = `<div class="card"><div class="row" style="align-items:center"><b class="f">🎮 Chọn mức</b>${[1, 2].map(l => `<button class="btn s ${lv === l ? 'p' : 'o'}" data-lv="${l}">Lớp ${l}</button>`).join(' ')}</div></div>
-    <div class="ggrid">${GAMES.map(g => { const b = LS.get(gKey(g[0]), null); return `<button class="gm" data-g="${g[0]}"><span class="ic">${g[1]}</span><b>${g[2]}</b><span class="sm">${g[3]}</span>${b ? `<em>🏆 ${b}</em>` : ''}</button>`; }).join('')}</div>`;
+  const GL = lv === 0 ? GAMES.filter(g => ['mem', 'order', 'odd', 'count', 'listen', 'patt'].includes(g[0])) : GAMES;
+  $('#v').innerHTML = (lv === 0 ? '<div class="card"><b>🧸 Trò chơi cho bé 3 tuổi</b> <span class="mu sm">· dễ, ít hình, có cô đọc</span></div>' : `<div class="card"><div class="row" style="align-items:center"><b class="f">🎮 Chọn mức</b>${[1, 2].map(l => `<button class="btn s ${lv === l ? 'p' : 'o'}" data-lv="${l}">Lớp ${l}</button>`).join(' ')}</div></div>`) + `
+    <div class="ggrid">${GL.map(g => { const b = LS.get(gKey(g[0]), null); return `<button class="gm" data-g="${g[0]}"><span class="ic">${g[1]}</span><b>${g[2]}</b><span class="sm">${g[3]}</span>${b ? `<em>🏆 ${b}</em>` : ''}</button>`; }).join('')}</div>`;
   document.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { LS.set('gLv_' + curSid(), +b.dataset.lv); vGame(); });
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => GFN[b.dataset.g]());
 }
@@ -64,7 +65,7 @@ function gEnd(g, score, better, msg) {   // better(a,b): a tốt hơn b
 function gTimer(el, cb) { const t0 = Date.now(), id = setInterval(() => { if (!alive(el)) return clearInterval(id); cb((Date.now() - t0) / 1000, id); }, 200); return id; }
 
 function gMem() {
-  const n = gLv() === 1 ? 6 : 8, pool = shuf(['🐶', '🐱', '🐰', '🦊', '🐻', '🐼', '🐸', '🐵', '🦁', '🐯', '🐮', '🐷']).slice(0, n), cards = shuf([...pool, ...pool]);
+  const n = [3, 6, 8][gLv()], pool = shuf(['🐶', '🐱', '🐰', '🦊', '🐻', '🐼', '🐸', '🐵', '🦁', '🐯', '🐮', '🐷']).slice(0, n), cards = shuf([...pool, ...pool]);
   let open = [], done = 0, moves = 0, lock = false;
   gOpen('🃏 Lật thẻ trí nhớ', `<p class="mu c" id="gInfo">Lượt: 0</p><div class="mem c${n}">${cards.map((c, i) => `<button data-i="${i}"><span>${c}</span></button>`).join('')}</div>`, el => {
     el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
@@ -98,7 +99,7 @@ function gSpell() {
   gOpen('🔤 Ghép chữ', `<button class="spk" id="spS" style="float:right">🔊</button><div id="sp"></div>`, el => { el.querySelector('#spS').onclick = () => say(L[Math.min(k, L.length - 1)][0]); show(el); });
 }
 function gOrder() {
-  const n = gLv() === 1 ? 12 : 20, nums = shuf([...Array(n)].map((_, i) => i + 1)); let want = 1;
+  const n = [5, 12, 20][gLv()], nums = shuf([...Array(n)].map((_, i) => i + 1)); let want = 1;
   gOpen('🎈 Bấm số theo thứ tự', `<div class="row"><b class="f" id="ow">Bấm số 1</b><b id="ot">⏱ 0</b></div><div class="balls n${n}">${nums.map(x => `<button data-n="${x}" style="--h:${x * 37 % 360}">${x}</button>`).join('')}</div>`, el => {
     let sec = 0; const id = gTimer(el, t => { sec = t; el.querySelector('#ot').textContent = '⏱ ' + Math.floor(t); });
     el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { if (+b.dataset.n !== want) { beep(false); return; } b.classList.add('pop'); beep(true); want++;
@@ -107,7 +108,7 @@ function gOrder() {
 }
 const ODD = [['🍎', '🍅'], ['🐶', '🐺'], ['😀', '😃'], ['🌕', '🌝'], ['⭐', '🌟'], ['🚗', '🚙'], ['🐟', '🐠'], ['🌸', '💮'], ['🔵', '🟦'], ['🐱', '🐈'], ['🍊', '🍑'], ['🌲', '🌳']];
 function gOdd() {
-  let r = 0, t0 = Date.now(); const N = 8, size = gLv() === 1 ? 9 : 16;
+  let r = 0, t0 = Date.now(); const N = 8, size = [4, 9, 16][gLv()];
   const show = el => { if (r >= N) { const s = Math.round((Date.now() - t0) / 1000); return gEnd('odd', s, (a, b) => a < b, `Xong ${N} màn trong ${s} giây`); }
     const [a, b] = shuf(pick(ODD)), k = rnd(size);
     el.querySelector('#og').innerHTML = [...Array(size)].map((_, i) => `<button data-k="${i}">${i === k ? b : a}</button>`).join(''); el.querySelector('#or').textContent = `Màn ${r + 1}/${N}`;
@@ -118,7 +119,7 @@ function gOdd() {
 function gPatt() {
   let r = 0, ok = 0; const N = 8, SH = ['🔴', '🔵', '🟡', '🟢', '🟣', '⭐', '🔺', '🟧'];
   const show = el => { if (r >= N) return gEnd('patt', ok, (a, b) => a > b, `Đúng ${ok}/${N} câu`);
-    const len = gLv() === 1 ? 2 : pick([2, 3, 3]), base = shuf(SH).slice(0, len), seq = [...Array(len * 2 + 1)].map((_, i) => base[i % len]), ans = base[(len * 2 + 1) % len], o = shuf([...new Set([ans, ...shuf(SH)])].slice(0, 4));
+    const len = gLv() <= 1 ? 2 : pick([2, 3, 3]), base = shuf(SH).slice(0, len), seq = [...Array(len * 2 + 1)].map((_, i) => base[i % len]), ans = base[(len * 2 + 1) % len], o = shuf([...new Set([ans, ...shuf(SH)])].slice(0, 4));
     el.querySelector('#pg').innerHTML = `<div class="pseq">${seq.join(' ')} <b class="qm">?</b></div><div class="popts">${o.map(x => `<button data-p="${x}">${x}</button>`).join('')}</div><p class="mu c">Câu ${r + 1}/${N}</p>`;
     el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const y = b.dataset.p === ans; beep(y); if (y) ok++; r++; setTimeout(() => show(el), y ? 300 : 700); if (!y) b.classList.add('no'); });
   };

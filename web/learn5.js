@@ -90,9 +90,9 @@ Object.assign(NC, {
 /* ============ 🎮 Trò chơi thêm ============ */
 GAMES.push(['count', '🔢', 'Đếm nhanh', 'Có bao nhiêu hình?'], ['listen', '👂', 'Nghe và chọn', 'Nghe cô đọc, chọn hình đúng'], ['big', '⚖️', 'Số nào lớn hơn', 'Chọn thật nhanh trong 45 giây']);
 function gCount() {
-  let r = 0, ok = 0; const N = 8, max = gLv() === 1 ? 10 : 20, EM = ['🍎', '⭐', '🐟', '🌸', '🎈', '🐞', '🍓', '🚗'];
+  let r = 0, ok = 0; const N = 8, max = [3, 10, 20][gLv()], EM = ['🍎', '⭐', '🐟', '🌸', '🎈', '🐞', '🍓', '🚗'];
   const show = el => { if (r >= N) return gEnd('count', ok, (a, b) => a > b, `Đếm đúng ${ok}/${N} lần`);
-    const n = 3 + rnd(max - 2), e = pick(EM), q = numOpts(n, 1, max);
+    const n = max <= 3 ? 1 + rnd(3) : 3 + rnd(max - 2), e = pick(EM), q = max <= 3 ? (o => ({ o, a: o.indexOf(String(n)) }))(['1', '2', '3']) : numOpts(n, 1, max);
     el.querySelector('#cg').innerHTML = `<div class="cnt">${e.repeat(n)}</div><div class="popts">${q.o.map((x, i) => `<button data-o="${i}">${x}</button>`).join('')}</div><p class="mu c">Câu ${r + 1}/${N}</p>`;
     el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const y = +b.dataset.o === q.a; beep(y); if (y) ok++; else b.classList.add('no'); r++; setTimeout(() => show(el), y ? 300 : 700); });
   };
@@ -101,7 +101,7 @@ function gCount() {
 function gListen() {
   let r = 0, ok = 0; const N = 8, W = [...WORDS1, ...WORDS2];
   const show = el => { if (r >= N) return gEnd('listen', ok, (a, b) => a > b, `Nghe đúng ${ok}/${N} từ`);
-    const w = pick(W), o = shuf([w, ...shuf(W.filter(x => x[1] !== w[1])).slice(0, 3)]); say(w[0]);
+    const w = pick(W), o = shuf([w, ...shuf(W.filter(x => x[1] !== w[1])).slice(0, gLv() ? 3 : 1)]); say(w[0]);
     el.querySelector('#lg').innerHTML = `<p class="c"><button class="btn o" id="lS">🔊 Nghe lại</button></p><div class="odd s4">${o.map(x => `<button data-w="${x[0]}">${x[1]}</button>`).join('')}</div><p class="mu c">Câu ${r + 1}/${N}</p>`;
     el.querySelector('#lS').onclick = () => say(w[0]);
     el.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const y = b.dataset.w === w[0]; beep(y); if (y) ok++; else b.classList.add('no'); r++; setTimeout(() => show(el), y ? 400 : 900); });

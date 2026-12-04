@@ -14,13 +14,13 @@ const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (
 function clearLearnForm() {
   const L = stuL(); let sid = L.length === 1 ? L[0].id : '', age = '30';
   const draw = el => {
-    el.querySelector('#cS').innerHTML = [{ id: '', name: 'Tất cả' }, ...L].map(s => `<button class="chip ${sid === s.id ? 'on' : ''}" data-s="${s.id}">${h(s.name)}</button>`).join('');
-    el.querySelector('#cA').innerHTML = [['7', 'Cũ hơn 7 ngày'], ['30', 'Cũ hơn 30 ngày'], ['0', 'Toàn bộ']].map(a => `<button class="chip ${age === a[0] ? 'on' : ''}" data-a="${a[0]}">${a[1]}</button>`).join('');
+    el.querySelector('#cS').innerHTML = [{ id: '', name: 'Tất cả' }, ...L].map(s => `<button class="${sid === s.id ? 'on' : ''}" data-s="${s.id}">${h(s.name)}</button>`).join('');
+    el.querySelector('#cA').innerHTML = [['7', 'Cũ hơn 7 ngày'], ['30', 'Cũ hơn 30 ngày'], ['0', 'Toàn bộ']].map(a => `<button class="${age === a[0] ? 'on' : ''}" data-a="${a[0]}">${a[1]}</button>`).join('');
     el.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { sid = b.dataset.s; draw(el); });
     el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { age = b.dataset.a; draw(el); });
   };
   modal(`${head('🗑 Xóa kết quả học cũ')}<p class="mu">Xóa sao, điểm, lịch sử bài học để bé học lại từ đầu. Kỉ lục trò chơi và truyện đã đọc cũng được xóa khi chọn "Toàn bộ".</p>
-    <label>Học sinh</label><div class="chips" id="cS"></div><label>Phạm vi</label><div class="chips" id="cA"></div><div style="height:12px"></div>
+    <label>Học sinh</label><div class="qk" id="cS"></div><label>Phạm vi</label><div class="qk" id="cA"></div><div style="height:12px"></div>
     <button class="btn o w" id="cGo" style="color:var(--er)">🗑 Xóa</button>`, el => {
     draw(el);
     dblTap(el.querySelector('#cGo'), '🗑 Xóa', async () => {

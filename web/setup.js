@@ -163,7 +163,7 @@ function ttManager(sid, d, pick) {
     el.querySelectorAll('[data-k]').forEach(b => b.onclick = e => {
       if (e.target.closest('[data-rm]')) return;
       if (pick) { const c = b.querySelector('.pk'); if (e.target !== c) c.checked = !c.checked; c.checked ? sel.add(+c.dataset.i) : sel.delete(+c.dataset.i); return; }
-      const x = items[+b.dataset.k]; x.kind === 'ck' ? ttForm(x.t) : courseForm(x.c);
+      const x = items[+b.dataset.k]; x.kind === 'ck' ? ttForm(x.t) : htSlotForm(sid, d, x);
     });
     el.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { const x = items[+b.dataset.rm]; if (!(await confirmBox(`Xóa <b>${h(x.title)}</b> ${x.start}–${x.end} ${WD[d]}?`, 'Xóa'))) return ttManager(sid, d); delItems([x], d); ttManager(sid, d); });
     const q = id => el.querySelector('#' + id), on = (id, f) => { const b = q(id); if (b) b.onclick = f; };
@@ -172,7 +172,7 @@ function ttManager(sid, d, pick) {
     on('delDay', async () => { if (!(await confirmBox(`Xóa ${dayCk.length} tiết chính khóa ${WD[d]}?`, 'Xóa'))) return ttManager(sid, d); delCk(dayCk); ttManager(sid, d); });
     on('delAll', async () => { if (!(await confirmBox(`Xóa <b>toàn bộ ${allCk.length} tiết</b> chính khóa của ${h(SN(sid))} để nhập thời khóa biểu mới?<br><span class="mu">Lịch học thêm, điểm danh và học phí giữ nguyên.</span>`, 'Xóa hết'))) return ttManager(sid, d); delCk(allCk); toast('Đã xóa thời khóa biểu chính khóa', 'ok'); ttManager(sid, d); });
     on('nw', () => { const ck = items.filter(x => x.kind === 'ck'), last = ck[ck.length - 1], a = last ? HT.min(last.end) + 5 : 420; ttForm({ studentId: sid, d, start: HT.hhmm(a), end: HT.hhmm(a + 45) }); });
-    on('nc', () => courseList(sid));
+    on('nc', () => htSlotForm(sid, d));
     on('cp', () => {
       const src = dayCk;
       if (!src.length) return toast('Chưa có tiết chính khóa để chép', 'er');
@@ -328,3 +328,52 @@ function courseList(sid) {
   });
 }
 
+
+
+/* ===== Buổi học thêm trong thời khóa biểu: chọn lớp đã khai → chọn thứ → giờ → thời lượng → áp vào lịch ===== */
+function htSlotForm(sid, d, edit) {
+  const oldC = edit ? edit.c : null, oldT = edit ? edit.start : '';
+  const CS = activeCourses();
+  if (!CS.length) return modal(`${head('＋ Buổi học thêm')}<p>Chưa có lớp học thêm nào. Khai lớp trước (tên lớp, thầy cô, học phí), rồi áp vào thời khóa biểu.</p><button class="btn p w" id="mk">＋ Khai lớp học thêm mới</button>`, el => el.querySelector('#mk').onclick = () => { S.cSid = sid; courseForm(); });
+  let cid = oldC ? oldC.id : (CS.find(c => HT.list(c.studentIds).includes(sid)) || CS[0]).id;
+  const z0 = oldC ? (oldC.schedule || []).find(z => +z.d === d && z.t === oldT) || {} : {};
+  let days = new Set([d]), t = z0.t || (CS.find(c => c.id === cid).schedule || [])[0]?.t || '18:00', m = +(z0.m || CS.find(c => c.id === cid).defaultMin || 90);
+  const draw = el => {
+    const c = CS.find(x => x.id === cid), cur = (c.schedule || []).slice().sort((a, b) => a.d - b.d || (a.t < b.t ? -1 : 1));
+    el.querySelector('#hb').innerHTML = `
+      <label>1. Lớp học thêm</label><div class="qk">${CS.map(x => `<button class="${x.id === cid ? 'on' : ''}" data-c="${x.id}" ${oldC ? 'disabled' : ''}><span class="dot" style="background:${x.color}"></span>${h(x.name)}${x.teacher ? ' · ' + h(x.teacher) : ''}</button>`).join('')}
+        ${oldC ? '' : '<button id="mk">＋ Lớp mới</button>'}</div>
+      ${cur.length ? `<p class="mu sm">Lịch hiện có của lớp: ${cur.map(z => WDS[z.d] + ' ' + z.t).join(' · ')}</p>` : '<p class="mu sm">Lớp này chưa có lịch.</p>'}
+      <label>2. ${oldC ? 'Thứ' : 'Học vào các thứ (chọn được nhiều)'}</label><div class="qk">${[1, 2, 3, 4, 5, 6, 7].map(k => `<button class="${days.has(k) ? 'on' : ''}" data-dk="${k}">${WDS[k]}</button>`).join('')}</div>
+      <div class="row gap"><div class="f"><label>3. Giờ bắt đầu</label><input type="time" id="ht" value="${t}"></div>
+        <div class="f"><label>Kết thúc</label><input id="he" value="${HT.hhmm(HT.min(t) + m)}" disabled></div></div>
+      <label>4. Thời lượng</label><div class="qk">${[45, 60, 90, 120, 150].map(k => `<button class="${m === k ? 'on' : ''}" data-m="${k}">${k >= 60 ? (k / 60 + '').replace('.', ',') + ' giờ' : k + ' phút'}</button>`).join('')}</div>`;
+    el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cid = b.dataset.c; const cc = CS.find(x => x.id === cid); m = +(cc.defaultMin || m); draw(el); });
+    el.querySelectorAll('[data-dk]').forEach(b => b.onclick = () => { const k = +b.dataset.dk; if (oldC) days = new Set([k]); else days.has(k) && days.size > 1 ? days.delete(k) : days.add(k); draw(el); });
+    el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { m = +b.dataset.m; draw(el); });
+    const ti = el.querySelector('#ht'); ti.onchange = () => { t = ti.value || t; draw(el); };
+    const mk = el.querySelector('#mk'); if (mk) mk.onclick = () => { S.cSid = sid; courseForm(); };
+  };
+  modal(`${head(oldC ? '✎ Buổi học thêm' : '＋ Thêm buổi học thêm vào TKB')}<div id="hb"></div><div style="height:12px"></div>
+    <button class="btn p w" id="sv">${oldC ? 'Lưu thay đổi' : 'Áp vào thời khóa biểu'}</button>
+    ${oldC ? `<div class="row gap" style="margin-top:8px"><button class="btn o f" id="ed">⚙ Học phí, thầy cô của lớp</button><button class="btn o f" id="dl" style="color:var(--er)">🗑 Xóa buổi này</button></div>` : ''}
+    <p class="mu sm">Lịch học thêm là lịch chung của lớp: áp cho mọi học sinh trong lớp. Học sinh chưa có trong lớp sẽ được thêm vào lớp.</p>`, el => {
+    draw(el);
+    el.querySelector('#sv').onclick = () => {
+      const c = CS.find(x => x.id === cid), ids = HT.list(c.studentIds);
+      let sch = (c.schedule || []).slice();
+      if (oldC) sch = sch.filter(z => !(+z.d === d && z.t === oldT));
+      const clash = [];
+      days.forEach(k => { if (sch.some(z => +z.d === k && z.t === t)) return;
+        const busy = dayItems(sid, k).filter(x => !(x.kind === 'ht' && x.c.id === cid && x.start === oldT && k === d)).find(x => HT.min(x.start) < HT.min(t) + m && HT.min(t) < HT.min(x.end));
+        if (busy) clash.push(`${WDS[k]}: trùng ${busy.title} ${busy.start}–${busy.end}`);
+        sch.push({ d: k, t, m }); });
+      const x = Object.assign({}, c, { schedule: sch, studentIds: ids.includes(sid) ? ids : ids.concat(sid) });
+      mut('saveCourse', { course: x }, () => upsert('courses', Object.assign({}, x, { studentIds: x.studentIds.join(',') })));
+      toast(clash.length ? '⚠ Đã lưu, lưu ý ' + clash.join('; ') : `✅ Đã áp ${h(c.name)} vào ${[...days].map(k => WDS[k]).join(', ')} lúc ${t}`, clash.length ? 'er' : 'ok');
+      ttManager(sid, oldC ? [...days][0] : d);
+    };
+    const ed = el.querySelector('#ed'); if (ed) ed.onclick = () => courseForm(oldC);
+    const dl = el.querySelector('#dl'); if (dl) dblTap(dl, dl.textContent, () => { delItems([edit], d); toast('Đã xóa buổi học thêm', 'ok'); ttManager(sid, d); });
+  });
+}

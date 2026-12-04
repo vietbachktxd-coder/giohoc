@@ -1,2 +1,2 @@
-self.APP_VERSION = '2.16.0';
-self.APP_NOTES = 'Tìm kiếm toàn bộ phần mềm; chạy được khi không có mạng, tiết kiệm dữ liệu';
+self.APP_VERSION = '2.17.0';
+self.APP_NOTES = 'Mỗi học sinh một chương trình học; chọn học sinh cho toàn bộ phần mềm';

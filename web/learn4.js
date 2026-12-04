@@ -41,7 +41,7 @@ SUBJ.push({ id: 'nc', name: 'Nâng cao', ic: '🚀', col: '#4f46e5', units: [
 buildUnits();
 
 /* ============ 🎮 TRÒ CHƠI ============ */
-const gKey = g => 'gBest_' + curSid() + '_' + g, gLv = () => LS.get('gLv', 1);
+const gKey = g => 'gBest_' + curSid() + '_' + g, gLv = () => LS.get('gLv_' + curSid(), Math.min(2, +progOf(stuL().find(x => x.id === curSid())) || 1));
 const GAMES = [['mem', '🃏', 'Lật thẻ trí nhớ', 'Tìm các cặp giống nhau'], ['race', '⚡', 'Đua tính nhẩm', '60 giây, đúng càng nhiều càng giỏi'], ['spell', '🔤', 'Ghép chữ', 'Xếp chữ cái thành từ'],
   ['order', '🎈', 'Bấm số theo thứ tự', 'Bấm 1, 2, 3… thật nhanh'], ['odd', '🔍', 'Tìm hình khác', 'Hình nào không giống?'], ['patt', '🧩', 'Quy luật hình', 'Hình nào tiếp theo?']];
 const GFN = { mem: gMem, race: gRace, spell: gSpell, order: gOrder, odd: gOdd, patt: gPatt };
@@ -49,7 +49,7 @@ function vGame() {
   const lv = gLv();
   $('#v').innerHTML = `<div class="card"><div class="row" style="align-items:center"><b class="f">🎮 Chọn mức</b>${[1, 2].map(l => `<button class="btn s ${lv === l ? 'p' : 'o'}" data-lv="${l}">Lớp ${l}</button>`).join(' ')}</div></div>
     <div class="ggrid">${GAMES.map(g => { const b = LS.get(gKey(g[0]), null); return `<button class="gm" data-g="${g[0]}"><span class="ic">${g[1]}</span><b>${g[2]}</b><span class="sm">${g[3]}</span>${b ? `<em>🏆 ${b}</em>` : ''}</button>`; }).join('')}</div>`;
-  document.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { LS.set('gLv', +b.dataset.lv); vGame(); });
+  document.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { LS.set('gLv_' + curSid(), +b.dataset.lv); vGame(); });
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => GFN[b.dataset.g]());
 }
 function gOpen(title, html, mount) { modal(`${head(title)}<div class="gbox">${html}</div>`, mount); $('#modal .sh').classList.add('tall'); }

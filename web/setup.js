@@ -78,15 +78,16 @@ function vSetup() {
 /* ---------- Học sinh ---------- */
 function studentForm(s) {
   modal(`${head(s.id ? 'Sửa học sinh' : 'Thêm học sinh')}<label>Họ tên</label><input id="name" value="${h(s.name || '')}">
-    <div class="g2"><div><label>Lớp</label><input id="grade" value="${h(s.grade || '')}" placeholder="VD: 8A"></div><div><label>Trường</label><input id="school" value="${h(s.school || '')}"></div></div>
+    <div class="g2"><div><label>Lớp</label><input id="grade" value="${h(s.grade || '')}" placeholder="VD: 1A"></div><div><label>Trường</label><input id="school" value="${h(s.school || '')}"></div></div>
+    <label>📚 Chương trình học trong phần mềm</label><select id="prog">${PROGS.map(p => `<option value="${p[0]}" ${progOf(s) === p[0] ? 'selected' : ''}>${p[1]}</option>`).join('')}</select>
     <label>📍 Vị trí trường</label><div class="g2"><input id="schoolLat" placeholder="Vĩ độ" value="${h(s.schoolLat || '')}"><input id="schoolLng" placeholder="Kinh độ" value="${h(s.schoolLng || '')}"></div>
     <button class="btn o s" id="here" style="margin-top:6px">📍 Lấy vị trí hiện tại</button>
     <div style="height:14px"></div><div class="row">${s.id ? '<button class="btn er" id="del">Xóa</button>' : ''}<button class="btn p f" id="sv">Lưu</button></div>`, el => {
     el.querySelector('#here').onclick = async () => { const q = await getPos(); if (!q) return toast('Không lấy được vị trí', 'er'); el.querySelector('#schoolLat').value = q.lat.toFixed(6); el.querySelector('#schoolLng').value = q.lng.toFixed(6); };
     el.querySelector('#sv').onclick = () => {
-      const x = { id: s.id || cid(), name: val(el, 'name'), grade: val(el, 'grade'), school: val(el, 'school'), schoolLat: val(el, 'schoolLat'), schoolLng: val(el, 'schoolLng'), note: s.note || '', color: s.color || '', active: '1' };
+      const x = { id: s.id || cid(), prog: val(el, 'prog'), name: val(el, 'name'), grade: val(el, 'grade'), school: val(el, 'school'), schoolLat: val(el, 'schoolLat'), schoolLng: val(el, 'schoolLng'), note: s.note || '', color: s.color || '', active: '1' };
       if (!x.name) return toast('Nhập họ tên', 'er');
-      mut('saveStudent', { student: x }, () => upsert('students', x)); closeModal(); render();
+      LS.set('prog_' + x.id, x.prog); mut('saveStudent', { student: x }, () => upsert('students', x)); closeModal(); render();
     };
     const d = el.querySelector('#del'); if (d) d.onclick = async () => {
       if (!(await confirmBox(`Xóa học sinh <b>${h(s.name)}</b>? (Nếu đã có buổi học / thanh toán thì chỉ ẩn để giữ lịch sử.)`, 'Xóa'))) return;

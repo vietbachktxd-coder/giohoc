@@ -102,12 +102,12 @@ function viewLogin() {
   $('#reg').onclick = () => {
     if (!apiUrl() && !S.demo) return toast('Chưa có địa chỉ máy chủ', 'er');
     modal(`${head('Tạo tài khoản mới')}<p class="mu sm">Mỗi tài khoản có kho dữ liệu riêng (học sinh, lịch học, học phí…), không ai khác xem được. Sau đó bạn tự tạo tài khoản cho thầy cô, con trong tab Quản lý.</p>
-      <label>Họ tên của bạn</label><input id="name" autocomplete="name"><label>Tên con / học sinh</label><input id="child" placeholder="VD: Bé An">
+      <label>Họ tên của bạn</label><input id="name" autocomplete="name"><label>Tên con / học sinh</label><input id="child" placeholder="VD: Bé An"><label>Chương trình học</label><select id="prog"><option value="1">Lớp 1 – đầy đủ các môn</option><option value="2">Lớp 2 – nâng cao, ôn tập lớp 1</option></select>
       <label>Tên đăng nhập (không dấu, không cách)</label><input id="username" autocapitalize="off" autocomplete="username">
       <label>Mật khẩu (≥ 6 ký tự)</label><input id="password" type="password" autocomplete="new-password">
       <div style="height:12px"></div><button class="btn p w" id="sv">Tạo tài khoản & vào ngay</button>`, el => {
       el.querySelector('#sv').onclick = async e => {
-        busy(e.target, true); const r = await api('register', { name: val(el, 'name'), child: val(el, 'child'), username: val(el, 'username'), password: val(el, 'password') }); busy(e.target, false);
+        busy(e.target, true); const r = await api('register', { name: val(el, 'name'), child: val(el, 'child'), prog: val(el, 'prog'), grade: val(el, 'prog'), username: val(el, 'username'), password: val(el, 'password') }); busy(e.target, false);
         if (!r.ok) return toast(r.error, 'er'); closeModal(); toast(r.msg, 'ok'); LS.set('lastUser', val(el, 'username'));
         try { if (window.PasswordCredential) navigator.credentials.store(new PasswordCredential({ id: val(el, 'username'), password: val(el, 'password'), name: val(el, 'name') })); } catch (x) { }
         S.tab = 'setup'; setLogin(r); S.tab = 'setup';
@@ -176,7 +176,7 @@ const SN = id => ((S.data.allStudents || S.data.students).find(s => s.id === id)
 const activeCourses = () => S.data.courses.filter(c => isT(c.active));
 const pairs = () => { const o = []; activeCourses().forEach(c => HT.list(c.studentIds).forEach(sid => { if (S.data.students.some(s => s.id === sid) && (S.me.role !== 'hs' || S.me.studentId === sid)) o.push({ c, sid }); })); return o; };
 const openSessions = () => S.data.sessions.filter(s => s.start && !s.end && (s.status === 'co_mat' || s.status === 'hoc_bu'));
-const multiStudent = () => S.data.students.length > 1;
+let multiStudent = () => S.data.students.length > 1;
 
 function syncNative() {
   if (!NATIVE) return;
@@ -366,7 +366,7 @@ function sessionForm(s) {
 const nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
 const mapLink = (lat, lng) => +lat && +lng ? `<a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noopener">📍 Bản đồ</a>` : '';
 const Stu = id => S.data.students.find(s => s.id === id) || {};
-const myStudents = () => S.data.students.filter(s => isT(s.active) && (S.me.role !== 'hs' || s.id === S.me.studentId));
+let myStudents = () => S.data.students.filter(s => isT(s.active) && (S.me.role !== 'hs' || s.id === S.me.studentId));
 
 /* Mọi lịch của 1 học sinh trong 1 thứ: chính khóa + học thêm */
 function dayItems(sid, d) {

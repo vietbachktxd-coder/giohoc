@@ -219,3 +219,5 @@ pre.ocr{white-space:pre-wrap;font-size:11px;max-height:160px;overflow:auto;backg
 .card.up{background:#fff7ed;border:1px solid #fed7aa}:root[data-theme=dark] .card.up{background:#3b2410;border-color:#7c2d12}
 #netBar{position:fixed;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:55;background:#334155;color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;text-align:center}
 .gres .gh{font-weight:700;font-size:13px;margin:12px 0 2px;color:var(--p)}.gi{font-size:22px;width:30px;text-align:center}
+.who{margin-left:6px;border:0;border-radius:14px;padding:4px 10px;background:#ffffff26;color:inherit;font-weight:700;font-size:13px;max-width:44vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.progbar{font-size:13px;margin:0 2px 8px;color:var(--mu)}.progbar u{color:var(--p);cursor:pointer;margin-left:4px}

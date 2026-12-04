@@ -11,7 +11,7 @@ var HT = (function () {
 
   var SCHEMA = {
     users: ['id', 'tid', 'username', 'name', 'role', 'pass', 'studentId', 'courseIds', 'phone', 'active', 'mustChange', 'createdAt', 'prefs', 'fails', 'lockUntil'],
-    students: ['id', 'tid', 'name', 'grade', 'note', 'color', 'active', 'school', 'schoolLat', 'schoolLng', 'learnMax', 'learnBreak'],
+    students: ['id', 'tid', 'name', 'grade', 'note', 'color', 'active', 'school', 'schoolLat', 'schoolLng', 'learnMax', 'learnBreak', 'prog'],
     timetable: ['id', 'tid', 'studentId', 'd', 'start', 'end', 'subject', 'teacher', 'room', 'note'],
     menus: ['id', 'tid', 'studentId', 'd', 'meal', 'dishes', 'note'],
     teachers: ['id', 'tid', 'name', 'phone', 'subject', 'note'],
@@ -418,7 +418,7 @@ var HT = (function () {
     A.saveStudent = secured(function (p) {
       var x = p.student || {}; if (!str(x.name)) return err('Nhập tên học sinh');
       var o = { name: str(x.name), grade: str(x.grade), note: str(x.note), color: str(x.color), active: x.active === undefined || isT(x.active) ? '1' : '0',
-        school: str(x.school), schoolLat: str(x.schoolLat), schoolLng: str(x.schoolLng), learnMax: str(x.learnMax), learnBreak: str(x.learnBreak) };
+        school: str(x.school), schoolLat: str(x.schoolLat), schoolLng: str(x.schoolLng), learnMax: str(x.learnMax), learnBreak: str(x.learnBreak), prog: str(x.prog) };
       var s = x.id ? find('students', x.id) : null;
       if (s) upd('students', s, o); else { o.id = x.id; s = ins('students', o); }
       return { ok: true, student: s };
@@ -518,7 +518,7 @@ var HT = (function () {
       setTid(env.uid() + env.uid());
       var n = env.now();
       var u = ins('users', { username: un, name: str(p.name), role: 'ph', pass: mkPass(str(p.password)), studentId: '', courseIds: '', phone: str(p.phone), active: '1', mustChange: '0', createdAt: n.iso });
-      ins('students', { name: str(p.child) || 'Con', grade: '', note: '', color: '#2563eb', active: '1', school: '', schoolLat: '', schoolLng: '' });
+      ins('students', { name: str(p.child) || 'Con', grade: str(p.grade), prog: str(p.prog || p.grade || '1'), note: '', color: '#2563eb', active: '1', school: '', schoolLat: '', schoolLng: '' });
       ['Toán', 'Ngữ văn', 'Tiếng Anh', 'Khoa học tự nhiên', 'Lịch sử và Địa lý', 'GDCD', 'Tin học', 'Công nghệ', 'Giáo dục thể chất', 'Nghệ thuật'].forEach(function (x, i) { ins('subjects', { name: x, teacher: '', room: '', color: ['#e11d48', '#2563eb', '#16a34a', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#65a30d'][i % 8], note: '' }); });
       var tok = env.uid() + env.uid() + env.uid();
       db.insert('tokens', { token: tok, userId: u.id, createdAt: n.iso, device: str(p.device).slice(0, 80), exp: n.ms + 180 * 86400000 });

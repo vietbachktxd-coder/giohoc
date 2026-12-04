@@ -57,8 +57,7 @@ function vSetup() {
     const fees = (D.schoolfees || []).filter(f => f.studentId === s.id && isT(f.active));
     html += `<details class="card tree" open><summary><span style="font-size:22px">🧒</span><b class="f">${h(s.name)}</b><span class="mu">${h([s.grade, s.school].filter(Boolean).join(' · '))}</span><button class="btn s o" data-es="${s.id}">✎</button></summary>
       ${tree('🏫', 'Thời khóa biểu', tt.length || cs.length ? `${tt.length} tiết chính khóa · ${cs.reduce((a, c) => a + (c.schedule || []).length, 0)} buổi học thêm / tuần` : 'Chưa khai báo', 'tt:' + s.id)}
-      ${tree('📚', 'Lớp học thêm & đơn giá', cs.map(c => h(c.name) + ' (' + modeText(c) + ')').join(' · ') || 'Chưa có lớp', 'co:' + s.id)}
-      ${tree('💵', 'Học phí chính khóa', fees.map(f => h(f.name) + ' ' + money(f.amount)).join(' · ') || 'Chưa có khoản thu', 'fe:' + s.id)}
+      ${tree('📚', 'Học thêm', cs.map(c => h(c.name) + ' (' + modeText(c) + ')').join(' · ') || 'Chưa có lớp', 'co:' + s.id)}
       ${tree('🍱', 'Thực đơn', n((D.menus || []).filter(m => !m.studentId || m.studentId === s.id)) + ' món trong tuần', 'me:' + s.id)}</details>`;
   });
   html += `<button class="btn o w" id="addSt" style="margin-bottom:12px">＋ Thêm học sinh</button>

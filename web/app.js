@@ -446,7 +446,7 @@ function bindViews() {
 }
 /* ---- Nhắc lịch học: lưu theo tài khoản trên máy chủ ---- */
 const RM_OPT = [10, 30];
-function rmPrefs() { const p = (S.me && S.me.prefs) || {}; return { on: p.on !== false, before: p.before || [30, 10], ck: !!p.ck }; }
+function rmPrefs() { const p = (S.me && S.me.prefs) || {}; return { on: p.on !== false, before: p.before || [30, 10], ck: p.ck !== false }; }
 function remindForm() {
   const p = rmPrefs();
   modal(`${head('⏰ Nhắc lịch học')}<label class="chk"><input type="checkbox" id="on" ${p.on ? 'checked' : ''}>Bật nhắc lịch trên điện thoại</label>
@@ -741,7 +741,7 @@ function exportCsv(B) {
 function vSetup() {
   const D = S.data, n = x => (x || []).length;
   const steps = [[D.students.some(x => x.name !== 'Con'), 'Học sinh'], [n(D.subjects) > 0, 'Môn học'], [n(D.timetable) > 0, 'Thời khóa biểu'],
-    [D.courses.some(c => +c.rate || +c.monthlyFee), 'Lớp học thêm & đơn giá'], [n(D.schoolfees) > 0, 'Học phí chính khóa'], [D.users.length > 1, 'Tài khoản']];
+    [D.courses.some(c => +c.rate || +c.monthlyFee), 'Học thêm'], [n(D.schoolfees) > 0, 'Học phí chính khóa'], [D.users.length > 1, 'Tài khoản']];
   const done = steps.filter(x => x[0]).length;
   const row = (id, ic, t, sub, cnt) => `<div id="${id}"><span style="font-size:22px">${ic}</span><div class="f"><b>${t}</b><div class="mu">${sub}</div></div><span class="chip">${cnt}</span>›</div>`;
   $('#v').innerHTML = (done < steps.length ? `<div class="card"><h3>🚀 Thiết lập ban đầu · ${done}/${steps.length}</h3><div style="background:#e2e8f0;border-radius:8px;height:8px"><div style="width:${done / steps.length * 100}%;height:100%;background:var(--p);border-radius:8px"></div></div>
@@ -752,8 +752,8 @@ function vSetup() {
       ${row('sTT', '🗓', 'Thời khóa biểu chính khóa', 'Các tiết học ở trường theo thứ', n(D.timetable))}
       ${row('sMenu', '🍱', 'Thực đơn', 'Bữa sáng, trưa, xế, tối theo thứ', n(D.menus))}</div></div>
     <div class="card"><h3>Học thêm & học phí</h3><div class="list-a">
-      ${row('sCourse', '📚', 'Lớp học thêm & đơn giá', 'Giáo viên, lịch học, cách tính tiền, vị trí', D.courses.filter(c => isT(c.active)).length)}
-      ${row('sFee', '🏫', 'Học phí chính khóa', 'Học phí trường, bán trú, BHYT, tiền ăn…', n((D.schoolfees || []).filter(f => isT(f.active))))}</div></div>
+      ${row('sCourse', '📚', 'Học thêm', 'Giáo viên, lịch học, cách tính tiền, vị trí', D.courses.filter(c => isT(c.active)).length)}
+</div></div>
     <p class="mu sm c">Tài khoản người dùng, nhắc lịch, sao lưu: tab 🛠 Quản lý.</p>`;
   const on = (id, f) => { const e = $('#' + id); if (e) e.onclick = f; };
   on('sStud', studentList); on('sSub', subjectList); on('sTT', () => ttManager()); on('sMenu', () => menuManager()); on('sCourse', courseList); on('sFee', feeList);
@@ -826,7 +826,7 @@ async function vSchool() {
       <div class="r"><b>${money(b.total)}</b><div class="sm ${b.due > 0 ? 'due' : 'paid'}">${b.due > 0 ? 'Còn ' + money(b.due) : '✔ Đã đủ'}</div></div></div>
       ${b.pays.length ? `<div class="sm" style="margin-top:6px">${b.pays.map(p => `<div class="row"><span class="f">${p.type === 'dc' ? '± ' + h(p.note || 'Điều chỉnh') : '💵 ' + dmy(p.date) + (p.method ? ' · ' + h(p.method) : '')}</span><b>${money(p.amount)}</b>${S.me.role === 'ph' ? `<button class="btn s o" data-dp="${p.id}">✕</button>` : ''}</div>`).join('')}</div>` : ''}
       ${S.me.role === 'ph' ? `<div class="row gap" style="margin-top:8px"><button class="btn ok s" data-pay="${i}">💵 Đã nộp</button><button class="btn o s" data-adj="${i}">± Điều chỉnh</button></div>` : ''}</div>`).join('')
-    || `<div class="card empty">Tháng này không có khoản thu chính khóa${S.me.role === 'ph' ? '.<br>Khai báo ở ⚙ Thiết lập → Học phí chính khóa.' : ''}</div>`;
+    || `<div class="card empty">Tháng này không có khoản thu chính khóa${S.me.role === 'ph' ? '.<br>Bấm <b>✍ Nhập tay</b> ở trên để khai báo khoản thu.' : ''}</div>`;
   $('#v').innerHTML = html; bindMonth(vSchool);
   document.querySelectorAll('[data-pay]').forEach(x => x.onclick = () => payForm(K[+x.dataset.pay], 'tt'));
   document.querySelectorAll('[data-adj]').forEach(x => x.onclick = () => payForm(K[+x.dataset.adj], 'dc'));
@@ -843,7 +843,7 @@ function vMore() {
   html += `<div class="card"><div class="list-a" id="mMain">
       <div id="mRem">⏰ <span class="f">Nhắc lịch học</span><span class="mu">${rmPrefs().on ? 'trước ' + rmPrefs().before.join(', ') + ' phút' : 'Tắt'}</span></div>
       ${NATIVE ? '<div id="mUpd">⬆ <span class="f">Kiểm tra cập nhật</span><span class="mu">' + NATIVE.versionName + '</span></div>' : `<div id="mApk">📱 <span class="f">Cài app lên điện thoại</span><span class="mu">›</span></div>`}</div></div>
-    <details class="card more2"><summary>⋯ Chức năng khác</summary><div class="list-a">
+    ${ph ? '<details class="card more2"><summary>⋯ Chức năng quản trị</summary>' : '<div class="card">'}<div class="list-a">
       ${ph ? `<div id="mUser">👤 <span class="f">Tài khoản người dùng</span><span class="mu">${S.data.users.length} ›</span></div>
       <div id="mClr">🗑 <span class="f">Xóa kết quả học cũ</span><span class="mu">›</span></div>
       <div id="mFix">🧹 <span class="f">Dọn dữ liệu lỗi</span><span class="mu">›</span></div>
@@ -851,8 +851,8 @@ function vMore() {
       <div id="mName">✏ <span class="f">Tên phần mềm</span><span class="mu">${h(S.data.appName)}</span></div>` : ''}
       <div id="mPass">🔑 <span class="f">Đổi mật khẩu</span></div>
       ${S.demo ? '<div id="mReset">♻ <span class="f">Xóa dữ liệu dùng thử</span></div>' : ''}
-      <div id="mOut" style="color:var(--er)">⎋ <span class="f">Đăng xuất</span></div></div></details>
-    <p class="mu c sm">🔒 Mật khẩu mã hóa riêng từng tài khoản · khóa 15 phút nếu nhập sai 5 lần · phiên đăng nhập hết hạn sau 180 ngày<br>Giờ học ${APPV}${S.demo ? ' · dùng thử' : ''}</p>`;
+      <div id="mOut" style="color:var(--er)">⎋ <span class="f">Đăng xuất</span></div></div>${ph ? '</details>' : '</div>'}
+    <p class="mu c sm">${ph ? '🔒 Mật khẩu mã hóa riêng từng tài khoản · khóa 15 phút nếu nhập sai 5 lần · phiên đăng nhập hết hạn sau 180 ngày<br>' : ''}Giờ học ${APPV}${S.demo ? ' · dùng thử' : ''}</p>`;
   $('#v').innerHTML = html;
   const on = (id, f) => { const e = $('#' + id); if (e) e.onclick = f; };
   on('pend', userList); on('mUser', userList); on('mPass', () => changePass(false)); on('mOut', () => logout()); on('mRem', remindForm);

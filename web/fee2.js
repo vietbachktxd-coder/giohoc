@@ -39,7 +39,7 @@ function parseReceipt(txt) {
   const nt = L.find(l => /n[ộo]i dung|l[ýy] do|v[ềe] kho[ảa]n|di[ễe]n gi[ảa]i/i.test(l)); if (nt) out.note = nt.replace(/^.*?(n[ộo]i dung|l[ýy] do( n[ộo]p)?|v[ềe] kho[ảa]n|di[ễe]n gi[ảa]i)\s*[:.]?\s*/i, '');
   return out;
 }
-async function scanReceipt(pre) {
+async function scanReceipt(pre, kind) {
   const f = await pickImage(); if (!f) return;
   const big = await shrink(f, 1600, .85), small = await shrink(f, 900, .6);
   modal(`${head('📷 Đang đọc phiếu thu…')}<img src="${small}" class="rimg"><p class="c" id="ocrP">⏳ Đang tải bộ nhận dạng chữ…</p>`);
@@ -49,15 +49,16 @@ async function scanReceipt(pre) {
     const r = await Tz.recognize(big, 'vie', { logger: m => { const e = $('#ocrP'); if (e && m.status === 'recognizing text') e.textContent = '🔎 Đang nhận dạng chữ… ' + Math.round(m.progress * 100) + '%'; } });
     raw = r.data.text || ''; info = parseReceipt(raw);
   } catch (e) { toast((e && e.message) || 'Không đọc được chữ trên ảnh, anh nhập tay giúp', 'er'); }
-  receiptForm(Object.assign(info, { img: small, raw }), pre);
+  receiptForm(Object.assign(info, { img: small, raw }), pre, kind);
 }
-async function receiptForm(R, pre) {
+async function receiptForm(R, pre, kind) {
+  kind = kind || (S.tab === 'fee' ? 'ht' : 'ck');
   if (!S.bill || S.bill.month !== S.month) { const r = await api('bill', { month: S.month }); if (r.ok) S.bill = r; }
-  const K = (S.bill && S.bill.school) || [], txt = ((R.raw || '') + ' ' + (R.note || '')).toLowerCase();
+  const K = ((S.bill && (kind === 'ht' ? S.bill.bills : S.bill.school)) || []).map(b => Object.assign({ name: b.feeId ? b.name : C(b.courseId).name }, b)), txt = ((R.raw || '') + ' ' + (R.note || '')).toLowerCase();
   const sc = b => String(b.name || '').toLowerCase().split(/\s+/).filter(w => w.length > 2 && txt.includes(w)).length * 10 + (b.due > 0 ? 1 : 0) + (R.amount && Math.abs(b.due - R.amount) < 1 ? 5 : 0);
   let pick = pre != null ? pre : K.reduce((bi, b, i) => sc(b) > sc(K[bi]) ? i : bi, 0);
-  modal(`${head('🧾 Phiếu thu học phí chính khóa')}<img src="${R.img}" class="rimg" id="rI">
-    ${K.length ? `<label>Khoản thu</label><select id="rK">${K.map((b, i) => `<option value="${i}" ${i === pick ? 'selected' : ''}>${h(b.name)}${multiStudent() ? ' · ' + h(SN(b.studentId)) : ''} · còn ${money(b.due)}</option>`).join('')}</select>` : '<p class="warn">Chưa khai báo khoản thu chính khóa tháng này. Phiếu vẫn được lưu vào kho.</p>'}
+  modal(`${head(kind === 'ht' ? '🧾 Phiếu thu học phí học thêm' : '🧾 Phiếu thu học phí chính khóa')}${R.img ? `<img src="${R.img}" class="rimg" id="rI">` : ""}
+    ${K.length ? `<label>Khoản thu</label><select id="rK">${K.map((b, i) => `<option value="${i}" ${i === pick ? 'selected' : ''}>${h(b.name)}${multiStudent() ? ' · ' + h(SN(b.studentId)) : ''} · còn ${money(b.due)}</option>`).join('')}</select>` : `<p class="warn">Chưa có khoản thu ${kind === 'ht' ? 'học thêm' : 'chính khóa'} tháng này. Phiếu vẫn được lưu vào kho.</p>`}
     <div class="g2"><div><label>Số tiền (đ)</label><input id="rA" class="money" inputmode="numeric" value="${R.amount ? fmtN(R.amount) : ''}"></div><div><label>Ngày nộp</label><input id="rD" type="date" value="${R.date || today()}"></div></div>
     <div class="g2"><div><label>Số phiếu</label><input id="rN" value="${h(R.no || '')}"></div><div><label>Hình thức</label><select id="rM"><option>Tiền mặt</option><option>Chuyển khoản</option></select></div></div>
     <label>Nội dung</label><input id="rT" value="${h(R.note || '')}" placeholder="VD: Học phí tháng 12, tiền ăn bán trú…">
@@ -70,9 +71,9 @@ async function receiptForm(R, pre) {
       busy(e.target, true); let pid = cid();
       if (b) { const r = await api('savePayment', { payment: { feeId: b.feeId, courseId: b.courseId, studentId: b.studentId, month: S.month, type: 'tt', amount: am, date: val(el, 'rD'), method: val(el, 'rM'), note } });
         if (!r.ok) { busy(e.target, false); return toast(r.error, 'er'); } pid = r.id || (r.payment && r.payment.id) || pid; }
-      try { await RDB.put(pid, R.img); } catch (x) { }
+      if (R.img) try { await RDB.put(pid, R.img); } catch (x) { }
       const L = rList(); L.unshift({ id: pid, at: new Date().toISOString(), date: val(el, 'rD'), amount: am, no: val(el, 'rN'), note: val(el, 'rT'), fee: b ? b.name : '', sid: b ? b.studentId : '', month: S.month, method: val(el, 'rM') }); LS.set(rKey(), L);
-      closeModal(); toast('✅ Đã lưu phiếu thu và cập nhật học phí', 'ok'); S.bill = S.sum = null; if (S.tab === 'school') vSchool();
+      closeModal(); toast('✅ Đã lưu phiếu thu và cập nhật học phí', 'ok'); S.bill = S.sum = null; render();
     };
   });
 }
@@ -93,14 +94,53 @@ function receiptArchive() {
         dblTap(e2.querySelector('#dl'), '🗑 Xóa phiếu', async () => { LS.set(rKey(), rList().filter(z => z.id !== r.id)); try { await RDB.del(r.id); } catch (e) { } toast('Đã xóa phiếu khỏi kho (khoản đã nộp trong học phí giữ nguyên)', 'ok'); receiptArchive(); }); }); });
   });
 }
-/* Gắn vào tab Học phí → Chính khóa */
-const _vSchoolF = vSchool;
-vSchool = async function () {
-  await _vSchoolF();
-  if (S.tab !== 'school' || S.me.role !== 'ph' || $('#rBar')) return;
+/* Thanh công cụ trên cả Học thêm và Chính khóa: Quét phiếu · Nhập tay · Kho phiếu */
+function feeBar(kind) {
+  if (S.me.role !== 'ph' || $('#rBar')) return;
   const nav = $('#v .card'); if (!nav) return;
-  nav.insertAdjacentHTML('beforebegin', `<div class="row gap" id="rBar" style="margin-bottom:10px"><button class="btn p f" id="rScan">📷 Quét phiếu thu</button><button class="btn o f" id="rArc">🗂 Kho phiếu (${rList().length})</button></div>`);
-  $('#rScan').onclick = () => scanReceipt(); $('#rArc').onclick = receiptArchive;
-  document.querySelectorAll('[data-pay]').forEach(b => b.insertAdjacentHTML('afterend', `<button class="btn o s" data-scan="${b.dataset.pay}">📷 Quét phiếu</button>`));
-  document.querySelectorAll('[data-scan]').forEach(b => b.onclick = () => scanReceipt(+b.dataset.scan));
+  nav.insertAdjacentHTML('beforebegin', `<div class="row gap" id="rBar" style="margin-bottom:8px"><button class="btn p f s" id="rScan">📷 Quét phiếu</button><button class="btn o f s" id="rHand">✍ Nhập tay</button><button class="btn o f s" id="rArc">🗂 Kho (${rList().length})</button></div>`);
+  $('#rScan').onclick = () => scanReceipt(null, kind); $('#rArc').onclick = receiptArchive; $('#rHand').onclick = () => handEntry(kind);
+  document.querySelectorAll('[data-pay]').forEach(b => b.insertAdjacentHTML('afterend', `<button class="btn o s" data-scan="${b.dataset.pay}">📷 Quét</button>`));
+  document.querySelectorAll('[data-scan]').forEach(b => b.onclick = () => scanReceipt(+b.dataset.scan, kind));
+}
+function handEntry(kind) {
+  const K = (S.bill && (kind === 'ht' ? S.bill.bills : S.bill.school)) || [], sid = S.filter.s || (S.data.students[0] || {}).id;
+  modal(`${head('✍ Nhập tay')}<div class="list-a">
+    ${K.length ? `<div id="hP">💵 <span class="f"><b>Ghi khoản đã nộp</b><div class="mu sm">Chọn khoản rồi nhập số tiền, ngày nộp</div></span>›</div>` : ''}
+    <div id="hR">🧾 <span class="f"><b>Lưu phiếu thu không cần ảnh</b><div class="mu sm">Nhập số phiếu, số tiền, nội dung vào kho phiếu</div></span>›</div>
+    ${kind === 'ht' ? `<div id="hC">📚 <span class="f"><b>Học thêm: lớp, đơn giá, cách tính tiền</b><div class="mu sm">Thêm hoặc sửa lớp học thêm</div></span>›</div>`
+      : `<div id="hF">🏫 <span class="f"><b>Khai báo khoản thu chính khóa</b><div class="mu sm">Học phí trường, bán trú, tiền ăn, BHYT…</div></span>›</div>`}</div>`, el => {
+    const on = (id, f) => { const e = el.querySelector('#' + id); if (e) e.onclick = f; };
+    on('hP', () => modal(`${head('💵 Chọn khoản')}<div class="list-a">${K.map((b, i) => `<div data-k="${i}"><span class="f"><b>${h(b.feeId ? b.name : C(b.courseId).name)}</b>${multiStudent() ? ' · ' + h(SN(b.studentId)) : ''}<div class="mu sm">Còn ${money(b.due)}</div></span>›</div>`).join('')}</div>`, e2 => e2.querySelectorAll('[data-k]').forEach(d => d.onclick = () => payForm(K[+d.dataset.k], 'tt'))));
+    on('hR', () => receiptForm({ amount: 0, date: today(), no: '', note: '', img: '', raw: '' }, null, kind));
+    on('hC', () => courseList(sid)); on('hF', () => feeList(sid));
+  });
+}
+const _vSchoolF = vSchool; vSchool = async function () { await _vSchoolF(); if (S.tab === 'school') feeBar('ck'); };
+const _vFeeF = vFee; vFee = async function () { await _vFeeF(); if (S.tab === 'fee') feeBar('ht'); };
+
+/* ============ 🔔 Lịch học sắp tới lên nút chuông (điện thoại: nhắc bằng thông báo của máy) ============ */
+function upcoming() {
+  if (!S.data || !S.me) return [];
+  const n = new Date(), mm = n.getHours() * 60 + n.getMinutes(), d = HT.dow(today()), out = [];
+  myStudents().forEach(st => dayItems(st.id, d).forEach(x => { const m0 = HT.min(x.start); if (m0 >= mm - 5 && m0 - mm <= 180) out.push(Object.assign({ sn: st.name, key: today() + st.id + x.title + x.start, left: m0 - mm }, x)); }));
+  return out.sort((a, b) => a.left - b.left);
+}
+function bellUpd() {
+  const b = $('#bell'); if (!b || !S.data) return;
+  const seen = LS.get('upSeen', {}), up = upcoming().filter(x => !seen[x.key]).length, u = (S.data.unread || 0) + up;
+  b.innerHTML = '🔔' + (u ? `<b>${u > 9 ? '9+' : u}</b>` : ''); b.classList.toggle('ring', up > 0);
+}
+const _renderN = render; render = function () { _renderN(); bellUpd(); };
+setInterval(bellUpd, 60000);
+const _showN = showNotifs;
+showNotifs = function () {
+  const up = upcoming(), seen = LS.get('upSeen', {}); up.forEach(x => seen[x.key] = 1); LS.set('upSeen', seen);
+  _showN();
+  const m = $('#modal .sh'); if (!m) return;
+  const perm = !NATIVE && window.Notification && Notification.permission === 'default';
+  m.querySelector('h2, .hd, header')?.insertAdjacentHTML('afterend', `${up.length ? `<div class="card up"><b>⏰ Lịch học sắp tới hôm nay</b>${up.map(x => `<div class="item"><div class="bar" style="background:${x.color}"></div><div class="f"><b>${x.start} · ${h(x.title)}</b> <span class="chip">${x.kind === 'ck' ? 'Chính khóa' : 'Học thêm'}</span><div class="mu sm">${multiStudent() ? h(x.sn) + ' · ' : ''}${x.left > 0 ? 'còn ' + (x.left >= 60 ? Math.floor(x.left / 60) + ' giờ ' : '') + (x.left % 60 ? x.left % 60 + ' phút' : '') : 'đang đến giờ'}</div></div></div>`).join('')}</div>` : ''}
+    ${perm ? '<button class="btn o w s" id="npm" style="margin-bottom:8px">🔔 Bật thông báo lịch học trên máy này</button>' : ''}`);
+  const b = $('#npm'); if (b) b.onclick = () => Notification.requestPermission().then(() => { b.remove(); toast('Đã bật thông báo', 'ok'); });
+  bellUpd();
 };

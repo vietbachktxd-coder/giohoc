@@ -511,7 +511,7 @@ function menuForm(m) {
     <div class="g2"><div><label>Thứ</label><select id="d">${[1, 2, 3, 4, 5, 6, 7].map(d => `<option value="${d}" ${+m.d === d ? 'selected' : ''}>${WD[d]}</option>`).join('')}</select></div>
     <div><label>Bữa</label><select id="meal">${Object.keys(HT.MEAL).map(k => `<option value="${k}" ${m.meal === k ? 'selected' : ''}>${HT.MEAL[k]}</option>`).join('')}</select></div></div>
     <label>Món ăn</label><input id="dishes" value="${h(m.dishes || '')}" placeholder="VD: Cơm, cá kho, canh chua">
-    ${st.length > 1 ? `<label>Cho học sinh</label><select id="sid"><option value="">Tất cả</option>${st.map(s => `<option value="${s.id}" ${s.id === m.studentId ? 'selected' : ''}>${h(s.name)}</option>`).join('')}</select>` : ''}
+    ${st.length > 1 ? `<label>Cho học sinh</label><select id="sid"><option value="">Tất cả</option>${st.map(s => `<option value="${s.id}" ${s.id === m.studentId ? 'selected' : ''}>${h(s.name)}</option>`).join('')}</select>` : `<input type="hidden" id="sid" value="${(st[0] || {}).id || ''}">`}
     <label>Ghi chú (dinh dưỡng, dị ứng…)</label><input id="note" value="${h(m.note || '')}">
     <div style="height:12px"></div><div class="row">${m.id ? '<button class="btn er" id="del">Xóa</button>' : ''}<button class="btn p f" id="sv">Lưu</button></div>`, el => {
     el.querySelector('#sv').onclick = async () => { const r = await api('saveMenu', { item: { id: m.id, d: +val(el, 'd'), meal: val(el, 'meal'), dishes: val(el, 'dishes'), studentId: val(el, 'sid'), note: val(el, 'note') } }); if (!r.ok) return toast(r.error, 'er'); await reload(); menuManager(+val(el, 'd')); };
@@ -883,7 +883,7 @@ function courseList(sid) {
 }
 function courseForm(c) {
   const isNew = !c;
-  c = c || { name: '', teacher: '', mode: 'buoi', rate: '', monthlyFee: '', roundMin: 15, minMin: 0, defaultMin: 90, schedule: [], studentIds: S.cSid || S.data.students.map(s => s.id).join(','),
+  c = c || { name: '', teacher: '', mode: 'buoi', rate: '', monthlyFee: '', roundMin: 15, minMin: 0, defaultMin: 90, schedule: [], studentIds: S.cSid || ((typeof curStu === 'function' && curStu()) ? curStu().id : S.data.students.map(s => s.id).join(',')),
     chargeExcused: '0', chargeUnexcused: '1', radius: 150, requireGps: '0', active: '1', color: COLORS[S.data.courses.length % COLORS.length] };
   const sch = (c.schedule || []).slice(), sids = HT.list(c.studentIds);
   modal(`${head(isNew ? 'Thêm lớp học' : 'Sửa lớp học')}

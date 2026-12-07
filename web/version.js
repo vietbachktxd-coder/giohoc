@@ -1,2 +1,2 @@
-self.APP_VERSION = '2.29.0';
-self.APP_NOTES = 'Giao diện sinh động; lịch kiểm tra cuối HK I; đề ôn thi; thêm tiếng Anh, trò chơi, truyện';
+self.APP_VERSION = '2.30.0';
+self.APP_NOTES = 'Tách riêng học thêm, thực đơn, món ăn, học phí… theo từng học sinh';

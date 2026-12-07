@@ -337,7 +337,7 @@ var HT = (function () {
       all('courses').forEach(function (c) {
         if (!canCourse(me, c)) return;
         list(c.studentIds).forEach(function (sid) {
-          if (!canStudent(me, sid)) return;
+          if (!canStudent(me, sid) || (p.studentId && sid !== str(p.studentId))) return;
           var b = monthBill(c, sid, month, ss, pays);
           if (!isT(c.active) && !b.sessions && !b.pays.length) return;
           out.push(b);
@@ -345,7 +345,7 @@ var HT = (function () {
       });
       var school = [];
       if (me.role !== 'gv') all('schoolfees').forEach(function (f) {
-        if (!canStudent(me, f.studentId) || !isT(f.active)) return;
+        if (!canStudent(me, f.studentId) || !isT(f.active) || (p.studentId && f.studentId && f.studentId !== str(p.studentId))) return;
         var on = f.cycle === 'lan' ? f.from === month : (month >= str(f.from) && (!str(f.to) || month <= str(f.to)));
         if (f.cycle === 'ky' && on) on = ((num(month.slice(5)) - num(str(f.from).slice(5)) + 12) % 6) === 0;
         if (f.cycle === 'nam' && on) on = month.slice(5) === str(f.from).slice(5);
@@ -366,7 +366,7 @@ var HT = (function () {
         all('courses').forEach(function (c) {
           if (!canCourse(me, c)) return;
           list(c.studentIds).forEach(function (sid) {
-            if (!canStudent(me, sid)) return;
+            if (!canStudent(me, sid) || (p.studentId && sid !== str(p.studentId))) return;
             var b = monthBill(c, sid, mon, ss, pays);
             if (c.mode === 'thang' && !b.sessions && !b.pays.length) { b.fee = 0; b.total = b.adjust; b.due = b.total - b.paid; }
             row.minutes += b.minutes; row.attended += b.attended; row.absent += b.count.vang_phep + b.count.vang_kp;
@@ -377,7 +377,7 @@ var HT = (function () {
         });
         res.push(row);
       }
-      return { ok: true, year: y, months: res };
+      return { ok: true, year: y, months: res, scoped: !!p.studentId };
     });
 
     A.savePayment = secured(function (p) {

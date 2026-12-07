@@ -4,7 +4,17 @@
 const noDia = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 const CK_WORDS = /truong|tieu hoc|mam non|ban tru|tien an|bhyt|bao hiem|hoc ky|quy (lop|phu huynh|hoi)|dong phuc|sach giao khoa|ve sinh|nuoc uong|cham soc|xe dua don|phi dich vu/;
 const BANK_WORDS = /chuyen khoan|giao dich|thanh cong|vnd|so tai khoan|stk|vietcombank|techcombank|mb bank|mbbank|bidv|vietinbank|agribank|tpbank|acb|momo|zalopay|vpbank|sacombank|napas/;
-function pickImages() { return new Promise(ok => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = true; i.onchange = () => ok([...i.files]); i.click(); }); }
+/* Chọn ảnh: chụp mới hoặc lấy từ thư viện (app Android cũ chỉ nhận 1 ảnh mỗi lần, nên không bật chọn nhiều trong app) */
+function pickImages() {
+  return new Promise(ok => {
+    const go2 = cam => { closeModal(); const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; if (cam) i.setAttribute('capture', 'environment'); if (!NATIVE && !cam) i.multiple = true;
+      i.onchange = () => ok([...(i.files || [])]); i.click(); };
+    modal(`${head('📷 Quét phiếu thu')}<p class="mu sm">Chụp phiếu thu, biên lai hoặc chọn ảnh chụp màn hình chuyển khoản.</p>
+      <div class="list-a"><div id="pkC">📷 <span class="f"><b>Chụp ảnh phiếu</b><div class="mu sm">Mở máy ảnh</div></span>›</div>
+      <div id="pkG">🖼 <span class="f"><b>Chọn ảnh có sẵn</b><div class="mu sm">Ảnh phiếu, ảnh chụp màn hình chuyển khoản${NATIVE ? '' : ' · chọn được nhiều ảnh'}</div></span>›</div></div>`, el => {
+      el.querySelector('#pkC').onclick = () => go2(true); el.querySelector('#pkG').onclick = () => go2(false); });
+  });
+}
 function smartParse(raw) {
   const base = parseReceipt(raw), T = noDia(raw), L = raw.split('\n').map(x => x.trim()).filter(Boolean), out = Object.assign({}, base);
   // Số tiền dạng chuyển khoản: "-400,000 VND", "400.000 đ", "400.000đ"
@@ -91,7 +101,7 @@ async function smartForm(R, queue) {
         if (R.img) try { await RDB.put(pid, R.img); } catch (x) { }
         const L = rList(); L.unshift({ id: pid, at: new Date().toISOString(), date: val(el, 'qD'), amount: am, no: val(el, 'qN'), note: val(el, 'qT'), fee: b ? (b.label || b.name || '') : '', sid, month, method: val(el, 'qH') }); LS.set(rKey(), L);
         toast(`✅ Đã ghi ${money(am)} · ${(A.find(s => s.id === sid) || {}).name || ''} · tháng ${mLabel(month)}`, 'ok'); S.bill = S.sum = null;
-        if (queue && queue.i < queue.total) queue.next(); else { closeModal(); try { await reload(); } catch (x) { } render(); }
+        if (queue && queue.i < queue.total) queue.next(); else { try { await reload(); } catch (x) { } render(); modal(`${head('✅ Đã lưu phiếu thu')}<p>${money(am)} · ${h((A.find(s => s.id === sid) || {}).name || '')} · ${mLabel(month)}</p><div class="row gap"><button class="btn o f" id="qEnd">Xong</button><button class="btn p f" id="qMore">📷 Quét thêm phiếu</button></div>`, e3 => { e3.querySelector('#qEnd').onclick = closeModal; e3.querySelector('#qMore').onclick = () => scanReceipt(); }); }
       };
     });
   };

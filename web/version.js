@@ -1,2 +1,2 @@
-self.APP_VERSION = '2.28.2';
-self.APP_NOTES = 'Sửa thanh tiến độ khi làm bài';
+self.APP_VERSION = '2.29.0';
+self.APP_NOTES = 'Giao diện sinh động; lịch kiểm tra cuối HK I; đề ôn thi; thêm tiếng Anh, trò chơi, truyện';

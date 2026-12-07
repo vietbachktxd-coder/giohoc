@@ -1,0 +1,68 @@
+/* GD TIỂU HỌC 2.29 — Giao diện sinh động kiểu áp phích thiếu nhi: trời xanh, mặt trời, mây, đồi cỏ, hoa hướng dương, bảng gỗ, thẻ viền màu nổi */
+:root:not([data-theme=dark]){--bg:#dff3ff;--r:20px}
+html,body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+:root:not([data-theme=dark]) body{background:linear-gradient(180deg,#8fd3ff 0,#c9ecff 32%,#e9f8ff 62%,#e6f7d9 100%) fixed}
+h1,h2,h3,.sj b,.gm b,.kban,.lhero b,nav button,.btn.big,.rwbar b{font-family:"Baloo 2","Nunito",system-ui,sans-serif}
+/* Cảnh nền cố định: mặt trời, mây, đồi cỏ, hoa */
+.scene{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.scene .sun{position:absolute;top:70px;right:-26px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#ffe066 0 52%,#ffd43b 53% 60%,transparent 61%);filter:drop-shadow(0 0 14px #ffd43b99);animation:sunr 30s linear infinite}
+.scene .sun::before{content:"";position:absolute;inset:-18px;border-radius:50%;background:repeating-conic-gradient(#ffd43b 0 8deg,transparent 8deg 30deg);-webkit-mask:radial-gradient(circle,transparent 58%,#000 59% 70%,transparent 71%);mask:radial-gradient(circle,transparent 58%,#000 59% 70%,transparent 71%)}
+@keyframes sunr{to{transform:rotate(360deg)}}
+.scene .cl{position:absolute;height:34px;border-radius:30px;background:#fff;opacity:.9;box-shadow:24px -14px 0 4px #fff,52px 0 0 0 #fff;animation:drift 60s linear infinite}
+.scene .c1{top:110px;left:-140px;width:70px}.scene .c2{top:260px;left:-200px;width:56px;animation-duration:85s;animation-delay:-30s;opacity:.75}.scene .c3{top:420px;left:-160px;width:64px;animation-duration:110s;animation-delay:-70s;opacity:.6}
+@keyframes drift{to{transform:translateX(calc(100vw + 260px))}}
+.scene .hill{position:absolute;left:-10%;right:-10%;bottom:-60px;height:160px;border-radius:50% 50% 0 0/100% 100% 0 0;background:linear-gradient(#8ddc6a,#5fbf45)}
+.scene .hill.h2{left:40%;right:-30%;bottom:-80px;height:170px;background:linear-gradient(#a8e88a,#6fcf52)}
+.scene .fl{position:absolute;bottom:58px;font-size:34px}.scene .f1{left:6px}.scene .f2{right:8px;bottom:64px;font-size:28px}.scene .f3{left:46%;bottom:50px;font-size:22px}
+:root[data-theme=dark] .scene{opacity:.18}
+/* Thanh trên & dưới */
+:root:not([data-theme=dark]) header{background:linear-gradient(135deg,#0ea5e9,#14b8a6);box-shadow:0 3px 0 #0e7490;border-radius:0 0 18px 18px}
+header h1{font-size:20px;letter-spacing:.2px;text-shadow:0 2px 0 #0e749088}
+:root:not([data-theme=dark]) nav{border-top:0;border-radius:20px 20px 0 0;box-shadow:0 -4px 14px #0284c722}
+nav button{font-weight:700}nav button.on i{background:linear-gradient(135deg,#f97316,#ec4899);border-radius:14px;padding:1px 12px;box-shadow:0 3px 0 #be185d}
+nav button.on{color:#be185d!important}
+/* Bảng gỗ tiêu đề */
+.kban{position:relative;margin:4px auto 14px;max-width:360px;text-align:center;font-weight:800;font-size:27px;line-height:1.15;color:#e11d48;padding:9px 18px 8px;border-radius:16px;
+  background:repeating-linear-gradient(0deg,#f6c77a 0 9px,#eebc6a 9px 11px),#f6c77a;border:3px solid #b7792f;box-shadow:0 5px 0 #8a5a22,inset 0 2px 0 #fff6;
+  text-shadow:2px 2px 0 #fff,-2px 2px 0 #fff,2px -2px 0 #fff,-2px -2px 0 #fff,0 3px 0 #fff}
+.kban small{display:block;font-size:13px;color:#7c2d12;text-shadow:none;font-weight:700;margin-top:1px}
+.kban::before,.kban::after{content:"⭐";position:absolute;top:50%;transform:translateY(-50%);font-size:22px;text-shadow:none}.kban::before{left:-14px}.kban::after{right:-14px}
+/* Thẻ nổi viền màu */
+:root:not([data-theme=dark]) .card{border:3px solid #fff;box-shadow:0 4px 0 #bae6fd,0 6px 16px #0284c71a;border-radius:22px}
+:root:not([data-theme=dark]) .card h3{font-family:"Baloo 2",sans-serif;font-size:18px;color:#1d4ed8}
+.lhero{border:3px solid #fbbf24!important;box-shadow:0 5px 0 #f59e0b!important;background:linear-gradient(135deg,#fff7c2,#ffd6e7 60%,#e2d9ff)!important}
+.sj{border:3px solid #fff!important;box-shadow:0 5px 0 color-mix(in srgb,var(--c) 70%,#000),0 8px 16px #0002!important;border-radius:22px!important}
+.sj .ic{background:#fff;border-radius:50%;width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-size:32px!important;box-shadow:inset 0 -3px 0 #0001;margin:0 auto 2px}
+.sj:active,.gm:active,.slist button:active{transform:translateY(3px);box-shadow:none!important}
+.ggrid{gap:12px}
+.gm{border:3px solid var(--gc,#f9a8d4)!important;background:#fff!important;box-shadow:0 5px 0 var(--gc,#f9a8d4)!important;border-radius:20px!important;align-items:center;text-align:center!important}
+.gm .ic{width:56px;height:56px;border-radius:18px;background:var(--gb,#fdf2f8);display:flex;align-items:center;justify-content:center;font-size:34px!important}
+.gm b{font-size:16px!important;color:#1e3a8a}
+.ggrid .gm:nth-child(6n+1){--gc:#f9a8d4;--gb:#fdf2f8}.ggrid .gm:nth-child(6n+2){--gc:#93c5fd;--gb:#eff6ff}.ggrid .gm:nth-child(6n+3){--gc:#86efac;--gb:#f0fdf4}.ggrid .gm:nth-child(6n+4){--gc:#fcd34d;--gb:#fffbeb}.ggrid .gm:nth-child(6n+5){--gc:#c4b5fd;--gb:#f5f3ff}.ggrid .gm:nth-child(6n){--gc:#fdba74;--gb:#fff7ed}
+.slist button{border:3px solid var(--sc,#bfdbfe)!important;box-shadow:0 4px 0 var(--sc,#bfdbfe)!important;border-radius:18px!important}
+.slist button .ic{width:50px;height:50px;border-radius:16px;background:var(--sb,#eff6ff);display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
+.slist button b{font-family:"Baloo 2",sans-serif;font-size:17px;color:#1e3a8a}
+.slist button:nth-child(5n+1){--sc:#fbcfe8;--sb:#fdf2f8}.slist button:nth-child(5n+2){--sc:#bfdbfe;--sb:#eff6ff}.slist button:nth-child(5n+3){--sc:#bbf7d0;--sb:#f0fdf4}.slist button:nth-child(5n+4){--sc:#fde68a;--sb:#fffbeb}.slist button:nth-child(5n){--sc:#ddd6fe;--sb:#f5f3ff}
+.btn.p{box-shadow:0 4px 0 #0b4f4a}.btn.ok{box-shadow:0 4px 0 #166534}.btn.p:active,.btn.ok:active{transform:translateY(3px);box-shadow:none}
+.rwbar{border:3px solid #fbbf24;box-shadow:0 4px 0 #f59e0b!important;border-radius:20px!important}
+.popts button{border-radius:20px!important;border:3px solid #bfdbfe!important;box-shadow:0 5px 0 #93c5fd!important;font-family:"Baloo 2","Nunito",sans-serif}
+/* Thẻ lịch kiểm tra kiểu áp phích */
+.exam{border:3px solid #fff!important;background:linear-gradient(180deg,#fff,#f0f9ff)!important;padding:12px 12px 14px!important}
+.exam .eh{display:flex;align-items:center;gap:8px;justify-content:center;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:22px;color:#e11d48;line-height:1.1}
+.exam .es{text-align:center;font-weight:800;color:#1d4ed8;font-family:"Baloo 2",sans-serif;font-size:16px;margin:2px 0 8px}
+.exam .eg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.exam .eb{border-radius:16px;border:3px solid var(--ec);background:#fff;text-align:center;overflow:hidden;box-shadow:0 4px 0 var(--ec)}
+.exam .eb b{display:block;background:var(--eb);color:#1e3a8a;font-family:"Baloo 2",sans-serif;font-size:17px;padding:4px}
+.exam .eb .ed{color:#dc2626;font-weight:800;font-size:15px;padding:4px 4px 0}.exam .eb .ec{font-size:12.5px;color:#475569;padding:0 4px 6px}
+.exam .eb button{margin:0 8px 8px;width:calc(100% - 16px)}
+.exam .ent{text-align:center;margin-top:10px;background:#fef9c3;border:2px dashed #f59e0b;border-radius:14px;padding:6px;font-style:italic;color:#1e3a8a;font-size:14px}
+.exam .eb.past{opacity:.55}
+/* Bắt bóng bay & Xếp câu */
+.balls{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:16px 0 6px;min-height:150px}
+.balls button{width:78px;height:96px;border:0;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 32% 28%,#fff9 0 10%,transparent 11%),var(--bc);color:#fff;font:800 28px "Baloo 2",sans-serif;position:relative;box-shadow:inset -6px -8px 0 #0002;animation:bob 2.2s ease-in-out infinite}
+.balls button::after{content:"";position:absolute;left:50%;bottom:-26px;width:2px;height:26px;background:#94a3b8}
+.balls button span{text-shadow:0 2px 0 #0003}.balls button.boom{animation:boom .45s forwards}.balls button.no{filter:grayscale(1);opacity:.5}
+@keyframes bob{50%{transform:translateY(-10px)}}@keyframes boom{to{transform:scale(1.6);opacity:0}}
+.oslot{min-height:58px;border:3px dashed #93c5fd;border-radius:16px;padding:10px;text-align:center;font:700 22px "Baloo 2",sans-serif;margin-bottom:12px;background:#fff}
+.oslot span{display:inline-block;background:#dbeafe;border-radius:10px;padding:2px 10px;margin:3px}.oslot.yes{border-color:#22c55e;background:#f0fdf4}.oslot.no{border-color:#ef4444;background:#fef2f2}
+.otl button{width:auto!important;min-width:54px;padding:0 12px;font-size:20px!important}.otl button:disabled{opacity:.3}

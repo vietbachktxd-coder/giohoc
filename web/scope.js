@@ -43,7 +43,7 @@ upsert = function (t, item) {
 /* Học phí, tổng hợp: chỉ của học sinh đang chọn */
 const _apiSC = api;
 api = async function (a, p) {
-  const sid = scSid();
+  const sid = (p && p.studentId) || scSid();
   const r = await _apiSC(a, (a === 'bill' || a === 'summary') && sid ? Object.assign({}, p, { studentId: sid }) : p);
   try {
     if (r && r.ok && sid) {

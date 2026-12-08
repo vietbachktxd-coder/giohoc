@@ -1,2 +1,2 @@
-self.APP_VERSION = '2.31.1';
-self.APP_NOTES = 'Sửa quét phiếu trên app Android: chọn Chụp ảnh hoặc Chọn ảnh';
+self.APP_VERSION = '2.32.0';
+self.APP_NOTES = 'Chương trình lớp 6; đồng hồ cát và dòng thời gian khi làm bài; sao bay và tiếng reo khi hoàn thành';

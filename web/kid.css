@@ -66,3 +66,19 @@ nav button.on{color:#be185d!important}
 .oslot{min-height:58px;border:3px dashed #93c5fd;border-radius:16px;padding:10px;text-align:center;font:700 22px "Baloo 2",sans-serif;margin-bottom:12px;background:#fff}
 .oslot span{display:inline-block;background:#dbeafe;border-radius:10px;padding:2px 10px;margin:3px}.oslot.yes{border-color:#22c55e;background:#f0fdf4}.oslot.no{border-color:#ef4444;background:#fef2f2}
 .otl button{width:auto!important;min-width:54px;padding:0 12px;font-size:20px!important}.otl button:disabled{opacity:.3}
+/* Đồng hồ cát + dòng thời gian khi làm bài */
+.tbox{display:flex;align-items:center;gap:8px;margin:6px 2px 2px;background:#fff;border:2px solid #bae6fd;border-radius:14px;padding:4px 10px;box-shadow:0 3px 0 #bae6fd}
+.tbox .tl{flex:1;height:10px;border-radius:6px;background:#e0f2fe;overflow:hidden}.tbox .tl i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#22c55e,#0ea5e9);transition:width 1s linear}
+.tbox b{font:800 17px "Baloo 2",sans-serif;color:#0369a1;min-width:56px;text-align:right}.tbox small{display:none}
+.tbox.ex{border-color:#fde68a;box-shadow:0 3px 0 #fcd34d}.tbox.ex .tl{background:#fef3c7}.tbox.ex .tl i{background:linear-gradient(90deg,#f97316,#facc15)}.tbox.ex b{color:#b45309}
+.tbox.warn{border-color:#fca5a5;animation:tw .6s infinite alternate}.tbox.warn .tl i{background:#ef4444}.tbox.warn b{color:#dc2626}@keyframes tw{to{transform:scale(1.03)}}
+.tbox.over .tl i{background:linear-gradient(90deg,#a3e635,#22c55e)}
+.hgs{flex:none;animation:hgflip 6s ease-in-out infinite}.hgs .sT{animation:hgT 6s linear infinite}.hgs .sB{animation:hgB 6s linear infinite}.hgs .sS{animation:hgS .4s linear infinite}
+.hgs.still,.hgs.still *{animation:none!important}.tdone{display:inline-flex;align-items:center;gap:4px;font-size:16px;color:#0369a1;font-weight:700;margin-top:6px}
+@keyframes hgT{0%{transform:translateY(0)}90%,100%{transform:translateY(12px)}}@keyframes hgB{0%{transform:translateY(12px)}90%,100%{transform:translateY(0)}}
+@keyframes hgS{to{stroke-dashoffset:-7}}@keyframes hgflip{0%,92%{transform:rotate(0)}100%{transform:rotate(180deg)}}
+/* Sao bay lên + "Dê ê ê!" */
+.yeah{font:800 40px "Baloo 2",sans-serif;color:#f43f5e;text-shadow:3px 3px 0 #fff,-3px 3px 0 #fff,0 5px 0 #fde68a;animation:yeah .9s cubic-bezier(.2,1.6,.4,1) both;margin-bottom:4px}
+.yeah.soft{color:#0ea5e9;font-size:30px}@keyframes yeah{0%{transform:scale(.2) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.flystar{position:fixed;bottom:-40px;font-style:normal;z-index:5;pointer-events:none;animation:flyup 2.8s ease-out forwards}
+@keyframes flyup{0%{transform:translateY(0) scale(.6) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(-105vh) scale(1.3) rotate(360deg);opacity:0}}

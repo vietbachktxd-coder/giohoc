@@ -1,6 +1,6 @@
 /* GIỜ HỌC 2.17 — Mỗi học sinh một chương trình học · Chọn học sinh cho toàn bộ phần mềm (chỉ quản trị xem được tất cả) */
 'use strict';
-const PROGS = [['mn3', 'Nhà trẻ – mầm (3 tuổi)'], ['mn', 'Mẫu giáo 4–5 tuổi (chồi, lá)'], ['1', 'Lớp 1 – đầy đủ các môn'], ['2', 'Lớp 2 – đầy đủ các môn'], ['3', 'Lớp 3 – đầy đủ các môn'], ['4', 'Lớp 4 – đầy đủ các môn'], ['5', 'Lớp 5 – đầy đủ các môn']];
+const PROGS = [['mn3', 'Nhà trẻ – mầm (3 tuổi)'], ['mn', 'Mẫu giáo 4–5 tuổi (chồi, lá)'], ['1', 'Lớp 1 – đầy đủ các môn'], ['2', 'Lớp 2 – đầy đủ các môn'], ['3', 'Lớp 3 – đầy đủ các môn'], ['4', 'Lớp 4 – đầy đủ các môn'], ['5', 'Lớp 5 – đầy đủ các môn'], ['6', 'Lớp 6 (THCS) – đầy đủ các môn']];
 const progName = p => p === 'mn3' ? 'nhà trẻ 3 tuổi' : p === 'mn' ? 'mẫu giáo 4–5 tuổi' : 'lớp ' + p;
 /* Cài đặt riêng của từng học sinh (chương trình, chức năng) lưu kèm hồ sơ học sinh trên máy chủ → mọi máy đồng bộ */
 const CFG_RE = /\n?##cfg:(\{.*\})\s*$/;
@@ -9,12 +9,12 @@ function cfgOf(s) { try { const m = String((s && s.note) || '').match(CFG_RE); r
 const withCfg = (note, c) => noteText(note) + '\n##cfg:' + JSON.stringify(c);
 const FEATS = [['tkb', '🗓 Thời khóa biểu'], ['learn', '📚 Bài học'], ['game', '🎮 Trò chơi'], ['story', '📖 Truyện'], ['fee', '💰 Học phí'], ['menu', '🍱 Thực đơn']];
 const featOn = (s, f) => { if (!s) return true; const off = (cfgOf(s).off || []).concat(String(s.feat || '').split(',')); return !off.includes(f); };
-const ageProg = a => a <= 3 ? 'mn3' : a <= 5 ? 'mn' : a === 6 ? '1' : a === 7 ? '2' : a === 8 ? '3' : a === 9 ? '4' : '5';
+const ageProg = a => a <= 3 ? 'mn3' : a <= 5 ? 'mn' : a === 6 ? '1' : a === 7 ? '2' : a === 8 ? '3' : a === 9 ? '4' : a === 10 ? '5' : '6';
 function gradeProg(g) {   // "Lớp 3A", "3", "Lá", "Mầm"… → chương trình
   g = String(g || '').trim(); if (!g) return '';
   if (/m[ầa]m|nh[àa] tr[ẻe]/i.test(g)) return 'mn3';
   if (/ch[ồo]i|m[ẫa]u gi[áa]o|^mg|(^|\s)l[áa](\s|$)/i.test(g)) return 'mn';
-  const n = parseInt(g.replace(/\D+/g, ' ').trim(), 10); return n >= 1 && n <= 5 ? String(n) : '';
+  const n = parseInt(g.replace(/\D+/g, ' ').trim(), 10); return n >= 1 && n <= 6 ? String(n) : '';
 }
 /* Ưu tiên: chương trình chọn tay > lớp đang học > tuổi > dữ liệu cũ */
 function progOf(s) {
@@ -27,10 +27,11 @@ const ALL_SUBJ = SUBJ.slice();
 function progSubj(p) {
   if (p === 'mn3') return ALL_SUBJ.filter(s => s.mn3);
   if (p === 'mn') return ALL_SUBJ.filter(s => s.mn);
+  if (p === '6') { const by = id => ALL_SUBJ.find(s => s.id === id); return ['toan6', 'nv6', 'ta6', 'khtn6', 'ls6', 'gd6', 'th6', 'cn6', 'toan5', 'tv5'].map(by).filter(Boolean).map(s => s.id === 'toan5' || s.id === 'tv5' ? Object.assign({}, s, { name: 'Ôn tập ' + s.name }) : s); }
   if (p === '5') { const by = id => ALL_SUBJ.find(s => s.id === id); return ['toan5', 'tv5', 'ta5', 'kh5', 'ls5', 'dd5', 'th5', 'cn5', 'kn', 'ma', 'nk', 'toan4', 'tv4'].map(by).filter(Boolean).map(s => s.id === 'toan4' || s.id === 'tv4' ? Object.assign({}, s, { name: 'Ôn tập ' + s.name }) : s); }
   if (p === '4') { const by = id => ALL_SUBJ.find(s => s.id === id); return ['toan4', 'tv4', 'ta4', 'kh4', 'ls4', 'dd4', 'th4', 'cn4', 'kn', 'ma', 'nk', 'toan3', 'tv3'].map(by).filter(Boolean).map(s => s.id === 'toan3' || s.id === 'tv3' ? Object.assign({}, s, { name: 'Ôn tập ' + s.name }) : s); }
   if (p === '3') { const by = id => ALL_SUBJ.find(s => s.id === id); return ['toan3', 'tv3', 'ta3', 'xh3', 'dd3', 'th3', 'cn3', 'kn', 'ma', 'nk', 'toan2', 'tv2'].map(by).filter(Boolean).map(s => s.id === 'toan2' || s.id === 'tv2' ? Object.assign({}, s, { name: 'Ôn tập ' + s.name }) : s); }
-  if (p !== '2') return ALL_SUBJ.filter(s => !s.mn && !s.mn3 && !s.l2 && !s.l3 && !s.l4 && !s.l5 && !s.vus);
+  if (p !== '2') return ALL_SUBJ.filter(s => !s.mn && !s.mn3 && !s.l2 && !s.l3 && !s.l4 && !s.l5 && !s.l6 && !s.vus);
   const by = id => ALL_SUBJ.find(s => s.id === id), cp = (s, name) => s && Object.assign({}, s, { name });
   return [by('toan2'), by('tv2'), by('ta'), by('xh2'), by('dd2'), by('kn'), by('ma'), by('nk'), cp(by('nc'), 'Nâng cao'), cp(by('toan'), 'Ôn tập Toán lớp 1'), cp(by('tv'), 'Ôn tập Tiếng Việt lớp 1')].filter(Boolean);
 }

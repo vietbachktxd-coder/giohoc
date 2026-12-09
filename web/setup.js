@@ -79,6 +79,7 @@ function vSetup() {
 function studentForm(s) {
   modal(`${head(s.id ? 'Sửa học sinh' : 'Thêm học sinh')}<label>Họ tên</label><input id="name" value="${h(s.name || '')}">
     <div class="g2"><div><label>Lớp</label><input id="grade" value="${h(s.grade || '')}" placeholder="VD: 1A"></div><div><label>Trường</label><input id="school" value="${h(s.school || '')}"></div></div>
+    <label>🎂 Ngày sinh</label><input type="date" id="dob" value="${h(cfgOf(s).dob || '')}">
     <div class="g2"><div><label>Tuổi</label><select id="age"><option value="">—</option>${[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(a => `<option ${+cfgOf(s).age === a ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
       <div><label>Giới tính</label><select id="sex"><option value="">—</option><option value="g" ${cfgOf(s).sex === 'g' ? 'selected' : ''}>👧 Bé gái</option><option value="b" ${cfgOf(s).sex === 'b' ? 'selected' : ''}>👦 Bé trai</option></select></div></div>
     <label>📚 Chương trình học trong phần mềm</label><select id="prog">${PROGS.map(p => `<option value="${p[0]}" ${progOf(s) === p[0] ? 'selected' : ''}>${p[1]}</option>`).join('')}</select>
@@ -87,6 +88,7 @@ function studentForm(s) {
     <button class="btn o s" id="here" style="margin-top:6px">📍 Lấy vị trí hiện tại</button>
     <div style="height:14px"></div><div class="row">${s.id ? '<button class="btn er" id="del">Xóa</button>' : ''}<button class="btn p f" id="sv">Lưu</button></div>`, el => {
     el.querySelectorAll('#feat [data-f]').forEach(b => b.onclick = () => b.classList.toggle('on'));
+    el.querySelector('#dob').onchange = () => { const d = val(el, 'dob'); if (!d) return; const n = new Date(), b = new Date(d); let a = n.getFullYear() - b.getFullYear(); if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) a--; const sel = el.querySelector('#age'); if (a >= 2 && a <= 15) { sel.value = a; sel.onchange(); } };
     el.querySelector('#age').onchange = () => { const a = +val(el, 'age'); if (a) el.querySelector('#prog').value = ageProg(a); };
     el.querySelector('#grade').oninput = () => { const g = gradeProg(val(el, 'grade')); if (g) el.querySelector('#prog').value = g; };
     let pm = !!cfgOf(s).pm; el.querySelector('#prog').onchange = () => { pm = true; };
@@ -95,7 +97,7 @@ function studentForm(s) {
       const x = { id: s.id || cid(), prog: val(el, 'prog'), name: val(el, 'name'), grade: val(el, 'grade'), school: val(el, 'school'), schoolLat: val(el, 'schoolLat'), schoolLng: val(el, 'schoolLng'), note: s.note || '', color: s.color || '', active: '1' };
       if (!x.name) return toast('Nhập họ tên', 'er');
       const off = [...el.querySelectorAll('#feat [data-f]:not(.on)')].map(b => b.dataset.f);
-      x.note = withCfg(s.note, { ...cfgOf(s), prog: x.prog, pm: pm && x.prog !== (gradeProg(x.grade) || ageProg(+val(el, 'age') || 6)) ? 1 : 0, off, age: +val(el, 'age') || '', sex: val(el, 'sex') }); x.feat = off.join(',');
+      x.note = withCfg(s.note, { ...cfgOf(s), prog: x.prog, pm: pm && x.prog !== (gradeProg(x.grade) || ageProg(+val(el, 'age') || 6)) ? 1 : 0, off, age: +val(el, 'age') || '', sex: val(el, 'sex'), dob: val(el, 'dob') }); x.feat = off.join(',');
       LS.set('prog_' + x.id, x.prog); mut('saveStudent', { student: x }, () => upsert('students', x)); closeModal(); render();
     };
     const d = el.querySelector('#del'); if (d) d.onclick = async () => {

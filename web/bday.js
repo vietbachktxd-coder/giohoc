@@ -95,7 +95,7 @@ function bdCards() {
       <div class="bd-t">🎂 Chúc mừng sinh nhật<br>${h(bdFirst(x.s.name))}!</div><div class="bd-s">Hôm nay con tròn <b>${x.age} tuổi</b> · ${dmy(x.dob)}<br>Chúc con mạnh khỏe, chăm ngoan, học giỏi! 💖</div>
       <div class="row" style="margin-top:10px;position:relative"><button class="btn" data-bdp="${x.s.id}">🎉 Mở tiệc sinh nhật</button></div></div>`;
   });
-  has.filter(x => x.days > 0 && x.days <= 30).forEach(x => {
+  has.filter(x => x.days > 0 && x.days <= 7).forEach(x => {
     let p = {}; try { p = JSON.parse(LS.get(bdKey(x), '{}')) || {}; } catch (e) { }
     const done = BD_PLAN.filter(k => p[k[0]]).length, pct = Math.round(done / BD_PLAN.length * 100);
     html += `<div class="card bd-up"><div class="row"><div class="bd-days"><b>${x.days}</b><span>ngày nữa</span></div><div class="f">
@@ -103,7 +103,7 @@ function bdCards() {
       ${S.me.role === 'ph' ? `<div class="bd-bar"><i style="width:${pct}%"></i></div><div class="sm mu" style="margin-bottom:6px">Kế hoạch chuẩn bị: ${done}/${BD_PLAN.length} việc</div>
       <div class="bd-ck" data-bdk="${bdKey(x)}">${BD_PLAN.map(k => `<button data-k="${k[0]}" class="${p[k[0]] ? 'on' : ''}">${k[1]}</button>`).join('')}</div>` : `<div class="sm" style="margin-top:6px">Con háo hức chờ ngày sinh nhật nhé! 🥳</div>`}</div>`;
   });
-  const later = has.filter(x => x.days > 30);
+  const later = has.filter(x => x.days > 7);
   if (later.length && S.me.role !== 'gv') html += `<div class="card"><div class="b sm" style="margin-bottom:6px">🎂 Sinh nhật các con</div><div class="bd-list">${later.map(x => `<div>🎁 <b>${h(bdFirst(x.s.name))}</b> · ${x.dob.slice(8)}/${x.dob.slice(5, 7)} · còn ${x.days} ngày</div>`).join('')}</div></div>`;
   const miss = all.filter(x => !x.dob);
   if (miss.length && S.me.role === 'ph' && LS.get('bdHide', '') !== today()) html += `<div class="card bd-up"><div class="row"><span style="font-size:26px">🎂</span><div class="f sm">Thêm <b>ngày sinh</b> cho ${miss.map(x => h(bdFirst(x.s.name))).join(', ')} để trang chủ nhắc và tổ chức chúc mừng sinh nhật.</div></div>

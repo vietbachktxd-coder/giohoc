@@ -88,7 +88,7 @@ function studentForm(s) {
     <button class="btn o s" id="here" style="margin-top:6px">📍 Lấy vị trí hiện tại</button>
     <div style="height:14px"></div><div class="row">${s.id ? '<button class="btn er" id="del">Xóa</button>' : ''}<button class="btn p f" id="sv">Lưu</button></div>`, el => {
     el.querySelectorAll('#feat [data-f]').forEach(b => b.onclick = () => b.classList.toggle('on'));
-    el.querySelector('#dob').onchange = () => { const d = val(el, 'dob'); if (!d) return; const n = new Date(), b = new Date(d); let a = n.getFullYear() - b.getFullYear(); if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) a--; const sel = el.querySelector('#age'); if (a >= 2 && a <= 15) { sel.value = a; sel.onchange(); } };
+    el.querySelector('#dob').onchange = () => { const d = val(el, 'dob'); if (!d) return; const n = new Date(), b = new Date(d); let a = n.getFullYear() - b.getFullYear(); if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) a--; const sel = el.querySelector('#age'); if (a >= 2 && a <= 15) { sel.value = a; sel.onchange(); } else if (a < 1) toast('Anh chọn đúng NĂM sinh của bé nhé (bấm vào năm trên lịch để đổi)', 'er'); };
     el.querySelector('#age').onchange = () => { const a = +val(el, 'age'); if (a) el.querySelector('#prog').value = ageProg(a); };
     el.querySelector('#grade').oninput = () => { const g = gradeProg(val(el, 'grade')); if (g) el.querySelector('#prog').value = g; };
     let pm = !!cfgOf(s).pm; el.querySelector('#prog').onchange = () => { pm = true; };

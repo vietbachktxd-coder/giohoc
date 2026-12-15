@@ -1,2 +1,2 @@
-self.APP_VERSION = '2.33.1';
-self.APP_NOTES = 'Nhắc sinh nhật trước 1 tuần';
+self.APP_VERSION = '2.34.0';
+self.APP_NOTES = 'Chúc mừng sinh nhật ở mọi màn hình; sửa tuổi khi nhập nhầm năm sinh';

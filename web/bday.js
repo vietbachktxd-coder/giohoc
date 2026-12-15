@@ -36,14 +36,16 @@ const BD_CSS = `
 
 const BD_PLAN = [['banh', '🎂 Đặt bánh kem'], ['qua', '🎁 Chuẩn bị quà'], ['moi', '💌 Mời ông bà, bạn bè'], ['trangtri', '🎈 Bóng bay, trang trí'], ['an', '🍗 Thực đơn tiệc'], ['anh', '📸 Chụp ảnh kỷ niệm'], ['thiep', '✍️ Viết thiệp chúc'], ['lop', '🧁 Bánh kẹo chia lớp']];
 const bdDob = s => { const d = cfgOf(s).dob; return /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : ''; };
-function bdNext(dob) {
-  const t = new Date(); t.setHours(0, 0, 0, 0); const [y, m, d] = dob.split('-').map(Number);
+function bdNext(dob, age) {
+  const t = new Date(); t.setHours(0, 0, 0, 0); let [y, m, d] = dob.split('-').map(Number);
+  /* Năm sinh nhập nhầm (năm nay hoặc sau này, do ô chọn ngày mặc định năm hiện tại): suy ra năm sinh từ tuổi trong hồ sơ */
+  if (y >= t.getFullYear() - 1 && age > 0) y = t.getFullYear() - age;
   let n = new Date(t.getFullYear(), m - 1, d); if (n < t) n = new Date(t.getFullYear() + 1, m - 1, d);
   return { days: Math.round((n - t) / 864e5), age: n.getFullYear() - y, date: n, y: n.getFullYear() };
 }
 function bdStudents() {
-  const L = (S.data && S.data.students || []).filter(s => isT(s.active) && (S.me.role !== 'hs' || !S.me.studentId || s.id === S.me.studentId));
-  return L.map(s => { const dob = bdDob(s); return dob ? Object.assign({ s, dob }, bdNext(dob)) : { s, dob: '' }; });
+  const L = (S.data && (S.data.allStudents || S.data.students) || []).filter(s => isT(s.active) && (S.me.role !== 'hs' || !S.me.studentId || s.id === S.me.studentId));
+  return L.map(s => { const dob = bdDob(s); return dob ? Object.assign({ s, dob }, bdNext(dob, +cfgOf(s).age || 0)) : { s, dob: '' }; });
 }
 const bdKey = x => 'bdplan_' + x.s.id + '_' + x.y;
 const bdFirst = n => String(n || '').trim().split(/\s+/).slice(-2).join(' ');
@@ -75,18 +77,18 @@ function bdParty(x) {
   const nm = bdFirst(x.s.name), ov = document.createElement('div'); ov.id = 'bdOv';
   const bal = Array.from({ length: 12 }, (_, i) => `<span class="bd-bal" style="left:${(i * 8.5 + Math.random() * 4) | 0}%;animation-duration:${5 + Math.random() * 4}s;animation-delay:${Math.random() * 3}s;font-size:${26 + Math.random() * 20 | 0}px">${['🎈', '🎈', '🎉', '⭐', '🎈', '💖'][i % 6]}</span>`).join('');
   ov.innerHTML = `${bal}<div class="bx"><div style="font-size:15px;letter-spacing:3px;font-weight:700">🎊 HAPPY BIRTHDAY 🎊</div>
-    <h2>Chúc mừng sinh nhật<br>${h(nm)}!</h2><p>Tròn <b style="font-size:22px">${x.age}</b> tuổi rồi! Chúc con luôn khỏe mạnh, chăm ngoan, học giỏi và thật nhiều niềm vui 💕</p>
+    <h2>Chúc mừng sinh nhật<br>${h(nm)}!</h2><p>${x.age > 0 ? `Tròn <b style="font-size:22px">${x.age}</b> tuổi rồi! ` : ''}Chúc con luôn khỏe mạnh, chăm ngoan, học giỏi và thật nhiều niềm vui 💕</p>
     <div class="bd-cake" id="bdCake"><span class="bd-cand" id="bdCand">${'🕯️'.repeat(Math.min(x.age, 10))}</span>🎂</div>
     <p class="sm" id="bdTip" style="margin-top:10px">👆 Chạm vào bánh để thổi nến!</p>
     <button class="btn" id="bdX" style="background:#fff;color:#7c3aed;border:0;font-weight:800;padding:10px 26px;border-radius:99px">Cảm ơn ạ! 🥰</button></div>`;
   document.body.appendChild(ov); bdConfetti(120); bdSong();
-  setTimeout(() => bdSay(`Chúc mừng sinh nhật ${nm}! Chúc con tròn ${x.age} tuổi luôn khỏe mạnh, học giỏi và thật vui!`), 9500);
+  setTimeout(() => bdSay(`Chúc mừng sinh nhật ${nm}! Chúc con ${x.age > 0 ? 'tròn ' + x.age + ' tuổi ' : ''}luôn khỏe mạnh, học giỏi và thật vui!`), 9500);
   ov.querySelector('#bdCake').onclick = () => { const c = ov.querySelector('#bdCand'); if (c.classList.contains('out')) return; c.classList.add('out'); ov.querySelector('#bdTip').textContent = '🎉 Giỏi quá! Điều ước sẽ thành hiện thực!'; bdConfetti(140); if (typeof beep === 'function') beep(true); };
   ov.querySelector('#bdX').onclick = () => ov.remove();
 }
 
 function bdCards() {
-  if (S.tab !== 'home' || !S.data || $('#bdBox')) return;
+  if (S.tab !== 'home' || !S.data || !$('#v') || $('#bdBox')) return;
   const all = bdStudents(), has = all.filter(x => x.dob).sort((a, b) => a.days - b.days);
   const box = document.createElement('div'); box.id = 'bdBox'; let html = '';
   has.filter(x => x.days === 0).forEach(x => {
@@ -124,3 +126,19 @@ function bdCards() {
 }
 const _vTkbBD = vTkb;
 vTkb = function () { const r = _vTkbBD.apply(this, arguments); try { bdCards(); } catch (e) { console.warn(e); } return r; };
+
+/* 2.34 — Chúc mừng ở mọi màn hình: tự mở tiệc sinh nhật 1 lần/ngày khi mở app; dải chúc mừng ở tab Bài học, Tiếng Anh, Trò chơi, Truyện */
+function bdEverywhere() {
+  if (!S.data || !S.me) return;
+  const td = bdStudents().filter(x => x.dob && x.days === 0);
+  if (!td.length) return;
+  if (S.tab === 'home') { try { bdCards(); } catch (e) { } }
+  else if (['learn', 'eng', 'game', 'story', 'more'].includes(S.tab) && $('#v') && !$('#bdBan')) {
+    $('#v').insertAdjacentHTML('afterbegin', `<div class="card bd-card" id="bdBan" style="padding:12px 14px;min-height:0"><div class="bd-t" style="font-size:22px">🎂 Chúc mừng sinh nhật ${td.map(x => h(bdFirst(x.s.name)) + (x.age > 0 ? ` (${x.age} tuổi)` : '')).join(', ')}!</div><div class="row" style="margin-top:8px;position:relative"><button class="btn" id="bdBanB">🎉 Mở tiệc sinh nhật</button></div></div>`);
+    $('#bdBanB').onclick = () => bdParty(td[0]);
+  }
+  const x = td.find(z => LS.get('bdParty_' + z.s.id, '') !== today());
+  if (x && !$('#bdOv') && !$('#play[style*="flex"]')) { LS.set('bdParty_' + x.s.id, today()); setTimeout(() => bdParty(x), 700); }
+}
+const _renderBD = render;
+render = function () { const r = _renderBD.apply(this, arguments); try { bdEverywhere(); } catch (e) { } return r; };

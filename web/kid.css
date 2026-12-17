@@ -82,3 +82,17 @@ nav button.on{color:#be185d!important}
 .yeah.soft{color:#0ea5e9;font-size:30px}@keyframes yeah{0%{transform:scale(.2) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
 .flystar{position:fixed;bottom:-40px;font-style:normal;z-index:5;pointer-events:none;animation:flyup 2.8s ease-out forwards}
 @keyframes flyup{0%{transform:translateY(0) scale(.6) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(-105vh) scale(1.3) rotate(360deg);opacity:0}}
+/* Thẻ lịch nghỉ / Tết */
+.hol{position:relative;overflow:hidden;text-align:center;padding:14px 12px!important}
+.hol.tet{background:linear-gradient(180deg,#fff8e7,#fdecc8)!important;border:3px solid #f5c04a!important;box-shadow:0 5px 0 #d97706!important}
+.hol .ht{font:800 20px/1.15 "Baloo 2",sans-serif;color:#c81e1e;margin:0 26px 10px;text-transform:uppercase}
+.hol.tet .ht{background:linear-gradient(180deg,#e11d1d,#b91c1c);color:#ffe08a;border-radius:14px;padding:6px 10px;border:2px solid #f5c04a;box-shadow:0 3px 0 #7f1d1d;text-shadow:0 2px 0 #7f1d1d}
+.hol .hg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hol .hc{background:#fff;border-radius:14px;border:2px solid #fca5a5;padding:18px 4px 8px;position:relative;box-shadow:0 3px 0 #fecaca}
+.hol .hc i{position:absolute;left:0;right:0;top:0;height:12px;background:#dc2626;border-radius:12px 12px 0 0}
+.hol .hc b{display:block;font:800 13px "Baloo 2",sans-serif;color:#1e3a8a}.hol .hd{font:800 24px "Baloo 2",sans-serif;color:#c81e1e;line-height:1.1}.hol .hn{font-size:11.5px;color:#1e3a8a;font-weight:700}
+.hol .htot{margin:10px auto 0;display:inline-block;background:linear-gradient(180deg,#fde68a,#fbbf24);color:#b91c1c;font:800 16px "Baloo 2",sans-serif;padding:4px 16px;border-radius:99px;border:2px solid #f59e0b}
+.hol .hcd{margin-top:8px;font-size:15px;color:#7c2d12}.hol .hcd b{color:#c81e1e;font-size:18px}
+.hol .hl{position:absolute;top:2px;font-size:24px;animation:sway 3s ease-in-out infinite}.hol .hl1{left:4px}.hol .hl2{right:4px;animation-delay:-1.5s}
+.hol .hm{position:absolute;bottom:-4px;font-size:22px;opacity:.85}.hol .hm1{left:2px}.hol .hm2{right:2px}
+@keyframes sway{50%{transform:rotate(10deg)}}

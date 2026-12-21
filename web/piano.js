@@ -18,7 +18,7 @@ const pnSeq = (L, bpm) => { const b = 60 / (bpm || 100) * 1000; let t = 0; L.for
 /* ---------- Tên nốt ---------- */
 const SOLF = { C: 'Đô', D: 'Rê', E: 'Mi', F: 'Fa', G: 'Son', A: 'La', B: 'Si' };
 const KEYCOL = { C: '#ef4444', D: '#f97316', E: '#eab308', F: '#22c55e', G: '#06b6d4', A: '#3b82f6', B: '#a855f7' };
-const nName = (n, mode) => { const l = n[0], sh = n[1] === '#'; return mode === 'abc' ? l + (sh ? '♯' : '') : SOLF[l] + (sh ? ' thăng' : ''); };
+const nName = (n, mode) => { const l = n[0], sh = n[1] === '#', fl = n[1] === 'b'; return mode === 'abc' ? l + (sh ? '♯' : fl ? '♭' : '') : SOLF[l] + (sh ? ' thăng' : fl ? ' giáng' : ''); };
 const pnMode = () => LS.get('pnLbl', 'sol');
 const WHITES = o => ['C', 'D', 'E', 'F', 'G', 'A', 'B'].map(l => l + o);
 /* ---------- Bàn phím ---------- */
@@ -35,20 +35,26 @@ function kbBind(root, on) {
 /* ---------- Khuông nhạc khóa Son ---------- */
 const DIA = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const dIdx = n => DIA.indexOf(n[0]) + (+n.slice(-1) - 4) * 7;   // C4 = 0
-function staffSvg(notes, kind) {
-  const W = 70 + notes.length * 46, sp = 10, bot = 80, line = k => bot - k * sp * 2;
-  let s = `<svg viewBox="0 0 ${W} 120" width="${Math.min(320, W * 1.6)}" class="stf">`;
+function staffSvg(notes, kind, clef, ks) {
+  /* clef 'F' = khóa Fa; ks = số dấu hóa ở bộ khóa (+ thăng, − giáng); nốt có # vẽ dấu thăng, 'b' cuối tên (Bb4) vẽ dấu giáng */
+  const F = clef === 'F', ref = F ? dIdx('G2') : 2, kN = Math.abs(ks || 0), kx = kN ? 30 + kN * 9 : 0;
+  const W = 70 + kx + notes.length * 46, sp = 10, bot = 80, line = k => bot - k * sp * 2, yOf = di => bot - (di - ref) * sp;
+  let s = `<svg viewBox="0 0 ${W} 120" class="stf" style="width:${Math.min(330, W * 1.6)}px;max-width:100%;height:auto;overflow:visible">`;
   for (let k = 0; k < 5; k++) s += `<line x1="6" x2="${W - 6}" y1="${line(k)}" y2="${line(k)}" stroke="#334155" stroke-width="1.2"/>`;
-  s += `<text x="8" y="${bot + 6}" font-size="66" font-family="serif" fill="#334155">𝄞</text>`;
-  notes.forEach((n, i) => { const x = 66 + i * 46, di = dIdx(n), y = bot - (di - 2) * sp, kd = kind || 'q';
-    if (di <= 0) for (let d = 0; d >= di - (di % 2 ? 1 : 0); d -= 2) s += `<line x1="${x - 13}" x2="${x + 13}" y1="${bot - (d - 2) * sp}" y2="${bot - (d - 2) * sp}" stroke="#334155" stroke-width="1.2"/>`;
-    if (di >= 12) for (let d = 12; d <= di; d += 2) s += `<line x1="${x - 13}" x2="${x + 13}" y1="${bot - (d - 2) * sp}" y2="${bot - (d - 2) * sp}" stroke="#334155" stroke-width="1.2"/>`;
+  s += F ? `<text x="8" y="${bot - 22}" font-size="44" font-family="serif" fill="#334155">𝄢</text>` : `<text x="8" y="${bot + 6}" font-size="66" font-family="serif" fill="#334155">𝄞</text>`;
+  if (kN) { const SH = F ? ['F3', 'C3', 'G3', 'D3', 'A2', 'E3', 'B2'] : ['F5', 'C5', 'G5', 'D5', 'A4', 'E5', 'B4'], FL = F ? ['B2', 'E3', 'A2', 'D3', 'G2', 'C3', 'F2'] : ['B4', 'E5', 'A4', 'D5', 'G4', 'C5', 'F4'];
+    (ks > 0 ? SH : FL).slice(0, kN).forEach((n, k) => { s += `<text x="${44 + k * 9}" y="${yOf(dIdx(n)) + (ks > 0 ? 6 : 4)}" font-size="${ks > 0 ? 20 : 22}" fill="#0f172a">${ks > 0 ? '♯' : '♭'}</text>`; }); }
+  notes.forEach((n0, i) => { const fl = /^[A-G]b\d$/.test(n0), n = fl ? n0[0] + n0.slice(-1) : n0, x = 66 + kx + i * 46, di = dIdx(n), y = yOf(di), kd = kind || 'q', rel = di - ref;
+    if (n0.includes('#')) s += `<text x="${x - 26}" y="${y + 6}" font-size="20" fill="#0f172a">♯</text>`; if (fl) s += `<text x="${x - 24}" y="${y + 4}" font-size="22" fill="#0f172a">♭</text>`;
+    if (rel <= -2) for (let d = -2; d >= rel; d -= 2) s += `<line x1="${x - 13}" x2="${x + 13}" y1="${yOf(ref + d)}" y2="${yOf(ref + d)}" stroke="#334155" stroke-width="1.2"/>`;
+    if (rel >= 10) for (let d = 10; d <= rel; d += 2) s += `<line x1="${x - 13}" x2="${x + 13}" y1="${yOf(ref + d)}" y2="${yOf(ref + d)}" stroke="#334155" stroke-width="1.2"/>`;
     const fill = kd === 'w' || kd === 'h' ? 'none' : '#0f172a';
     s += `<ellipse cx="${x}" cy="${y}" rx="8.5" ry="6.2" transform="rotate(-20 ${x} ${y})" fill="${fill}" stroke="#0f172a" stroke-width="2.2"/>`;
-    if (kd !== 'w') { const up = di < 6, sx = up ? x + 7.6 : x - 7.6, y2 = up ? y - 34 : y + 34; s += `<line x1="${sx}" x2="${sx}" y1="${y}" y2="${y2}" stroke="#0f172a" stroke-width="2"/>`;
+    if (kd !== 'w') { const up = rel < 4, sx = up ? x + 7.6 : x - 7.6, y2 = up ? y - 34 : y + 34; s += `<line x1="${sx}" x2="${sx}" y1="${y}" y2="${y2}" stroke="#0f172a" stroke-width="2"/>`;
       if (kd === 'e') s += `<path d="M${sx} ${y2} q 12 ${up ? 10 : -10} 6 ${up ? 26 : -26}" stroke="#0f172a" stroke-width="2.4" fill="none"/>`; } });
   return s + '</svg>';
 }
+const pnChord = (L, d) => L.forEach(n => pnPlay(n, d || 2));
 /* ---------- Câu hỏi bài học ---------- */
 const nOpts = (right, pool, mode) => { const rn = nName(right, mode), oth = [...new Set(pool.map(x => nName(x, mode)))].filter(x => x !== rn), o = shuf([rn, ...shuf(oth).slice(0, Math.min(3, vN() - 1))]); return { o, a: o.indexOf(rn) }; };
 const qKey = (pool) => () => { const n = pick(pool), mode = pnMode() === 'abc' ? 'abc' : 'sol';
@@ -85,8 +91,8 @@ buildUnits();
 Object.assign(SRC, { pn1: 'Kiến thức piano cơ bản cho trẻ (bàn phím, tên nốt, thế tay) — câu hỏi tự biên soạn.', pn2: 'Nhạc lí cơ bản: khuông nhạc khóa Son, trường độ, nhịp, kí hiệu — câu hỏi tự biên soạn.', pn3: 'Luyện tai, quãng, hợp âm ba cơ bản — câu hỏi tự biên soạn.' });
 /* Tự đàn nốt khi câu hỏi hiện ra; nút Nghe lại */
 new MutationObserver(() => { const b = $('#play'); if (!b) return;
-  b.querySelectorAll('[data-pn]:not([data-done]),[data-seq]:not([data-done])').forEach(e => { e.dataset.done = 1;
-    const go = () => e.dataset.seq ? pnSeq(e.dataset.seq.split(',').map(n => [n, 1.2]), 80) : pnPlay(e.dataset.pn); setTimeout(go, 350); if (e.dataset.rep) e.onclick = go; }); })
+  b.querySelectorAll('[data-pn]:not([data-done]),[data-seq]:not([data-done]),[data-chord]:not([data-done])').forEach(e => { e.dataset.done = 1;
+    const go = () => e.dataset.chord ? pnChord(e.dataset.chord.split(',')) : e.dataset.seq ? pnSeq(e.dataset.seq.split(',').map(n => [n, 1.2]), 80) : pnPlay(e.dataset.pn); setTimeout(go, 350); if (e.dataset.rep) e.onclick = go; }); })
   .observe(document.body, { childList: true, subtree: true });
 /* ---------- Bài hát (giai điệu phạm vi công cộng) ---------- */
 const S_ = s => s.trim().split(/\s+/).map(t => { const [n, d] = t.split(':'); return [n, d ? +d : 1]; });
@@ -102,7 +108,7 @@ const SONGS = [
 ];
 function songPlay(id) {
   const sg = SONGS.find(x => x[0] === id), L = sg[4].filter(x => x[0] !== 'R'); let i = 0, miss = 0;
-  gOpen(sg[1] + ' ' + sg[2], `<div class="srow" id="sRow"></div><div class="pkwrap">${kbHtml([4, 5], { color: true, id: 'sKb' })}</div>
+  gOpen(sg[1] + ' ' + sg[2], `<div class="srow" id="sRow"></div><div class="pkwrap">${kbHtml([4, 5], { color: true, id: 'sKb', topC: true })}</div>
     <div class="row gap" style="justify-content:center;margin-top:10px"><button class="btn o s" id="sDemo">▶ Nghe mẫu</button><button class="btn o s" id="sRe">↺ Tập lại</button></div><p class="mu c sm">Bấm đúng phím đang nhấp nháy. Mỗi màu là một nốt.</p>`, el => {
     const row = el.querySelector('#sRow'), kb = el.querySelector('#sKb');
     const draw = () => { row.innerHTML = L.map((x, k) => `<span class="${k < i ? 'ok' : k === i ? 'cur' : ''}" style="--kc:${KEYCOL[x[0][0]]}">${nName(x[0], pnMode() === 'abc' ? 'abc' : 'sol')}</span>`).join('');
@@ -147,13 +153,14 @@ function pnStats() { const L = LS.get(pnKey(), {}), d = new Date(), days = []; f
 /* ---------- Giao diện tab ---------- */
 function vPiano() {
   const v = $('#v'); if (!v) return; S.tab = 'piano';
-  const st = statOf(curSid()), PS = SUBJ.filter(s => s.piano), ps = pnStats(), lv = gLv(), lbl = pnMode();
-  v.innerHTML = `<div class="kban" id="kban">🎹 HỌC PIANO<small>Đàn · Bài hát · Đọc nốt · Luyện tai</small></div>
+  const st = statOf(curSid()), plv = LS.get('pnLv_' + curSid(), 'so'), PS = SUBJ.filter(s => s.piano && (s.plv || 'so') === plv), ps = pnStats(), lv = gLv(), lbl = pnMode(), LVN = { so: 'Sơ cấp', tc: 'Trung cấp', cc: 'Cao cấp' };
+  v.innerHTML = `<div class="kban" id="kban">🎹 HỌC PIANO<small>${LVN[plv]} · Đàn · Bài hát · Đọc nốt · Luyện tai</small></div>
+    <div class="card"><b>🎓 Chương trình</b><div class="plv">${[['so', '🌱', 'Sơ cấp', 'Làm quen, đọc nốt khóa Son'], ['tc', '🌿', 'Trung cấp', 'Khóa Fa, gam, quãng, hợp âm'], ['cc', '🌳', 'Cao cấp', 'Hòa âm, hợp âm 7, tác phẩm cổ điển']].map(x => `<button data-plv="${x[0]}" class="${plv === x[0] ? 'on' : ''}"><span>${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></button>`).join('')}</div></div>
     <div class="card pcard"><div class="row" style="justify-content:space-between;align-items:center"><b>🎹 Đàn piano</b><div class="seg sm">${[['sol', 'Đô Rê Mi'], ['abc', 'C D E'], ['off', 'Ẩn tên']].map(x => `<button data-lb="${x[0]}" class="${lbl === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div></div>
       <div class="pkwrap">${kbHtml([4, 5], { color: lv <= 1, id: 'mainKb', topC: true })}</div><p class="mu sm c" style="margin:6px 0 0">Chạm phím để đàn · trượt ngang để xem thêm phím</p></div>
-    <div class="card"><b>🎵 Tập đàn theo bài hát</b><div class="slist" style="margin-top:8px">${SONGS.filter(s => s[3] <= Math.max(1, lv)).map(s => { const r = LS.get(gKey('song_' + s[0]), null);
+    <div class="card"><b>🎵 ${plv === 'so' ? 'Tập đàn theo bài hát' : 'Bài đàn ' + LVN[plv].toLowerCase() + ' (tác phẩm cổ điển)'}</b><div class="slist" style="margin-top:8px">${SONGS.filter(s => plv === 'so' ? typeof s[3] === 'number' && s[3] <= Math.max(1, lv) : s[3] === plv).map(s => { const r = LS.get(gKey('song_' + s[0]), null);
       return `<button data-sg="${s[0]}"><span class="ic">${s[1]}</span><span class="f" style="text-align:left"><b>${h(s[2])}</b><div class="mu sm">${s[4].length} nốt${r !== null ? ` · tốt nhất: nhầm ${r} lần` : ''}</div></span>▶</button>`; }).join('')}</div></div>
-    <div class="card"><b>🎼 Bài học piano</b><div class="sgrid" style="margin-top:8px">${PS.map(s => { const RU = realU(s), dn = RU.filter(u => (st.best[u[0]] || {}).stars >= 2).length;
+    <div class="card"><b>🎼 Bài học piano · ${LVN[plv]}</b><div class="sgrid" style="margin-top:8px">${PS.map(s => { const RU = realU(s), dn = RU.filter(u => (st.best[u[0]] || {}).stars >= 2).length;
       return `<button class="sj" data-sj="${s.id}" style="--c:${s.col};background:${s.col}"><span class="ic">${s.ic}</span><b>${h(s.name)}</b><small>${dn}/${RU.length} bài</small></button>`; }).join('')}</div></div>
     <div class="card"><b>🎮 Trò chơi âm nhạc</b><div class="ggrid" style="margin-top:8px"><button class="gm" data-g="simon"><span class="ic">🧠</span><b>Nhắc lại giai điệu</b><small>Nghe và đàn lại</small></button><button class="gm" data-g="earkb"><span class="ic">👂</span><b>Đoán nốt bằng tai</b><small>Nghe rồi chạm phím</small></button></div></div>
     <div class="card"><div class="row" style="justify-content:space-between"><b>⏱ Nhật ký luyện đàn</b><span class="mu sm">${ps.streak ? '🔥 ' + ps.streak + ' ngày liền' : ''}</span></div>
@@ -162,6 +169,7 @@ function vPiano() {
       <p class="mu sm c">App tự tính thời gian khi con đàn trên phím và tập bài hát.</p></div>`;
   kbBind($('#mainKb'));
   v.querySelectorAll('[data-lb]').forEach(b => b.onclick = () => { LS.set('pnLbl', b.dataset.lb); vPiano(); });
+  v.querySelectorAll('[data-plv]').forEach(b => b.onclick = () => { LS.set('pnLv_' + curSid(), b.dataset.plv); vPiano(); });
   v.querySelectorAll('[data-sg]').forEach(b => b.onclick = () => songPlay(b.dataset.sg));
   v.querySelectorAll('[data-g]').forEach(b => b.onclick = () => GFN[b.dataset.g]());
   v.querySelectorAll('[data-sj]').forEach(b => b.onclick = () => subjView(b.dataset.sj));

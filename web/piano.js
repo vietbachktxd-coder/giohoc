@@ -9,11 +9,12 @@ function pnPlay(n, dur) {
   try { PN_AC = PN_AC || new (window.AudioContext || window.webkitAudioContext)(); if (PN_AC.state === 'suspended') PN_AC.resume();
     const ac = PN_AC, t = ac.currentTime, f = nFreq(n), d = dur || 1.6, out = ac.createGain(), lp = ac.createBiquadFilter();
     lp.type = 'lowpass'; lp.frequency.setValueAtTime(Math.min(9000, f * 9), t); lp.frequency.exponentialRampToValueAtTime(Math.max(400, f * 2), t + d);
-    out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(.32, t + .008); out.gain.exponentialRampToValueAtTime(.12, t + .25); out.gain.exponentialRampToValueAtTime(.0008, t + d);
+    out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(.32 * (window.PN_VEL || 1), t + .008); out.gain.exponentialRampToValueAtTime(.12 * (window.PN_VEL || 1), t + .25); out.gain.exponentialRampToValueAtTime(.0008, t + d);
     [[1, 'triangle', .9], [2, 'sine', .35], [3, 'sine', .12], [4, 'sine', .05]].forEach(([k, type, g]) => { const o = ac.createOscillator(), gg = ac.createGain(); o.type = type; o.frequency.value = f * k; o.detune.value = (k - 1) * 1.5; gg.gain.value = g; o.connect(gg); gg.connect(lp); o.start(t); o.stop(t + d + .05); });
     lp.connect(out); out.connect(ac.destination);
   } catch (e) { }
 }
+window.PN_GAMES = [['simon', '🧠', 'Nhắc lại giai điệu', 'Nghe và đàn lại', ['so', 'tc', 'cc']], ['earkb', '👂', 'Đoán nốt bằng tai', 'Nghe rồi chạm phím', ['so', 'tc', 'cc']]];
 const pnSeq = (L, bpm) => { const b = 60 / (bpm || 100) * 1000; let t = 0; L.forEach(([n, d]) => { setTimeout(() => n !== 'R' && pnPlay(n, Math.max(.6, d * b / 1000 + .4)), t); t += d * b; }); return t; };
 /* ---------- Tên nốt ---------- */
 const SOLF = { C: 'Đô', D: 'Rê', E: 'Mi', F: 'Fa', G: 'Son', A: 'La', B: 'Si' };
@@ -160,16 +161,16 @@ function pnStats() { const L = LS.get(pnKey(), {}), d = new Date(), days = []; f
 /* ---------- Giao diện tab ---------- */
 function vPiano() {
   const v = $('#v'); if (!v) return; S.tab = 'piano';
-  const st = statOf(curSid()), plv = LS.get('pnLv_' + curSid(), 'so'), PS = SUBJ.filter(s => s.piano && (s.plv || 'so') === plv), ps = pnStats(), lv = gLv(), lbl = pnMode(), LVN = { so: 'Sơ cấp', tc: 'Trung cấp', cc: 'Cao cấp' };
+  const st = statOf(curSid()), plv = LS.get('pnLv_' + curSid(), /^mn/.test(progOf(curStu()) || '') ? 'be' : 'so'), PS = SUBJ.filter(s => s.piano && (s.plv || 'so') === plv), ps = pnStats(), lv = gLv(), lbl = pnMode(), LVN = { be: 'Bé mầm non', so: 'Sơ cấp', tc: 'Trung cấp', cc: 'Cao cấp' };
   v.innerHTML = `<div class="kban" id="kban">🎹 HỌC PIANO<small>${LVN[plv]} · Đàn · Bài hát · Đọc nốt · Luyện tai</small></div>
-    <div class="card"><b>🎓 Chương trình</b><div class="plv">${[['so', '🌱', 'Sơ cấp', 'Làm quen, đọc nốt khóa Son'], ['tc', '🌿', 'Trung cấp', 'Khóa Fa, gam, quãng, hợp âm'], ['cc', '🌳', 'Cao cấp', 'Hòa âm, hợp âm 7, tác phẩm cổ điển']].map(x => `<button data-plv="${x[0]}" class="${plv === x[0] ? 'on' : ''}"><span>${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></button>`).join('')}</div></div>
+    <div class="card"><b>🎓 Chương trình</b><div class="plv">${[['be', '🐣', 'Bé mầm non', 'Màu, cao – thấp, con vật'], ['so', '🌱', 'Sơ cấp', 'Làm quen, đọc nốt khóa Son'], ['tc', '🌿', 'Trung cấp', 'Khóa Fa, gam, quãng, hợp âm'], ['cc', '🌳', 'Cao cấp', 'Hòa âm, hợp âm 7, tác phẩm cổ điển']].map(x => `<button data-plv="${x[0]}" class="${plv === x[0] ? 'on' : ''}"><span>${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></button>`).join('')}</div></div>
     <div class="card pcard"><div class="row" style="justify-content:space-between;align-items:center"><b>🎹 Đàn piano</b><div class="seg sm">${[['sol', 'Đô Rê Mi'], ['abc', 'C D E'], ['off', 'Ẩn tên']].map(x => `<button data-lb="${x[0]}" class="${lbl === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div></div>
       <div class="pkwrap">${kbUser('mainKb', lv <= 1)}</div><p class="mu sm c" style="margin:6px 0 0">Chạm phím để đàn · trượt ngang để xem thêm phím</p></div>
     <div class="card"><b>🎵 ${plv === 'so' ? 'Tập đàn theo bài hát' : 'Bài đàn ' + LVN[plv].toLowerCase() + ' (tác phẩm cổ điển)'}</b><div class="slist" style="margin-top:8px">${SONGS.filter(s => plv === 'so' ? typeof s[3] === 'number' && s[3] <= Math.max(1, lv) : s[3] === plv).map(s => { const r = LS.get(gKey('song_' + s[0]), null);
       return `<button data-sg="${s[0]}"><span class="ic">${s[1]}</span><span class="f" style="text-align:left"><b>${h(s[2])}</b><div class="mu sm">${s[4].length} nốt${r !== null ? ` · tốt nhất: nhầm ${r} lần` : ''}</div></span>▶</button>`; }).join('')}</div></div>
     <div class="card"><b>🎼 Bài học piano · ${LVN[plv]}</b><div class="sgrid" style="margin-top:8px">${PS.map(s => { const RU = realU(s), dn = RU.filter(u => (st.best[u[0]] || {}).stars >= 2).length;
       return `<button class="sj" data-sj="${s.id}" style="--c:${s.col};background:${s.col}"><span class="ic">${s.ic}</span><b>${h(s.name)}</b><small>${dn}/${RU.length} bài</small></button>`; }).join('')}</div></div>
-    <div class="card"><b>🎮 Trò chơi âm nhạc</b><div class="ggrid" style="margin-top:8px"><button class="gm" data-g="simon"><span class="ic">🧠</span><b>Nhắc lại giai điệu</b><small>Nghe và đàn lại</small></button><button class="gm" data-g="earkb"><span class="ic">👂</span><b>Đoán nốt bằng tai</b><small>Nghe rồi chạm phím</small></button></div></div>
+    <div class="card"><b>🎮 Trò chơi âm nhạc</b><div class="ggrid" style="margin-top:8px">${(window.PN_GAMES || []).filter(g => g[4].includes(plv)).map(g => `<button class="gm" data-g="${g[0]}"><span class="ic">${g[1]}</span><b>${g[2]}</b><small>${g[3]}</small></button>`).join('')}</div></div>
     <div class="card"><div class="row" style="justify-content:space-between"><b>⏱ Nhật ký luyện đàn</b><span class="mu sm">${ps.streak ? '🔥 ' + ps.streak + ' ngày liền' : ''}</span></div>
       <div class="pnbars">${ps.days.map(d => `<div><i style="height:${Math.min(100, d[1] / 20 * 100)}%"></i><span>${d[2]}</span><b>${Math.round(d[1])}′</b></div>`).join('')}</div>
       <p class="sm c">Hôm nay: <b>${Math.round(ps.today)} phút</b> · 7 ngày: <b>${Math.round(ps.week)} phút</b> · Mục tiêu mỗi ngày: 15 phút ${ps.today >= 15 ? '✅' : ''}</p>

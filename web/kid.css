@@ -115,7 +115,7 @@ nav button.on{color:#be185d!important}
 .pnbars{display:flex;gap:6px;height:110px;align-items:flex-end;margin:10px 0 4px}.pnbars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px}
 .pnbars i{width:70%;background:linear-gradient(#f472b6,#a855f7);border-radius:6px 6px 0 0;min-height:3px}.pnbars b{font-size:11px;color:#7c3aed}
 .pnr{margin:4px auto;display:block}
-.plv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.plv button{border:3px solid #e2e8f0;background:#fff;border-radius:16px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 0 #e2e8f0}
+.plv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}.plv button{border:3px solid #e2e8f0;background:#fff;border-radius:16px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 0 #e2e8f0}
 .plv button span{font-size:26px}.plv button b{font:800 15px "Baloo 2",sans-serif;color:#1e3a8a}.plv button small{font-size:10.5px;color:#64748b;line-height:1.2;text-align:center}
 .plv button.on{border-color:#ec4899;background:#fdf2f8;box-shadow:0 3px 0 #ec4899}
 .pbig .stf{display:block;margin:0 auto}#play .pbig:has(.stf){width:100%;font-size:15px;line-height:1}
@@ -141,3 +141,8 @@ nav button.on{color:#be185d!important}
   body.pland .micbar{margin-top:2px}
   #play .pkb{height:34vh}
 }
+/* Piano cho bé */
+.bebig{font:800 20px "Baloo 2",sans-serif;color:#be185d}.bebig b{font-size:24px}
+.beani{display:flex;justify-content:space-around;max-width:340px;margin:2px auto 0;font-size:24px}.beani.wide{max-width:none}
+.bezoo{font-size:72px;text-align:center;height:90px;line-height:90px}.bezoo.jump{animation:zj .5s}@keyframes zj{40%{transform:translateY(-22px) scale(1.2)}}
+#play .pbig:has(.pkb){width:100%;font-size:15px;line-height:1}#play .pbig .pkb{width:100%}

@@ -119,3 +119,11 @@ nav button.on{color:#be185d!important}
 .plv button span{font-size:26px}.plv button b{font:800 15px "Baloo 2",sans-serif;color:#1e3a8a}.plv button small{font-size:10.5px;color:#64748b;line-height:1.2;text-align:center}
 .plv button.on{border-color:#ec4899;background:#fdf2f8;box-shadow:0 3px 0 #ec4899}
 .pbig .stf{display:block;margin:0 auto}#play .pbig:has(.stf){width:100%;font-size:15px;line-height:1}
+/* 88 phím + micro */
+.pkb.full{min-width:1560px;height:140px}.pkb.full .pw{min-width:30px}.pkb.full .pb{width:20px;right:-10px}.pkb.full .pw span{font-size:9.5px}
+.pw u{position:absolute;top:62%;font:700 9px sans-serif;color:#94a3b8;text-decoration:none}
+.pw.mid{background:linear-gradient(#fff,#fef3c7)}.pw.mid em{position:absolute;bottom:22px;font:800 9px "Baloo 2",sans-serif;color:#e11d48;font-style:normal;white-space:nowrap}
+.pw.mid::after{content:"";position:absolute;bottom:36px;width:8px;height:8px;border-radius:50%;background:#e11d48}
+.micbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px}
+.micB.on{background:#dc2626!important;border-color:#dc2626!important;color:#fff!important;animation:micp 1.2s infinite}@keyframes micp{50%{box-shadow:0 0 0 6px #fca5a555}}
+.micnote{margin-top:6px;font-size:14px}.micnote b,#micN.micn{font:800 18px "Baloo 2",sans-serif;color:#be185d}#micN.pop{animation:mpop .35s}@keyframes mpop{0%{transform:scale(1.5)}}

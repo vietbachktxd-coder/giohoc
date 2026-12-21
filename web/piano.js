@@ -23,12 +23,18 @@ const pnMode = () => LS.get('pnLbl', 'sol');
 const WHITES = o => ['C', 'D', 'E', 'F', 'G', 'A', 'B'].map(l => l + o);
 /* ---------- Bàn phím ---------- */
 function kbHtml(oct, opt) {
-  opt = opt || {}; const W = []; oct.forEach(o => WHITES(o).forEach(n => W.push(n))); if (opt.topC) W.push('C' + (oct[oct.length - 1] + 1));
+  opt = opt || {}; let W = [];
+  if (opt.full) { W = ['A0', 'B0']; for (let o = 1; o <= 7; o++) WHITES(o).forEach(n => W.push(n)); W.push('C8'); }
+  else { oct.forEach(o => WHITES(o).forEach(n => W.push(n))); if (opt.topC) W.push('C' + (oct[oct.length - 1] + 1)); }
   const lbl = opt.label || pnMode(), col = opt.color;
-  return `<div class="pkb" ${opt.id ? `id="${opt.id}"` : ''}>${W.map((n, i) => { const l = n[0], blk = ['C', 'D', 'F', 'G', 'A'].includes(l) && i < W.length - 1 ? l + '#' + n.slice(1) : '';
-    return `<div class="pw" data-n="${n}" style="${col ? `--kc:${KEYCOL[l]}` : ''}">${lbl !== 'off' ? `<span>${nName(n, lbl)}</span>` : ''}${blk ? `<div class="pb" data-n="${blk}"></div>` : ''}</div>`; }).join('')}</div>`;
+  return `<div class="pkb ${opt.full ? 'full' : ''}" ${opt.id ? `id="${opt.id}"` : ''}>${W.map((n, i) => { const l = n[0], blk = ['C', 'D', 'F', 'G', 'A'].includes(l) && i < W.length - 1 ? l + '#' + n.slice(1) : '', mid = n === 'C4';
+    return `<div class="pw ${mid ? 'mid' : ''}" data-n="${n}" style="${col ? `--kc:${KEYCOL[l]}` : ''}">${mid ? '<em>Đô giữa</em>' : ''}${opt.full && l === 'C' ? `<u>C${n.slice(-1)}</u>` : ''}${lbl !== 'off' ? `<span>${nName(n, lbl)}</span>` : ''}${blk ? `<div class="pb" data-n="${blk}"></div>` : ''}</div>`; }).join('')}</div>`;
 }
+/* Bàn phím theo lựa chọn: 2 quãng tám hoặc đủ 88 phím như đàn thật */
+const kbUser = (id, color) => kbHtml([4, 5], { color, id, topC: true, full: LS.get('pnKb', '2') === '88' });
+const kbScroll = (root, n) => { try { const k = root.querySelector(`[data-n="${n || 'C4'}"]`), w = root.closest('.pkwrap'); if (k && w) { const kk = k.classList.contains('pb') ? k.parentElement : k; w.scrollLeft = kk.offsetLeft - w.clientWidth / 2 + kk.offsetWidth / 2; } } catch (e) { } };
 function kbBind(root, on) {
+  root._on = on;
   const press = (k, e) => { if (!k) return; e.preventDefault(); e.stopPropagation(); const n = k.dataset.n; pnPlay(n); k.classList.add('dn'); setTimeout(() => k.classList.remove('dn'), 180); pnTick(); on && on(n, k); };
   root.querySelectorAll('.pw,.pb').forEach(k => k.addEventListener('pointerdown', e => press(e.target.closest('.pb') || e.target.closest('.pw'), e)));
 }
@@ -108,12 +114,13 @@ const SONGS = [
 ];
 function songPlay(id) {
   const sg = SONGS.find(x => x[0] === id), L = sg[4].filter(x => x[0] !== 'R'); let i = 0, miss = 0;
-  gOpen(sg[1] + ' ' + sg[2], `<div class="srow" id="sRow"></div><div class="pkwrap">${kbHtml([4, 5], { color: true, id: 'sKb', topC: true })}</div>
+  gOpen(sg[1] + ' ' + sg[2], `<div class="srow" id="sRow"></div><div class="pkwrap">${kbUser('sKb', true)}</div>
     <div class="row gap" style="justify-content:center;margin-top:10px"><button class="btn o s" id="sDemo">▶ Nghe mẫu</button><button class="btn o s" id="sRe">↺ Tập lại</button></div><p class="mu c sm">Bấm đúng phím đang nhấp nháy. Mỗi màu là một nốt.</p>`, el => {
     const row = el.querySelector('#sRow'), kb = el.querySelector('#sKb');
     const draw = () => { row.innerHTML = L.map((x, k) => `<span class="${k < i ? 'ok' : k === i ? 'cur' : ''}" style="--kc:${KEYCOL[x[0][0]]}">${nName(x[0], pnMode() === 'abc' ? 'abc' : 'sol')}</span>`).join('');
       const c = row.querySelector('.cur'); if (c) c.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
-      kb.querySelectorAll('.hint').forEach(k => k.classList.remove('hint')); if (i < L.length) { const k = kb.querySelector(`[data-n="${L[i][0]}"]`); k && k.classList.add('hint'); } };
+      kb.querySelectorAll('.hint').forEach(k => k.classList.remove('hint')); if (i < L.length) { const k = kb.querySelector(`[data-n="${L[i][0]}"]`); k && k.classList.add('hint'); if (kb.classList.contains('full')) kbScroll(kb, L[i][0]); } };
+    kb._expect = () => i < L.length ? L[i][0] : '';
     draw();
     kbBind(kb, n => { if (i >= L.length) return; if (n === L[i][0]) { i++; draw(); if (i >= L.length) setTimeout(() => { pnLogAdd(2); gEnd('song_' + id, miss, (a, b) => a < b, `Con đàn xong bài! Bấm nhầm ${miss} lần`); }, 600); } else { miss++; kb.querySelector(`[data-n="${n}"]`).classList.add('bad'); setTimeout(() => kb.querySelectorAll('.bad').forEach(k => k.classList.remove('bad')), 300); } });
     el.querySelector('#sDemo').onclick = () => { const t0 = Date.now(), b = 60 / 100 * 1000; let t = 0; sg[4].forEach(([n, d]) => { setTimeout(() => { if (n === 'R') return; pnPlay(n); const k = kb.querySelector(`[data-n="${n}"]`); if (k) { k.classList.add('dn'); setTimeout(() => k.classList.remove('dn'), Math.min(400, d * b)); } }, t); t += d * b; }); };
@@ -129,7 +136,7 @@ function gSimon() {
     const playSeq = () => { lock = true; T.textContent = `🔊 Nghe ${seq.length} nốt…`; seq.forEach((n, k) => setTimeout(() => { pnPlay(n); const e = kb.querySelector(`[data-n="${n}"]`); e.classList.add('dn'); setTimeout(() => e.classList.remove('dn'), 350); if (k === seq.length - 1) setTimeout(() => { lock = false; i = 0; T.textContent = '🎹 Đến lượt con!'; }, 500); }, 650 * k + 400)); };
     const next = () => { seq.push(pick(pool)); playSeq(); };
     el.querySelector('#smGo').onclick = e => { e.target.remove(); seq = []; next(); };
-    kbBind(kb, n => { if (lock) return; if (n === seq[i]) { i++; if (i === seq.length) { lock = true; T.textContent = '✅ Đúng rồi!'; beep(true); setTimeout(next, 900); } } else { lock = true; beep(false); setTimeout(() => gEnd('simon', seq.length - 1, (a, b) => a > b, `Con nhớ được ${seq.length - 1} nốt liên tiếp`), 500); } });
+    kb._expect = () => lock ? '' : seq[i] || ''; kbBind(kb, n => { if (lock) return; if (n === seq[i]) { i++; if (i === seq.length) { lock = true; T.textContent = '✅ Đúng rồi!'; beep(true); setTimeout(next, 900); } } else { lock = true; beep(false); setTimeout(() => gEnd('simon', seq.length - 1, (a, b) => a > b, `Con nhớ được ${seq.length - 1} nốt liên tiếp`), 500); } });
   });
 }
 function gEarKb() {
@@ -138,7 +145,7 @@ function gEarKb() {
     const kb = el.querySelector('#eaKb'), T = el.querySelector('#eaT');
     const nx = () => { if (r >= N) return gEnd('earkb', ok, (a, b) => a > b, `Đoán đúng ${ok}/${N} nốt`); cur = pick(pool); T.textContent = `Câu ${r + 1}/${N}: nốt vừa đàn là phím nào?`; setTimeout(() => pnPlay(cur), 400); };
     el.querySelector('#eaR').onclick = () => pnPlay(cur);
-    kbBind(kb, n => { if (!cur) return; const y = n === cur; if (y) ok++; T.textContent = y ? '✅ Đúng rồi!' : `❌ Đó là ${nName(cur)}`; const e = kb.querySelector(`[data-n="${cur}"]`); e.classList.add('hint'); setTimeout(() => e.classList.remove('hint'), 800); cur = ''; r++; setTimeout(nx, 1100); });
+    kb._expect = () => cur; kbBind(kb, n => { if (!cur) return; const y = n === cur; if (y) ok++; T.textContent = y ? '✅ Đúng rồi!' : `❌ Đó là ${nName(cur)}`; const e = kb.querySelector(`[data-n="${cur}"]`); e.classList.add('hint'); setTimeout(() => e.classList.remove('hint'), 800); cur = ''; r++; setTimeout(nx, 1100); });
     nx();
   });
 }
@@ -157,7 +164,7 @@ function vPiano() {
   v.innerHTML = `<div class="kban" id="kban">🎹 HỌC PIANO<small>${LVN[plv]} · Đàn · Bài hát · Đọc nốt · Luyện tai</small></div>
     <div class="card"><b>🎓 Chương trình</b><div class="plv">${[['so', '🌱', 'Sơ cấp', 'Làm quen, đọc nốt khóa Son'], ['tc', '🌿', 'Trung cấp', 'Khóa Fa, gam, quãng, hợp âm'], ['cc', '🌳', 'Cao cấp', 'Hòa âm, hợp âm 7, tác phẩm cổ điển']].map(x => `<button data-plv="${x[0]}" class="${plv === x[0] ? 'on' : ''}"><span>${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></button>`).join('')}</div></div>
     <div class="card pcard"><div class="row" style="justify-content:space-between;align-items:center"><b>🎹 Đàn piano</b><div class="seg sm">${[['sol', 'Đô Rê Mi'], ['abc', 'C D E'], ['off', 'Ẩn tên']].map(x => `<button data-lb="${x[0]}" class="${lbl === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div></div>
-      <div class="pkwrap">${kbHtml([4, 5], { color: lv <= 1, id: 'mainKb', topC: true })}</div><p class="mu sm c" style="margin:6px 0 0">Chạm phím để đàn · trượt ngang để xem thêm phím</p></div>
+      <div class="pkwrap">${kbUser('mainKb', lv <= 1)}</div><p class="mu sm c" style="margin:6px 0 0">Chạm phím để đàn · trượt ngang để xem thêm phím</p></div>
     <div class="card"><b>🎵 ${plv === 'so' ? 'Tập đàn theo bài hát' : 'Bài đàn ' + LVN[plv].toLowerCase() + ' (tác phẩm cổ điển)'}</b><div class="slist" style="margin-top:8px">${SONGS.filter(s => plv === 'so' ? typeof s[3] === 'number' && s[3] <= Math.max(1, lv) : s[3] === plv).map(s => { const r = LS.get(gKey('song_' + s[0]), null);
       return `<button data-sg="${s[0]}"><span class="ic">${s[1]}</span><span class="f" style="text-align:left"><b>${h(s[2])}</b><div class="mu sm">${s[4].length} nốt${r !== null ? ` · tốt nhất: nhầm ${r} lần` : ''}</div></span>▶</button>`; }).join('')}</div></div>
     <div class="card"><b>🎼 Bài học piano · ${LVN[plv]}</b><div class="sgrid" style="margin-top:8px">${PS.map(s => { const RU = realU(s), dn = RU.filter(u => (st.best[u[0]] || {}).stars >= 2).length;

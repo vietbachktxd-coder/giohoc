@@ -1,2 +1,2 @@
-self.APP_VERSION = '2.38.0';
-self.APP_NOTES = 'Piano trung cấp và cao cấp: khóa Fa, gam, quãng, hợp âm, hòa âm, tác phẩm cổ điển';
+self.APP_VERSION = '2.39.0';
+self.APP_NOTES = 'Nghe đàn piano thật qua micro, chấm bài tập đàn; bàn phím 88 phím như đàn thật';

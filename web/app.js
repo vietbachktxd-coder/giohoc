@@ -191,7 +191,7 @@ function syncNative() {
 /* 4 tab gộp theo chức năng: Lịch học (điểm danh + nhật ký) · Học · Học phí (học thêm, chính khóa, thống kê) · Cài đặt (thiết lập + quản lý) */
 const TABS = [['home', '🗓', 'Thời khóa biểu'], ['learn', '📚', 'Bài học'], ['game', '🎮', 'Trò chơi'], ['story', '📖', 'Truyện'], ['more', '⚙', 'Cài đặt']];
 const GRP = { setup: 'home', log: 'home', fee: 'home', stat: 'home', school: 'home' }, grpOf = t => GRP[t] || t;
-let myTabs = () => { const r = S.me && S.me.role; return r === 'hs' ? ['learn', 'eng', 'game', 'story', 'home', 'more'].map(k => TABS.find(t => t[0] === k)) : TABS; };
+let myTabs = () => { const r = S.me && S.me.role; return r === 'hs' ? ['learn', 'eng', 'piano', 'game', 'story', 'home', 'more'].map(k => TABS.find(t => t[0] === k)) : TABS; };
 async function start() {
   $('#app').innerHTML = `<header><h1 id="ttl">GD Tiểu học</h1><button class="ib" id="bell">🔔</button><button class="ib" id="rf">⟳</button></header><main id="v"><div class="empty">Đang tải dữ liệu…</div></main>
     <nav>${myTabs().map(t => `<button data-t="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('')}</nav>`;
@@ -211,7 +211,7 @@ function render() {
   const u = S.data.unread || 0; $('#bell').innerHTML = '🔔' + (u ? `<b>${u > 9 ? '9+' : u}</b>` : '');
   if (S.tab === 'setup' && S.me.role !== 'ph') S.tab = 'home';
   if (S.me.role === 'hs' && ['fee', 'stat', 'school'].includes(S.tab)) S.tab = 'home';
-  ({ learn: vLearn, eng: () => vEng(), game: () => vGame(), story: () => vStory(), setup: vSetup, home: vTkb, log: vLog, stat: vStat, fee: vFee, school: vSchool, more: vMore }[S.tab] || vTkb)();
+  ({ learn: vLearn, eng: () => vEng(), piano: () => { applyProg(); vPiano(); }, game: () => vGame(), story: () => vStory(), setup: vSetup, home: vTkb, log: vLog, stat: vStat, fee: vFee, school: vSchool, more: vMore }[S.tab] || vTkb)();
   remindTick();
 }
 function feeToggle() { return `<div class="tabs">${[['fee', '📚 Học thêm'], ['school', '🏫 Chính khóa'], ['stat', '📊 Thống kê']].map(x => `<button data-ft="${x[0]}" class="${S.tab === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>`; }

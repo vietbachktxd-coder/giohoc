@@ -127,3 +127,17 @@ nav button.on{color:#be185d!important}
 .micbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px}
 .micB.on{background:#dc2626!important;border-color:#dc2626!important;color:#fff!important;animation:micp 1.2s infinite}@keyframes micp{50%{box-shadow:0 0 0 6px #fca5a555}}
 .micnote{margin-top:6px;font-size:14px}.micnote b,#micN.micn{font:800 18px "Baloo 2",sans-serif;color:#be185d}#micN.pop{animation:mpop .35s}@keyframes mpop{0%{transform:scale(1.5)}}
+/* Màn hình nằm ngang khi đánh đàn */
+@media (orientation: landscape) and (max-height:560px){
+  body.pland header,body.pland nav,body.pland .scene{display:none!important}
+  body.pland #v{padding-top:6px!important;padding-bottom:10px!important}
+  body.pland .kban,body.pland #rwB{display:none}
+  body.pland .pkb{height:46vh}body.pland .pkb.full{height:46vh}
+  body.pland .pw span{font-size:13px}
+  body.pland #modal .sh{max-width:none!important;width:100%!important;left:0!important;right:0!important;max-height:100vh!important;height:100vh;top:0!important;bottom:0;border-radius:0!important;padding-top:6px!important}
+  body.pland #modal .sh h2{margin:0 0 4px;font-size:16px}
+  body.pland #modal .gbox .pkb{height:52vh;max-width:none}
+  body.pland #modal .gbox .srow{padding:2px 2px 6px}body.pland #modal .gbox .mu.c{display:none}
+  body.pland .micbar{margin-top:2px}
+  #play .pkb{height:34vh}
+}

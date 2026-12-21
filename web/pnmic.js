@@ -68,3 +68,20 @@ Object.assign(GFN, { simon: gSimon, earkb: gEarKb }); SONGS.forEach(s => { GFN['
 /* Tắt micro khi rời tab Piano hoặc app chạy nền */
 const _renderMic = render; render = function () { if (Mic.on && S.tab !== 'piano' && !$('#modal .pkb')) micStop(); return _renderMic.apply(this, arguments); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && Mic.on) micStop(); });
+/* 2.40 — Xoay ngang màn hình khi đánh đàn */
+const isLand = () => matchMedia('(orientation: landscape)').matches;
+let pnLandOn = false;
+async function pnLand(on) {
+  pnLandOn = on;
+  try { if (window.Native && Native.orient) Native.orient(on ? 'land' : 'auto');
+    else if (on) { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); }
+    else { try { screen.orientation.unlock(); } catch (e) { } if (document.fullscreenElement) await document.exitFullscreen(); } } catch (e) { if (on && !isLand()) toast('Hãy xoay ngang điện thoại (bật Tự động xoay)', 'er'); }
+  document.body.classList.toggle('pland', on); landUi();
+}
+const landBtn = () => `<button class="btn o s landB">${pnLandOn ? '📱 Xoay dọc' : '🔄 Xoay ngang'}</button>`;
+function landUi() { document.querySelectorAll('.landB').forEach(b => { b.textContent = pnLandOn ? '📱 Xoay dọc' : '🔄 Xoay ngang'; b.onclick = () => pnLand(!pnLandOn); }); }
+const _vPianoLand = vPiano;
+vPiano = function () { _vPianoLand.apply(this, arguments); const m = $('#v .pcard .micbar'); if (m && !m.querySelector('.landB')) { m.insertAdjacentHTML('beforeend', landBtn()); landUi(); } };
+['songPlay', 'gSimon', 'gEarKb'].forEach(fn => { const o = window[fn]; window[fn] = function () { const r = o.apply(this, arguments); try { const m = $('#modal .gbox .micbar'); if (m && !m.querySelector('.landB')) { m.insertAdjacentHTML('beforeend', landBtn()); landUi(); } } catch (e) { } return r; }; });
+Object.assign(GFN, { simon: gSimon, earkb: gEarKb });
+const _renderLand = render; render = function () { if (pnLandOn && S.tab !== 'piano') pnLand(false); return _renderLand.apply(this, arguments); };

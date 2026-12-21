@@ -60,6 +60,15 @@ public class Bridge {
     }
 
     /* ---------- Vị trí (GPS gốc của máy, có phát hiện vị trí giả) ---------- */
+    /* ---------- Xoay màn hình: "land" = nằm ngang (theo cảm biến), "port" = dọc, còn lại = theo máy ---------- */
+    @JavascriptInterface
+    public void orient(String mode) {
+        act.runOnUiThread(() -> act.setRequestedOrientation(
+            "land".equals(mode) ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            : "port".equals(mode) ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+            : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED));
+    }
+
     @JavascriptInterface
     public void startLocation() { act.runOnUiThread(this::startLoc); }
 

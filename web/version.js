@@ -1,2 +1,2 @@
-self.APP_VERSION = '2.35.0';
-self.APP_NOTES = 'Lịch nghỉ Tết, hè, lễ của từng bé; tự ẩn lịch học ở trường trong ngày nghỉ';
+self.APP_VERSION = '2.36.0';
+self.APP_NOTES = 'Đếm ngược Tết Dương lịch và Tết Nguyên Đán trên trang chủ';

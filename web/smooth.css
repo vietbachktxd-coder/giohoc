@@ -43,3 +43,22 @@ button{touch-action:manipulation}
   main{margin-left:calc(84px + max(0px,(100vw - 84px - 1100px) / 2))!important;margin-right:0}
   nav{background:#fffffff2}
 }
+/* ===== 2.47 Tính năng mới: Hôm nay học gì, nhiệm vụ, công cụ, bảng xếp hạng, báo cáo ===== */
+.ftwrap{display:grid;gap:10px;margin:10px 0}
+@media (min-width:700px){.ftwrap{grid-template-columns:1fr 1fr}.ftwrap .fttools,.ftwrap .ftb{grid-column:1/-1}}
+.ftc{margin:0!important}.ftc>b,.ftb>b{display:block;font-size:16px;margin-bottom:8px}
+.ftsg{display:grid;gap:8px}
+.ftsb{display:flex;align-items:center;gap:10px;border:2px solid #bfdbfe;background:#f0f9ff;border-radius:16px;padding:10px 12px;text-align:left;width:100%}
+.ftsb .ic{font-size:28px}.ftsb b{display:block;font-size:15px;line-height:1.25}.ftsb small{color:#64748b;font-size:12px}
+.ftq{position:relative;display:flex;align-items:center;gap:8px;padding:9px 10px;margin:6px 0;border-radius:12px;background:#f8fafc;overflow:hidden}
+.ftq>i{position:absolute;left:0;bottom:0;height:4px;width:var(--w);background:#22c55e;border-radius:4px}
+.ftq.ok{background:#ecfdf5}.ftq.ok .f{text-decoration:line-through;opacity:.7}
+.fttools{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.ftt{display:flex;flex-direction:column;align-items:center;gap:2px;border:3px solid #fff;border-radius:20px;padding:12px 8px;background:linear-gradient(135deg,#fde68a,#fca5a5);box-shadow:0 4px 0 #0001,0 6px 14px #0001}
+.ftt:nth-child(2){background:linear-gradient(135deg,#a5f3fc,#c4b5fd)}.ftt:nth-child(3){background:linear-gradient(135deg,#bbf7d0,#93c5fd)}
+.ftt span{font-size:32px}.ftt b{font-size:14px}.ftt small{font-size:12px;color:#334155}
+.ftr{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px dashed #e2e8f0}.ftr:last-child{border:0}.ftr.me{background:#fff7ed;border-radius:10px}.ftr .md{font-size:22px;width:28px;text-align:center}
+.ftk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}.ftk div{background:#f0f9ff;border-radius:14px;padding:10px 4px}.ftk b{display:block;font-size:24px;color:#0369a1}.ftk span{font-size:12px;color:#64748b}
+.fsc{white-space:nowrap}
+.ftq .f,.ftr .f,.ftsb .f{flex:1;min-width:0}
+@media (max-width:520px){.fttools{grid-template-columns:repeat(3,1fr);gap:6px}.ftt{padding:8px 4px;border-radius:16px}.ftt span{font-size:26px}.ftt b{font-size:12px;text-align:center;line-height:1.2}.ftt small{font-size:11px}.ftk{grid-template-columns:repeat(2,1fr)}}

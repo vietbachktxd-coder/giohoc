@@ -1,0 +1,45 @@
+/* GD TIỂU HỌC 2.46 — Màn hình mượt, không nhảy; bố cục tối ưu cho máy tính bảng */
+html{scrollbar-gutter:stable;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* Không còn trượt/nháy cả trang mỗi lần dữ liệu cập nhật: chỉ mờ nhẹ khi đổi tab */
+#v.fade{animation:fdo .16s ease-out}@keyframes fdo{from{opacity:.6}}
+/* Nền vẽ một lần (không dùng background fixed — gây giật khi cuộn trên Android) */
+:root:not([data-theme=dark]) body{background:#c9ecff}
+:root:not([data-theme=dark]) .scene{background:linear-gradient(180deg,#8fd3ff 0,#c9ecff 32%,#e9f8ff 62%,#e6f7d9 100%)}
+.scene{contain:strict;transform:translateZ(0)}
+.scene .sun{filter:none;will-change:transform;animation-duration:60s}.scene .cl{will-change:transform}
+img,svg,canvas{max-width:100%}
+button{touch-action:manipulation}
+/* Màn làm bài: câu hỏi neo phía trên, đáp án neo phía dưới — không nhảy giữa các câu */
+#play{overflow-y:auto;-webkit-overflow-scrolling:touch}
+#play .pq{justify-content:flex-start;padding-top:clamp(6px,4vh,48px);min-height:0}
+#play .pt{min-height:2.6em;display:flex;align-items:center;justify-content:center;text-wrap:balance}
+#play .popts{margin-top:auto}
+@media (min-width:700px){#play .pq{flex:0 0 auto;min-height:min(36vh,440px)}#play .popts{margin-top:clamp(12px,3vh,32px)}}
+#play .owlw{pointer-events:none}
+.popts button{transition:transform .1s,background-color .15s,border-color .15s}
+@media (prefers-reduced-motion:reduce){.scene *{animation:none!important}#v.fade{animation:none}}
+/* ===== Máy tính bảng ===== */
+@media (min-width:700px){
+  #play{padding-left:max(24px,4vw);padding-right:max(24px,4vw)}
+  #play .pt{font-size:clamp(22px,2.8vw,32px)}
+  #play .pbig{font-size:clamp(40px,6vw,72px)}
+  .popts{max-width:860px;gap:16px}
+  .popts button{min-height:112px;font-size:46px}
+  .popts.long{grid-template-columns:1fr 1fr}.popts.long button{font-size:21px;min-height:84px}
+  .sj{min-height:132px}
+  .modal .sh,#modal .sh{max-width:760px;margin-left:auto;margin-right:auto}
+}
+@media (min-width:1000px){
+  .sgrid{grid-template-columns:repeat(4,1fr)!important;gap:14px}
+}
+/* Máy tính bảng xoay ngang (màn thấp): thu gọn chiều cao để thấy đủ câu hỏi và đáp án không phải cuộn */
+@media (min-width:900px) and (max-height:860px) and (orientation:landscape){
+  #play .pq{padding-top:4px;gap:6px}
+  .popts button{min-height:86px;font-size:40px}.popts.long button{min-height:66px;font-size:19px}
+  #play .pbig{font-size:clamp(36px,5vw,60px)}
+}
+/* Nội dung căn giữa vùng bên phải thanh tab (máy tính bảng ngang, màn rộng) */
+@media (min-width:700px) and (orientation:landscape),(min-width:900px){
+  main{margin-left:calc(84px + max(0px,(100vw - 84px - 1100px) / 2))!important;margin-right:0}
+  nav{background:#fffffff2}
+}

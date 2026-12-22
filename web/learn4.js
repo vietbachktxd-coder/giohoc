@@ -53,7 +53,7 @@ function vGame() {
   const p = progOf(stuL().find(x => x.id === curSid())), k = GAME_SET[p] ? p : 'up', GL = GAME_SET[k].map(id => GAMES.find(g => g[0] === id)).filter(Boolean);
   $('#v').innerHTML = `<div class="card"><b>🎮 Trò chơi</b> <span class="mu sm">· ${GAME_TXT[k]}</span></div>
     <div class="ggrid">${GL.map(g => { const b = LS.get(gKey(g[0]), null); return `<button class="gm" data-g="${g[0]}"><span class="ic">${g[1]}</span><b>${g[2]}</b><span class="sm">${g[3]}</span>${b ? `<em>🏆 ${b}</em>` : ''}</button>`; }).join('')}</div>`;
-  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => GFN[b.dataset.g]());
+  document.querySelectorAll('#v [data-g]').forEach(b => b.onclick = () => GFN[b.dataset.g]());
 }
 function gOpen(title, html, mount) { modal(`${head(title)}<div class="gbox">${html}</div>`, mount); $('#modal .sh').classList.add('tall'); }
 const alive = el => document.body.contains(el);
@@ -162,7 +162,7 @@ function vStory() {
   const rd = LS.get(stKey(), {});
   $('#v').innerHTML = `<div class="card"><b>📖 Truyện cho bé</b><span class="mu"> · ${Object.keys(rd).length}/${STORIES.length} truyện đã đọc. Bấm vào truyện để đọc và nghe cô kể.</span></div>
     <div class="slist">${STORIES.map(s => `<button data-st="${s[0]}"><span class="ic">${s[1]}</span><span class="f"><b>${s[2]}</b><span class="mu sm">${s[3]} · ${Math.ceil(s[4].length / 400)} phút</span></span>${rd[s[0]] ? `<em>${'⭐'.repeat(rd[s[0]])}</em>` : ''}</button>`).join('')}</div>`;
-  document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => readStory(b.dataset.st));
+  document.querySelectorAll('#v [data-st]').forEach(b => b.onclick = () => readStory(b.dataset.st));
 }
 function stopSay() { try { speechSynthesis.cancel(); } catch (e) { } try { if (NATIVE && Native.speak) Native.speak(' ', 'vi'); } catch (e) { } }
 function readStory(id) {

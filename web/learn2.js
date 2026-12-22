@@ -288,9 +288,9 @@ vLearn = function () {
   html += `<details class="card"><summary class="b">🏅 Huy hiệu ${nb}/${BADGES.length}</summary><div class="badges" style="margin-top:10px">${BADGES.map(b => `<span class="${b[2](st) ? 'got' : ''}">${b[0]}<small>${b[1]}</small></span>`).join('')}</div></details>`;
   if (ph) html += `<div class="row wrap gap" style="margin-bottom:12px"><button class="btn o f s" id="lTrack">📊 Theo dõi</button><button class="btn o f s" id="lAsg">📌 Giao bài</button>${S.me.role === 'ph' ? '<button class="btn o f s" id="lLim">⏱ Giới hạn</button>' : ''}</div>`;
   $('#v').innerHTML = html;
-  document.querySelectorAll('[data-ls]').forEach(b => b.onclick = () => { LSID = b.dataset.ls; LS.set('learnSid', LSID); vLearn(); });
-  document.querySelectorAll('[data-sj]').forEach(b => b.onclick = () => subjView(b.dataset.sj));
-  document.querySelectorAll('[data-as]').forEach(b => b.onclick = () => { const x = asg.find(z => z.a.id === b.dataset.as); const left = HT.list(x.a.units).filter(u => !rowsOf(sid).some(r => r.unit === u && r.assignId === x.a.id)); play(left[0], x.a.id); });
+  document.querySelectorAll('#v [data-ls]').forEach(b => b.onclick = () => { LSID = b.dataset.ls; LS.set('learnSid', LSID); vLearn(); });
+  document.querySelectorAll('#v [data-sj]').forEach(b => b.onclick = () => subjView(b.dataset.sj));
+  document.querySelectorAll('#v [data-as]').forEach(b => b.onclick = () => { const x = asg.find(z => z.a.id === b.dataset.as); const left = HT.list(x.a.units).filter(u => !rowsOf(sid).some(r => r.unit === u && r.assignId === x.a.id)); play(left[0], x.a.id); });
   const on = (id, f) => { const e = $('#' + id); if (e) e.onclick = f; };
   on('goNext', () => play(nx.u[0])); on('review', () => play(pick(st.weak))); on('lTrack', track); on('lAsg', asgList); on('lLim', limForm); on('vce', voiceForm);
   learnSync();

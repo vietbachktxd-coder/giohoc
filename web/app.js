@@ -221,7 +221,7 @@ function monthNav(cb) {
 }
 function bindMonth(cb) {
   bindFeeToggle();
-  document.querySelectorAll('[data-m]').forEach(b => b.onclick = async () => {
+  document.querySelectorAll('#v [data-m]').forEach(b => b.onclick = async () => {
     S.month = addMonth(S.month, +b.dataset.m); LS.set('month', S.month); S.filter.day = ''; S.bill = null;
     $('#v').style.opacity = .5; await reload(); $('#v').style.opacity = 1; cb();
   });
@@ -270,7 +270,7 @@ function vHome(hdr) {
   html += `<div class="card"><h3>🗓 Lịch học theo ngày</h3>${dayChips(dd, 'data-hd')}${sts.map(st => { const L = dayItems(st.id, dd);
     return `${sts.length > 1 ? `<div class="b sm" style="margin-top:6px">${h(st.name)}</div>` : ''}${L.length ? L.map(x => `<div class="item"><div class="bar" style="background:${x.color}"></div><div style="width:64px" class="sm"><b>${x.start}</b><br><span class="mu">${x.end}</span></div><div class="f"><b>${h(x.title)}</b> <span class="chip">${x.kind === 'ck' ? 'Chính khóa' : 'Học thêm'}</span><div class="mu sm">${[x.who, x.where].filter(Boolean).map(h).join(' · ')}</div></div></div>`).join('') : '<p class="mu sm">Không có lịch</p>'}`; }).join('')}</div>`;
   $('#v').innerHTML = html; bindViews();
-  document.querySelectorAll('[data-hd]').forEach(b => b.onclick = () => { S.homeDay = +b.dataset.hd; const y = scrollY; vTkb(); scrollTo(0, y); });
+  document.querySelectorAll('#v [data-hd]').forEach(b => b.onclick = () => { S.homeDay = +b.dataset.hd; const y = scrollY; vTkb(); scrollTo(0, y); });
   const mka = $('#mkAdd'); if (mka) mka.onclick = () => sessionForm(null);
   document.querySelectorAll('[data-in]').forEach(b => b.onclick = () => { const [cid, sid] = b.dataset.in.split('|'); checkIn(cid, sid, b); });
   document.querySelectorAll('[data-out]').forEach(b => b.onclick = () => checkOut(b.dataset.out, b));
@@ -422,7 +422,7 @@ function vTkb() {
   }
   $('#v').innerHTML = html; bindViews();
   document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { V.d = +b.dataset.d; vTkb(); });
-  document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { V.s = b.dataset.st; vTkb(); });
+  document.querySelectorAll('#v [data-st]').forEach(b => b.onclick = () => { V.s = b.dataset.st; vTkb(); });
 }
 /* Tra cứu gắn vào Điểm danh: ô tìm nằm trong thẻ "Con đang ở đâu" */
 function findBox(V, st) {
@@ -441,7 +441,7 @@ function findBox(V, st) {
   q.oninput = run; run();
 }
 function bindViews() {
-  document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { S.tk.view = b.dataset.v; vTkb(); });
+  document.querySelectorAll('#v [data-v]').forEach(b => b.onclick = () => { S.tk.view = b.dataset.v; vTkb(); });
   const r = $('#rmd'); if (r) r.onclick = remindForm;
 }
 /* ---- Nhắc lịch học: lưu theo tài khoản trên máy chủ ---- */
@@ -556,7 +556,7 @@ function vLog() {
   $('#v').innerHTML = html;
   bindMonth(vLog); bindFilters(vLog);
   document.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { S.logView = b.dataset.lv; S.filter.day = ''; vLog(); });
-  document.querySelectorAll('[data-s]').forEach(d => d.onclick = () => sessionForm(S.data.sessions.find(s => s.id === d.dataset.s)));
+  document.querySelectorAll('#v [data-s]').forEach(d => d.onclick = () => sessionForm(S.data.sessions.find(s => s.id === d.dataset.s)));
   document.querySelectorAll('[data-day]').forEach(d => d.onclick = () => { S.filter.day = S.filter.day === d.dataset.day ? '' : d.dataset.day; vLog(); });
   const cd = $('#clrDay'); if (cd) cd.onclick = () => { S.filter.day = ''; vLog(); };
   $('#add').onclick = () => sessionForm(null);
@@ -673,8 +673,8 @@ async function vFee() {
   if (!B.length) html += '<div class="card empty">Chưa có lớp học</div>';
   $('#v').innerHTML = html; bindMonth(vFee); bindFilters(vFee);
   document.querySelectorAll('[data-view]').forEach(x => x.onclick = () => viewBill(B[+x.dataset.view]));
-  document.querySelectorAll('[data-share]').forEach(x => x.onclick = () => share(billText(B[+x.dataset.share])));
-  document.querySelectorAll('[data-pay]').forEach(x => x.onclick = () => payForm(B[+x.dataset.pay], 'tt'));
+  document.querySelectorAll('#v [data-share]').forEach(x => x.onclick = () => share(billText(B[+x.dataset.share])));
+  document.querySelectorAll('#v [data-pay]').forEach(x => x.onclick = () => payForm(B[+x.dataset.pay], 'tt'));
   document.querySelectorAll('[data-adj]').forEach(x => x.onclick = () => payForm(B[+x.dataset.adj], 'dc'));
   document.querySelectorAll('[data-dp]').forEach(x => x.onclick = async () => { if (!(await confirmBox('Xóa khoản này?', 'Xóa'))) return; const r = await api('deletePayment', { id: x.dataset.dp }); if (!r.ok) return toast(r.error, 'er'); S.bill = S.sum = null; vFee(); });
   $('#csv').onclick = () => exportCsv(B);
@@ -828,7 +828,7 @@ async function vSchool() {
       ${S.me.role === 'ph' ? `<div class="row gap" style="margin-top:8px"><button class="btn ok s" data-pay="${i}">💵 Đã nộp</button><button class="btn o s" data-adj="${i}">± Điều chỉnh</button></div>` : ''}</div>`).join('')
     || `<div class="card empty">Tháng này không có khoản thu chính khóa${S.me.role === 'ph' ? '.<br>Bấm <b>✍ Nhập tay</b> ở trên để khai báo khoản thu.' : ''}</div>`;
   $('#v').innerHTML = html; bindMonth(vSchool);
-  document.querySelectorAll('[data-pay]').forEach(x => x.onclick = () => payForm(K[+x.dataset.pay], 'tt'));
+  document.querySelectorAll('#v [data-pay]').forEach(x => x.onclick = () => payForm(K[+x.dataset.pay], 'tt'));
   document.querySelectorAll('[data-adj]').forEach(x => x.onclick = () => payForm(K[+x.dataset.adj], 'dc'));
   document.querySelectorAll('[data-dp]').forEach(x => x.onclick = async () => { if (!(await confirmBox('Xóa khoản này?', 'Xóa'))) return; await api('deletePayment', { id: x.dataset.dp }); S.bill = null; vSchool(); });
 }

@@ -154,9 +154,9 @@ function vLearn() {
   if (ph) html += `<div class="row wrap gap" style="margin-bottom:12px"><button class="btn p f" id="lTrack">📊 Theo dõi</button><button class="btn o f" id="lAsg">📌 Giao bài</button>${S.me.role === 'ph' ? '<button class="btn o f" id="lLim">⏱ Giới hạn</button>' : ''}</div>`;
   html += `<p class="mu sm c">🔊 Bấm loa để nghe đọc · <a href="#" id="mute">${LS.get('mute', false) ? 'Bật' : 'Tắt'} âm thanh</a></p>`;
   $('#v').innerHTML = html;
-  document.querySelectorAll('[data-ls]').forEach(b => b.onclick = () => { LSID = b.dataset.ls; LS.set('learnSid', LSID); vLearn(); });
-  document.querySelectorAll('[data-sj]').forEach(b => b.onclick = () => subjView(b.dataset.sj));
-  document.querySelectorAll('[data-as]').forEach(b => b.onclick = () => { const x = asg.find(z => z.a.id === b.dataset.as); const left = HT.list(x.a.units).filter(u => !rowsOf(sid).some(r => r.unit === u && r.assignId === x.a.id)); play(left[0], x.a.id); });
+  document.querySelectorAll('#v [data-ls]').forEach(b => b.onclick = () => { LSID = b.dataset.ls; LS.set('learnSid', LSID); vLearn(); });
+  document.querySelectorAll('#v [data-sj]').forEach(b => b.onclick = () => subjView(b.dataset.sj));
+  document.querySelectorAll('#v [data-as]').forEach(b => b.onclick = () => { const x = asg.find(z => z.a.id === b.dataset.as); const left = HT.list(x.a.units).filter(u => !rowsOf(sid).some(r => r.unit === u && r.assignId === x.a.id)); play(left[0], x.a.id); });
   const on = (id, f) => { const e = $('#' + id); if (e) e.onclick = f; };
   on('review', () => play(pick(st.weak))); on('lTrack', track); on('lAsg', asgList); on('lLim', limForm);
   on('mute', e => { e.preventDefault(); LS.set('mute', !LS.get('mute', false)); vLearn(); });

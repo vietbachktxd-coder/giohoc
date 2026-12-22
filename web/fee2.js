@@ -100,7 +100,7 @@ function feeBar(kind) {
   const nav = $('#v .card'); if (!nav) return;
   nav.insertAdjacentHTML('beforebegin', `<div class="row gap" id="rBar" style="margin-bottom:8px"><button class="btn p f s" id="rScan">📷 Quét phiếu</button><button class="btn o f s" id="rHand">✍ Nhập tay</button><button class="btn o f s" id="rArc">🗂 Kho (${rList().length})</button></div>`);
   $('#rScan').onclick = () => scanReceipt(null, kind); $('#rArc').onclick = receiptArchive; $('#rHand').onclick = () => handEntry(kind);
-  document.querySelectorAll('[data-pay]').forEach(b => b.insertAdjacentHTML('afterend', `<button class="btn o s" data-scan="${b.dataset.pay}">📷 Quét</button>`));
+  document.querySelectorAll('#v [data-pay]').forEach(b => b.insertAdjacentHTML('afterend', `<button class="btn o s" data-scan="${b.dataset.pay}">📷 Quét</button>`));
   document.querySelectorAll('[data-scan]').forEach(b => b.onclick = () => scanReceipt(+b.dataset.scan, kind));
 }
 function handEntry(kind) {

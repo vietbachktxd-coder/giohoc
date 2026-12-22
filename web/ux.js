@@ -178,7 +178,7 @@ vFee = async function () {
   await _vFee();
   if (S.tab !== 'fee' || !S.bill) return;
   const B = S.bill.bills.filter(b => (!S.filter.s || b.studentId === S.filter.s));
-  document.querySelectorAll('[data-share]').forEach(x => { const i = +x.dataset.share; x.insertAdjacentHTML('afterend', `<button class="btn o s" data-img="${i}">🖼 Gửi ảnh phiếu</button>`); });
+  document.querySelectorAll('#v [data-share]').forEach(x => { const i = +x.dataset.share; x.insertAdjacentHTML('afterend', `<button class="btn o s" data-img="${i}">🖼 Gửi ảnh phiếu</button>`); });
   document.querySelectorAll('[data-img]').forEach(x => x.onclick = () => { const b = B[+x.dataset.img]; shareCanvas(billImage(b), 'PhieuHocPhi_' + S.month + '.png', billText(b)); });
   const sa = $('#shAll'); if (sa) { sa.textContent = '📊 Gửi báo cáo tháng'; sa.onclick = monthReport; }
 };

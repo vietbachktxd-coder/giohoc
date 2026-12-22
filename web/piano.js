@@ -167,7 +167,7 @@ function vPiano() {
     <div class="card pcard"><div class="row" style="justify-content:space-between;align-items:center"><b>🎹 Đàn piano</b><div class="seg sm">${[['sol', 'Đô Rê Mi'], ['abc', 'C D E'], ['off', 'Ẩn tên']].map(x => `<button data-lb="${x[0]}" class="${lbl === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div></div>
       <div class="pkwrap">${kbUser('mainKb', lv <= 1)}</div><p class="mu sm c" style="margin:6px 0 0">Chạm phím để đàn · trượt ngang để xem thêm phím</p></div>
     <div class="card"><b>🎵 ${plv === 'so' ? 'Tập đàn theo bài hát' : 'Bài đàn ' + LVN[plv].toLowerCase() + ' (tác phẩm cổ điển)'}</b><div class="slist" style="margin-top:8px">${SONGS.filter(s => plv === 'so' ? typeof s[3] === 'number' && s[3] <= Math.max(1, lv) : s[3] === plv).map(s => { const r = LS.get(gKey('song_' + s[0]), null);
-      return `<button data-sg="${s[0]}"><span class="ic">${s[1]}</span><span class="f" style="text-align:left"><b>${h(s[2])}</b><div class="mu sm">${s[4].length} nốt${r !== null ? ` · tốt nhất: nhầm ${r} lần` : ''}</div></span>▶</button>`; }).join('')}</div></div>
+      return `<button data-song="${s[0]}"><span class="ic">${s[1]}</span><span class="f" style="text-align:left"><b>${h(s[2])}</b><div class="mu sm">${s[4].length} nốt${r !== null ? ` · tốt nhất: nhầm ${r} lần` : ''}</div></span>▶</button>`; }).join('')}</div></div>
     <div class="card"><b>🎼 Bài học piano · ${LVN[plv]}</b><div class="sgrid" style="margin-top:8px">${PS.map(s => { const RU = realU(s), dn = RU.filter(u => (st.best[u[0]] || {}).stars >= 2).length;
       return `<button class="sj" data-sj="${s.id}" style="--c:${s.col};background:${s.col}"><span class="ic">${s.ic}</span><b>${h(s.name)}</b><small>${dn}/${RU.length} bài</small></button>`; }).join('')}</div></div>
     <div class="card"><b>🎮 Trò chơi âm nhạc</b><div class="ggrid" style="margin-top:8px">${(window.PN_GAMES || []).filter(g => g[4].includes(plv)).map(g => `<button class="gm" data-g="${g[0]}"><span class="ic">${g[1]}</span><b>${g[2]}</b><small>${g[3]}</small></button>`).join('')}</div></div>
@@ -178,7 +178,7 @@ function vPiano() {
   kbBind($('#mainKb'));
   v.querySelectorAll('[data-lb]').forEach(b => b.onclick = () => { LS.set('pnLbl', b.dataset.lb); vPiano(); });
   v.querySelectorAll('[data-plv]').forEach(b => b.onclick = () => { LS.set('pnLv_' + curSid(), b.dataset.plv); vPiano(); });
-  v.querySelectorAll('[data-sg]').forEach(b => b.onclick = () => songPlay(b.dataset.sg));
+  v.querySelectorAll('[data-song]').forEach(b => b.onclick = () => songPlay(b.dataset.song));
   v.querySelectorAll('[data-g]').forEach(b => b.onclick = () => GFN[b.dataset.g]());
   v.querySelectorAll('[data-sj]').forEach(b => b.onclick = () => subjView(b.dataset.sj));
 }

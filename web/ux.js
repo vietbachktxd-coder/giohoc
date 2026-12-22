@@ -197,10 +197,10 @@ function headerExtras() {
   document.addEventListener('touchend', async e => {
     if ($('#modal').innerHTML || !S.data) return;
     const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
-    if (Date.now() - t0 < 600 && Math.abs(dx) > 80 && Math.abs(dy) < 50 && !e.target.closest('.tabs,.qk,input,textarea,select,table')) {
-      const L = myTabs().map(z => z[0]), cur = grpOf(S.tab), i = L.indexOf(cur), j = i + (dx < 0 ? 1 : -1);
-      if (j >= 0 && j < L.length) go(L[j]);
-    } else if (pull && dy > 110 && Math.abs(dx) < 60) {
+    /* 2.48: bỏ vuốt ngang chuyển tab — trẻ vuốt khi chơi đàn, trò chơi, làm bài làm tab tự nhảy */
+    const pl = $('#play'); if (pl && pl.offsetParent !== null) return;
+    if (S.tab === 'piano' || e.target.closest('.pkb,.stf,canvas,input,textarea,select,table')) return;
+    if (pull && dy > 140 && Math.abs(dx) < 50) {
       const b = $('#rf'); if (b) b.textContent = '⏳'; S.bill = S.sum = null; await reload(); render();
     }
   }, { passive: true });

@@ -25,7 +25,7 @@ const addMonth = (m, k) => { const d = new Date(+m.slice(0, 4), +m.slice(5) - 1 
 const dur = m => { m = Math.round(+m || 0); return m >= 60 ? Math.floor(m / 60) + 'g' + (m % 60 ? p2(m % 60) : '') : m + "'"; };
 const hours = m => (Math.round((+m || 0) / 6) / 10).toString().replace('.', ',') + ' giờ';
 const isT = HT.isT;
-if (!['setup', 'home', 'learn', 'game', 'story', 'log', 'fee', 'stat', 'school', 'more'].includes(S.tab)) S.tab = 'home';
+if (!['setup', 'home', 'learn', 'eng', 'piano', 'game', 'story', 'log', 'fee', 'stat', 'school', 'more'].includes(S.tab)) S.tab = 'home';
 S.month = LS.get('month', thisMonth());
 if (S.month > thisMonth()) S.month = thisMonth();
 

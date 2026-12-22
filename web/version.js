@@ -1,2 +1,2 @@
-self.APP_VERSION = '2.44.0';
+self.APP_VERSION = '2.45.0';
 self.APP_NOTES = 'Piano cho bé mầm non (9 bài, 3 trò chơi, 6 bài hát), thêm bài luyện ngón Hanon, gam nâng cao';

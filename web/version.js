@@ -1,2 +1,2 @@
-self.APP_VERSION = '2.48.2';
-self.APP_NOTES = 'Piano cho bé mầm non (9 bài, 3 trò chơi, 6 bài hát), thêm bài luyện ngón Hanon, gam nâng cao';
+self.APP_VERSION = '2.48.3';
+self.APP_NOTES = 'Sửa lỗi tab Piano nhảy về Thời khóa biểu; bỏ vuốt chuyển tab; tự cập nhật nhanh hơn';

@@ -196,7 +196,7 @@ async function start() {
   $('#app').innerHTML = `<header><h1 id="ttl">GD Tiểu học</h1><button class="ib" id="bell">🔔</button><button class="ib" id="rf">⟳</button></header><main id="v"><div class="empty">Đang tải dữ liệu…</div></main>
     <nav>${myTabs().map(t => `<button data-t="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('')}</nav>`;
   document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.t === grpOf(S.tab) ? b.dataset.t : LS.get('sub_' + b.dataset.t, b.dataset.t)));
-  $('#rf').onclick = async () => { $('#rf').textContent = '⏳'; await reload(); S.bill = S.sum = null; render(); $('#rf').textContent = '⟳'; };
+  $('#rf').onclick = async () => { $('#rf').textContent = '⏳'; try { if (typeof autoUpdate === 'function') autoUpdate(); } catch (e) { } await reload(); S.bill = S.sum = null; render(); $('#rf').textContent = '⟳'; };
   $('#bell').onclick = showNotifs;
   const cached = LS.get('cache_' + (S.me && S.me.id), null);
   if (cached && !S.demo) { S.data = cached; S.sig = null; render(); reload(true).then(ok => { if (ok) softRender(); }); setTimeout(iosGuide, 800); return; }

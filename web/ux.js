@@ -229,6 +229,8 @@ async function autoUpdate() {
   const n = await newVer(); if (!n) return;
   updPend = n.v;
   if (document.hidden) return applyUpdate(n.v);
+  /* 2.48.3: không làm bài, không mở bảng → cập nhật ngay (vẫn giữ đúng tab đang dùng) */
+  const pl = $('#play'); if (!(pl && pl.offsetParent !== null) && !$('#modal').innerHTML && !Q.length) return applyUpdate(n.v);
   if ($('#updBar')) return;
   const d = document.createElement('div'); d.id = 'updBar';
   d.innerHTML = `<div class="f"><b>🆕 Bản mới ${n.v} đã sẵn sàng</b><div class="mu sm">${h(n.nt || 'Tự cập nhật khi thoát app')}</div></div><button class="btn s o" id="uL">Để sau</button><button class="btn s p" id="uN">Cập nhật</button>`;
@@ -242,7 +244,7 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
   navigator.serviceWorker.getRegistration().then(reg => { if (!reg) return; reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller && (document.hidden || performance.now() < 4000)) w.postMessage('SKIP_WAITING'); }); }); });
 }
-setInterval(autoUpdate, 20 * 60000);
+setInterval(autoUpdate, 5 * 60000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (updPend && updPend !== APPV && !Q.length) applyUpdate(updPend); else if (navigator.serviceWorker && !Q.length) navigator.serviceWorker.getRegistration().then(r => r && r.waiting && r.waiting.postMessage('SKIP_WAITING')).catch(() => { }); } else autoUpdate(); });
 const _nr = window.__nativeResume; window.__nativeResume = () => { if (_nr) _nr(); autoUpdate(); };
 

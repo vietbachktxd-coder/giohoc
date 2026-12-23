@@ -62,3 +62,19 @@ button{touch-action:manipulation}
 .fsc{white-space:nowrap}
 .ftq .f,.ftr .f,.ftsb .f{flex:1;min-width:0}
 @media (max-width:520px){.fttools{grid-template-columns:repeat(3,1fr);gap:6px}.ftt{padding:8px 4px;border-radius:16px}.ftt span{font-size:26px}.ftt b{font-size:12px;text-align:center;line-height:1.2}.ftt small{font-size:11px}.ftk{grid-template-columns:repeat(2,1fr)}}
+/* ===== 2.49 Piano nâng cao ===== */
+.pptop{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:center;margin-bottom:6px}
+.ppsel{border:2px solid #cbd5e1;border-radius:10px;padding:4px 8px;font:700 14px Nunito,sans-serif;background:#fff}
+.ppchk{display:flex;align-items:center;gap:4px;font-weight:700;font-size:14px}
+.ppstaff{display:flex;justify-content:center;overflow-x:auto}.ppstaff svg{width:min(100%,420px)!important}
+.ppwrap{position:relative}
+.pfall{position:relative;height:210px;overflow:hidden;background:linear-gradient(#0f172a,#1e293b);border-radius:12px 12px 0 0;min-width:100%}
+.pfall .pline{position:absolute;left:0;right:0;bottom:0;height:4px;background:#ef4444;box-shadow:0 0 10px #ef4444;z-index:2}
+.pfall b{position:absolute;top:0;border-radius:8px;background:var(--kc);color:#fff;font:800 11px Nunito,sans-serif;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;box-shadow:inset 0 -4px 0 #0003;will-change:transform}
+.pfall b.hit{background:#22c55e;box-shadow:0 0 14px #22c55e}.pfall b.ok{background:#84cc16}.pfall b.miss{background:#64748b;opacity:.5}
+.ppres{background:#fef9c3;border-radius:14px;padding:10px;margin-top:8px}
+.metm{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0}.metbpm{text-align:center}.metbpm b{display:block;font:800 40px "Baloo 2",sans-serif;color:#0369a1;line-height:1}.metbpm small{color:#64748b}
+.metdots{display:flex;justify-content:center;gap:10px;margin:10px 0}.metdots i{width:22px;height:22px;border-radius:50%;background:#e2e8f0;transition:background .05s}.metdots i:first-child.on{background:#ef4444}.metdots i.on{background:#22c55e;transform:scale(1.15)}
+.rhy{display:flex;justify-content:center;gap:14px;font:56px serif;margin:6px 0}
+.rdrum{font-size:72px;width:150px;height:150px;border-radius:50%;border:6px solid #fff;background:radial-gradient(#fde68a,#f59e0b);box-shadow:0 8px 0 #b45309,0 12px 24px #0003;margin:8px auto;display:block;touch-action:manipulation}.rdrum.hit{transform:translateY(6px);box-shadow:0 2px 0 #b45309}
+body.pland #modal .gbox .pfall{height:22vh}body.pland #modal .gbox .ppstaff{display:none}

@@ -17,8 +17,7 @@ const SY = {
     if (mistNew) { c.mist = (LS.get('mist_' + sid, []) || []).filter(x => JSON.stringify(x).length < 700).slice(-30); c.mistAt = la; }
     if (JSON.stringify(m) === JSON.stringify(old) && !mistNew) return; c.ls = m; const x = Object.assign({}, s, { note: withCfg(s.note, c) }); mut('saveStudent', { student: x }, () => upsert('students', x)); } catch (e) { } }, 3000); }
 };
-{ let lastSid = ''; const _rs = render;
-  render = function () { try { const sid = curSid(); if (sid && sid !== lastSid) { lastSid = sid; SY.pull(sid); } } catch (e) { } return _rs.apply(this, arguments); }; }
+{ let lastSid = ''; onRender(function syncPull() { const sid = curSid(); if (sid && sid !== lastSid) { lastSid = sid; SY.pull(sid); } }, 'before'); }
 { const _ep = endPlay; endPlay = function () { const r = _ep.apply(this, arguments); SY.push(); return r; }; }
 { const _cm = closeModal; closeModal = function () { const r = _cm.apply(this, arguments); SY.push(); return r; }; }
 document.addEventListener('visibilitychange', () => { if (document.hidden) SY.push(); });

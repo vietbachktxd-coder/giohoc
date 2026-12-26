@@ -115,12 +115,10 @@ function featHtml() {
     <div class="fttools"><button class="ftt" data-ftp="zmist"><span>🔁</span><b>Sổ tay câu sai</b><small>${nm} câu</small></button><button class="ftt" id="ftFast"><span>⚡</span><b>Thử thách 60 giây</b><small>Kỷ lục ${best}</small></button>${S.me.role !== 'hs' ? '<button class="ftt" id="ftRep"><span>📊</span><b>Báo cáo tuần</b><small>Cho phụ huynh</small></button>' : ''}</div>
     ${boardHtml()}</div>`;
 }
-{ const _rf = render;
-  render = function () { const r = _rf.apply(this, arguments);
-    try { if (S.tab === 'learn' && S.me) { const v = $('#v'), g = v && v.querySelector('.sgrid'); if (g && !v.querySelector('.ftwrap')) { g.insertAdjacentHTML('beforebegin', featHtml());
-      v.querySelectorAll('[data-ftp]').forEach(b => b.onclick = () => play(b.dataset.ftp)); const f = $('#ftFast'); if (f) f.onclick = fastStart; const rp = $('#ftRep'); if (rp) rp.onclick = weekReport; const c = $('#ftChest'); if (c) c.onclick = () => { chestOpen(curSid()); render(); }; } } } catch (e) { console.warn('feat', e); }
-    return r; };
-}
+onRender(function featLearn() {
+  if (S.tab === 'learn' && S.me) { const v = $('#v'), g = v && v.querySelector('.sgrid'); if (g && !v.querySelector('.ftwrap')) { g.insertAdjacentHTML('beforebegin', featHtml());
+    v.querySelectorAll('[data-ftp]').forEach(b => b.onclick = () => play(b.dataset.ftp)); const f = $('#ftFast'); if (f) f.onclick = fastStart; const rp = $('#ftRep'); if (rp) rp.onclick = weekReport; const c = $('#ftChest'); if (c) c.onclick = () => { chestOpen(curSid()); render(); }; } }
+});
 /* Kết thúc bài học / thử thách → cập nhật lại nhiệm vụ */
 { const _ep = endPlay; endPlay = function () { if (window.__F) window.__F.run = false; return _ep.apply(this, arguments); }; }
 /* ---------- 2.51: Nhật ký lỗi trong Cài đặt ---------- */
@@ -130,10 +128,8 @@ function errLogView() { const L = (window.ERRLOG ? ERRLOG.get() : []).slice().re
     ${L.length ? `<pre class="errpre">${h(txt)}</pre>` : ''}<div class="row gap">${L.length ? '<button class="btn p f" id="elC">📋 Sao chép</button><button class="btn o" id="elX">🗑 Xóa</button>' : ''}<button class="btn o f" data-x>Đóng</button></div>`);
   const c = $('#elC'); if (c) c.onclick = async () => { try { await navigator.clipboard.writeText(txt); toast('Đã sao chép', 'ok'); } catch (e) { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); toast('Đã sao chép', 'ok'); } };
   const x = $('#elX'); if (x) x.onclick = () => { ERRLOG.clear(); closeModal(); toast('Đã xóa nhật ký lỗi', 'ok'); }; }
-{ const _rl = render;
-  render = function () { const r = _rl.apply(this, arguments);
-    try { if (S.tab === 'more') { const v = $('#v'); if (v && !v.querySelector('#elCard')) { const n = window.ERRLOG ? ERRLOG.get().length : 0;
-      v.insertAdjacentHTML('beforeend', `<div class="card" id="elCard"><div class="row" style="justify-content:space-between;align-items:center"><span><b>🐞 Nhật ký lỗi & phiên bản</b><div class="mu sm">Bản ${APP_VERSION}${n ? ` · ${n} lỗi được ghi lại` : ' · không có lỗi'}</div></span><button class="btn o s" id="elOpen">Xem</button></div></div>`);
-      $('#elOpen').onclick = errLogView; } } } catch (e) { }
-    return r; };
-}
+onRender(function errCard() {
+  if (S.tab !== 'more') return; const v = $('#v'); if (!v || v.querySelector('#elCard')) return; const n = window.ERRLOG ? ERRLOG.get().length : 0;
+  v.insertAdjacentHTML('beforeend', `<div class="card" id="elCard"><div class="row" style="justify-content:space-between;align-items:center"><span><b>🐞 Nhật ký lỗi & phiên bản</b><div class="mu sm">Bản ${APP_VERSION}${n ? ` · ${n} lỗi được ghi lại` : ' · không có lỗi'}</div></span><button class="btn o s" id="elOpen">Xem</button></div></div>`);
+  $('#elOpen').onclick = errLogView;
+});

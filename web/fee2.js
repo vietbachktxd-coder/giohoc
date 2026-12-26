@@ -131,7 +131,7 @@ function bellUpd() {
   const seen = LS.get('upSeen', {}), up = upcoming().filter(x => !seen[x.key]).length, u = (S.data.unread || 0) + up;
   b.innerHTML = '🔔' + (u ? `<b>${u > 9 ? '9+' : u}</b>` : ''); b.classList.toggle('ring', up > 0);
 }
-const _renderN = render; render = function () { _renderN(); bellUpd(); };
+onRender(function bell() { bellUpd(); });
 setInterval(bellUpd, 60000);
 const _showN = showNotifs;
 showNotifs = function () {

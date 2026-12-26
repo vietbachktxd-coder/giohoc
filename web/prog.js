@@ -182,4 +182,4 @@ function ageCard() {
     LS.set('prog_' + s.id, prog); mut('saveStudent', { student: x }, () => upsert('students', x)); toast(`✅ ${s.name} · ${a} tuổi · chương trình ${progName(prog)}`, 'ok'); render();
   });
 }
-const _renderA = render; render = function () { _renderA(); try { ageCard(); } catch (e) { } };
+onRender(function age() { ageCard(); });

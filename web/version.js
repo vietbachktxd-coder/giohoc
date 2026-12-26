@@ -1,2 +1,2 @@
-self.APP_VERSION = '2.50.0';
-self.APP_NOTES = 'Mầm non: đáp án bằng hình to, tự đọc câu hỏi, nút 🔊 nghe từng đáp án, số có chấm để đếm';
+self.APP_VERSION = '2.51.0';
+self.APP_NOTES = 'Kiểm tra tự động trước mỗi lần cập nhật; Nhật ký lỗi trong Cài đặt; đồng bộ sao và kỷ lục giữa các máy';

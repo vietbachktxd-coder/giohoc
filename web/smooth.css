@@ -87,3 +87,4 @@ body.pland #modal .gbox .pfall{height:22vh}body.pland #modal .gbox .ppstaff{disp
 #play.mnpic .popts.long{grid-template-columns:1fr 1fr}
 .osay{position:absolute;top:4px;right:4px;font-style:normal;font-size:18px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#e0f2fe;box-shadow:0 2px 0 #0002}
 #play.mnpic .pt{font-size:20px}
+.errpre{max-height:46vh;overflow:auto;background:#0f172a;color:#e2e8f0;font:12px/1.45 ui-monospace,monospace;padding:10px;border-radius:10px;white-space:pre-wrap;word-break:break-word}

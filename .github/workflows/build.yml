@@ -23,6 +23,12 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Kiểm tra chất lượng tự động (lỗi thì dừng, không phát hành)
+        run: |
+          pip install -q playwright==1.47.0
+          python -m playwright install --with-deps chromium > /dev/null
+          python tests/qa.py
+
       - id: ver
         name: Version
         run: |
@@ -84,7 +90,7 @@ jobs:
           mkdir -p site
           cp -r web/* site/
           # Thu gọn mã để tải nhanh, tiết kiệm dung lượng
-          for f in site/*.js; do [ "$(basename $f)" = version.js ] && continue; npx -y terser@5.31.0 "$f" -c -m -o "$f" || true; done
+          for f in site/*.js; do [ "$(basename $f)" = version.js ] && continue; npx -y terser@5.31.0 "$f" -c -m -o "$f" || { echo "::error::Không thu gọn được $f"; exit 1; }; done
           for f in site/*.css; do npx -y csso-cli@4.0.2 -i "$f" -o "$f" || true; done
           mkdir -p site/download
           cp android/app/build/outputs/apk/release/app-release.apk site/download/GioHoc.apk

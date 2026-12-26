@@ -78,3 +78,12 @@ button{touch-action:manipulation}
 .rhy{display:flex;justify-content:center;gap:14px;font:56px serif;margin:6px 0}
 .rdrum{font-size:72px;width:150px;height:150px;border-radius:50%;border:6px solid #fff;background:radial-gradient(#fde68a,#f59e0b);box-shadow:0 8px 0 #b45309,0 12px 24px #0003;margin:8px auto;display:block;touch-action:manipulation}.rdrum.hit{transform:translateY(6px);box-shadow:0 2px 0 #b45309}
 body.pland #modal .gbox .pfall{height:22vh}body.pland #modal .gbox .ppstaff{display:none}
+/* ===== 2.50 Mầm non: đáp án bằng hình ===== */
+#play.mnpic .popts button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:120px;padding:10px 8px 8px}
+#play.mnpic .popts .oe{font-size:56px;line-height:1.1}
+#play.mnpic .popts .ot{font-size:14px;font-weight:700;color:#475569;line-height:1.2}
+#play.mnpic .popts .onum{font:800 46px "Baloo 2",sans-serif;line-height:1}
+#play.mnpic .popts .odot{font-size:26px;letter-spacing:3px;line-height:1;color:#f97316;word-break:break-all;max-width:120px}
+#play.mnpic .popts.long{grid-template-columns:1fr 1fr}
+.osay{position:absolute;top:4px;right:4px;font-style:normal;font-size:18px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#e0f2fe;box-shadow:0 2px 0 #0002}
+#play.mnpic .pt{font-size:20px}

@@ -1,2 +1,2 @@
-self.APP_VERSION = '2.49.0';
-self.APP_NOTES = 'Piano: chế độ Chờ nốt và Nốt rơi, chỉnh tốc độ, lặp đoạn, máy đếm nhịp, chấm sao, Gõ tiết tấu, Đọc nốt nhanh 60 giây';
+self.APP_VERSION = '2.50.0';
+self.APP_NOTES = 'Mầm non: đáp án bằng hình to, tự đọc câu hỏi, nút 🔊 nghe từng đáp án, số có chấm để đếm';

@@ -1,0 +1,1 @@
+"use strict";{const t=progSubj;progSubj=function(e){let n=t(e).filter((t=>t&&!t.kx));if(/^[1-5]$/.test(e)){const t=ALL_SUBJ.filter((t=>t.kx===e)),i=n.findIndex((t=>/^Ôn tập/.test(t.name||"")));n.splice(i<0?n.length:i,0,...t)}return n}}

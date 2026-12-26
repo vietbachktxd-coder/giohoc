@@ -1,0 +1,1 @@
+"use strict";{let e=null,t=!1,n=0;onRender((function(){const o=$("#v");t=e===S.tab,n=window.scrollY,t&&o&&(o.style.minHeight=o.offsetHeight+"px")}),"before"),onRender((function(){const o=$("#v");t&&(o&&o.classList.remove("fade"),Math.abs(window.scrollY-n)>1&&window.scrollTo(0,n),requestAnimationFrame((()=>{o&&(o.style.minHeight="")}))),e=S.tab}))}

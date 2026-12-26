@@ -1,0 +1,1 @@
+"use strict";TABS.splice(3,0,["piano","🎹","Piano"]),FEATS.splice(3,0,["piano","🎹 Học piano"]);const _applyPN=applyProg;applyProg=function(){"piano"!==S.tab?_applyPN():SUBJ=ALL_SUBJ.filter((a=>a.piano))};const _endPlayPN=endPlay;endPlay=function(){const a=S.tab;if(_endPlayPN.apply(this,arguments),"piano"===a)try{applyProg(),vPiano()}catch(a){}};

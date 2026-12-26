@@ -1,0 +1,1 @@
+{"versionCode": 1012, "versionName": "1.1.12", "apk": "download/GioHoc.apk", "notes": "2.54.0: Chuyển toàn bộ 16 lớp bọc render sang onRender (giữ nguyên thứ tự); gộp 45 file JS thành app.bundle.js khi phát hành + kiểm tra lại bản phát hành", "force": false, "date": "26/12/2026"}

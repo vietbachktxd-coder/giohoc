@@ -140,5 +140,4 @@ function bdEverywhere() {
   const x = td.find(z => LS.get('bdParty_' + z.s.id, '') !== today());
   if (x && !$('#bdOv') && !$('#play[style*="flex"]')) { LS.set('bdParty_' + x.s.id, today()); setTimeout(() => bdParty(x), 700); }
 }
-const _renderBD = render;
-render = function () { const r = _renderBD.apply(this, arguments); try { bdEverywhere(); } catch (e) { } return r; };
+onRender(function bday() { bdEverywhere(); });

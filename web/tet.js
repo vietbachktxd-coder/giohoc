@@ -38,5 +38,4 @@ function tetDecor() {
   const a = $('#v .hol:last-of-type') || $('#exC') || $('#rwB') || $('#kban'); if (a) a.insertAdjacentHTML('afterend', html); else v.insertAdjacentHTML('afterbegin', html);
   tetTick(); if (!__tetT) __tetT = setInterval(tetTick, 1000);
 }
-const _renderTet = render;
-render = function () { const r = _renderTet.apply(this, arguments); try { tetDecor(); } catch (e) { console.warn(e); } return r; };
+onRender(function tet() { tetDecor(); });

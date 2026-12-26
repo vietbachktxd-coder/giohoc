@@ -6,7 +6,7 @@
 Thoát mã 1 nếu có lỗi."""
 import asyncio, glob, http.server, os, re, socketserver, subprocess, sys, threading, functools
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web')
+ROOT = os.environ.get('QA_ROOT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web')
 ERR = []
 def fail(m): ERR.append(m); print('  ✗', m)
 
@@ -75,7 +75,7 @@ async def browser_checks():
         await b.close()
 
 if __name__ == '__main__':
-    static_checks()
+    if '--browser' not in sys.argv: static_checks()
     if '--static' not in sys.argv: asyncio.run(browser_checks())
     print(f'\n{"✅ ĐẠT" if not ERR else "❌ " + str(len(ERR)) + " lỗi"}')
     sys.exit(1 if ERR else 0)

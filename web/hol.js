@@ -46,8 +46,7 @@ function holDecor() {
   const a = $('#exC') || $('#rwB') || $('#kban'); if (a) a.insertAdjacentHTML('afterend', html); else v.insertAdjacentHTML('afterbegin', html);
   v.querySelectorAll('.hol .hedit').forEach(b => b.onclick = () => holForm(s));
 }
-const _renderHol = render;
-render = function () { const r = _renderHol.apply(this, arguments); try { holDecor(); } catch (e) { } return r; };
+onRender(function hol() { holDecor(); });
 /* Lối vào sửa lịch nghỉ khi chưa có: trong form "Sửa lịch kiểm tra" và tìm kiếm */
 const _examFormH = examForm;
 examForm = function (s) { const r = _examFormH.apply(this, arguments); try { const m = $('#modal #exS'); if (m) m.insertAdjacentHTML('afterend', '<button class="btn o w" id="exHol" style="margin-top:8px">📅 Lịch nghỉ (Tết, hè…)</button>'), $('#exHol').onclick = () => holForm(s); } catch (e) { } return r; };

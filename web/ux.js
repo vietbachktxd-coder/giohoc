@@ -40,13 +40,11 @@ function segBar() {
 }
 
 /* ---------- Gắn thêm vào các màn hình ---------- */
-const _render = render;
-render = function () {
-  _render();
+onRender(function uxChrome() {
   segBar();
   const v = $('#v'); if (v) { v.classList.remove('fade'); void v.offsetWidth; v.classList.add('fade'); }
   fab(); headerExtras();
-};
+});
 const _vHome = vHome;
 vHome = function (hdr) { _vHome(hdr); heroCard(); feeBanner(); };
 const _vMore = vMore;

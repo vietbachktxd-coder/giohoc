@@ -70,8 +70,7 @@ function rwCert(s, p, L) {
     <p>📚 Bài học ${p.learn}⭐ · 📖 Truyện ${p.story}⭐ · 🎮 Trò chơi ${p.game}</p><p class="cd">Ngày ${dmy(today())}</p><p class="cs">Bố mẹ<br><br><br></p></div>`;
   window.print();
 }
-const _renderRW = render;
-render = function () { _renderRW(); try { rwBar(); } catch (e) { } };
+onRender(function rw() { rwBar(); });
 const _vGameRW = vGame; vGame = function () { _vGameRW(); try { rwBar(); } catch (e) { } };
 const _vStoryRW = vStory; vStory = function () { _vStoryRW(); try { rwBar(); } catch (e) { } };
 const _vLearnRW = vLearn; vLearn = function () { _vLearnRW(); try { rwBar(); } catch (e) { } };

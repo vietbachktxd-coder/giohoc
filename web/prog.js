@@ -72,8 +72,7 @@ function whoChip() {
   let b = $('#who'); if (!b) { $('#ttl').insertAdjacentHTML('afterend', '<button class="who" id="who"></button>'); b = $('#who'); }
   b.textContent = kidIc(s || L[0]) + ' ' + (s || L[0]).name.split(' ').slice(-2).join(' ') + ' ▾'; b.onclick = whoPicker;
 }
-const _renderP = render;
-render = function () { applyProg(); _renderP(); whoChip(); };
+onRender(function prog() { applyProg(); }, 'before'); onRender(function who() { whoChip(); });
 
 /* Tab Bài học: ghi rõ đang học chương trình nào */
 const kidIc = s => { const c = cfgOf(s); return c.sex === 'g' ? '👧' : c.sex === 'b' ? '👦' : '🧒'; };
@@ -107,7 +106,7 @@ function featPrune() {
   if (!featOn(st, 'tkb') && (S.tab === 'log' || (S.tab === 'home' && (!S.tk || S.tk.view !== 'menu')))) {
     if (featOn(st, 'menu')) { S.tk = Object.assign(S.tk || { s: '', q: '' }, { view: 'menu' }); setTimeout(() => go('home'), 0); } else if (featOn(st, 'fee') && S.tab !== 'fee') setTimeout(() => go('fee'), 0); }
 }
-const _renderF = render; render = function () { if (S.data && S.me) { S.filter = S.filter || {}; S.filter.s = (curStu() || {}).id || ''; } _renderF(); featPrune(); };
+onRender(function filt() { if (S.data && S.me) { S.filter = S.filter || {}; S.filter.s = (curStu() || {}).id || ''; } }, 'before'); onRender(function prune() { featPrune(); });
 
 /* ===== 📊 Tổng hợp tất cả học sinh — chỉ quản trị ===== */
 function adminOverview() {

@@ -96,6 +96,9 @@ jobs:
           # Thu gọn mã để tải nhanh, tiết kiệm dung lượng
           for f in site/*.js; do [ "$(basename $f)" = version.js ] && continue; npx -y terser@5.31.0 "$f" -c -m -o "$f" || { echo "::error::Không thu gọn được $f"; exit 1; }; done
           for f in site/*.css; do npx -y csso-cli@4.0.2 -i "$f" -o "$f" || true; done
+          # Gộp mã thành 1 file để mở app nhanh, rồi kiểm tra lại đúng bản sẽ phát hành
+          python3 tools/bundle.py site
+          QA_ROOT=site python tests/qa.py --browser
           mkdir -p site/download
           cp android/app/build/outputs/apk/release/app-release.apk site/download/GioHoc.apk
           python3 -c "

@@ -66,7 +66,7 @@ const _micUiV = micUi; micUi = function () { _micUiV(); if (S.tab === 'piano' &&
   try { const g = $('#modal .gbox'); if (g && !g.querySelector('.micB')) { g.insertAdjacentHTML('afterbegin', `<div class="micbar" style="margin-bottom:6px">${micBtn()}<b id="micN" class="micn"></b></div>`); bindMic(g); const kb = g.querySelector('.pkb'); if (kb && kb.classList.contains('full')) setTimeout(() => kbScroll(kb, kb._expect ? kb._expect() || 'C4' : 'C4'), 40); } } catch (e) { } return r; }; });
 Object.assign(GFN, { simon: gSimon, earkb: gEarKb }); SONGS.forEach(s => { GFN['song_' + s[0]] = () => songPlay(s[0]); });
 /* Tắt micro khi rời tab Piano hoặc app chạy nền */
-const _renderMic = render; render = function () { if (Mic.on && S.tab !== 'piano' && !$('#modal .pkb')) micStop(); return _renderMic.apply(this, arguments); };
+onRender(function micOff() { if (Mic.on && S.tab !== 'piano' && !$('#modal .pkb')) micStop(); }, 'before');
 document.addEventListener('visibilitychange', () => { if (document.hidden && Mic.on) micStop(); });
 /* 2.40 — Xoay ngang màn hình khi đánh đàn */
 const isLand = () => matchMedia('(orientation: landscape)').matches;
@@ -84,4 +84,4 @@ const _vPianoLand = vPiano;
 vPiano = function () { _vPianoLand.apply(this, arguments); const m = $('#v .pcard .micbar'); if (m && !m.querySelector('.landB')) { m.insertAdjacentHTML('beforeend', landBtn()); landUi(); } };
 ['songPlay', 'gSimon', 'gEarKb'].forEach(fn => { const o = window[fn]; window[fn] = function () { const r = o.apply(this, arguments); try { const m = $('#modal .gbox .micbar'); if (m && !m.querySelector('.landB')) { m.insertAdjacentHTML('beforeend', landBtn()); landUi(); } } catch (e) { } return r; }; });
 Object.assign(GFN, { simon: gSimon, earkb: gEarKb });
-const _renderLand = render; render = function () { if (pnLandOn && S.tab !== 'piano') pnLand(false); return _renderLand.apply(this, arguments); };
+onRender(function landOff() { if (pnLandOn && S.tab !== 'piano') pnLand(false); }, 'before');

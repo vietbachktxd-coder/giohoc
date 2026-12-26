@@ -57,5 +57,4 @@ api = async function (a, p) {
 };
 const _reloadSC = reload;
 reload = async function () { const ok = await _reloadSC.apply(this, arguments); try { scopeData(); } catch (e) { } return ok; };
-const _renderSC = render;
-render = function () { try { if (S.data && S.data.__sid !== scSid()) { S.bill = S.sum = null; } scopeData(); } catch (e) { } return _renderSC.apply(this, arguments); };
+onRender(function scope() { if (S.data && S.data.__sid !== scSid()) { S.bill = S.sum = null; } scopeData(); }, 'before');

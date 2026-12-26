@@ -1,2 +1,2 @@
-self.APP_VERSION = '2.51.0';
-self.APP_NOTES = 'Kiểm tra tự động trước mỗi lần cập nhật; Nhật ký lỗi trong Cài đặt; đồng bộ sao và kỷ lục giữa các máy';
+self.APP_VERSION = '2.52.0';
+self.APP_NOTES = 'Đồng bộ Sổ tay câu sai giữa điện thoại và máy tính bảng';
